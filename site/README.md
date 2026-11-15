@@ -4,9 +4,9 @@ Static pages, published from this `site/` directory through GitHub Pages.
 
 | Address | Page | Paper |
 | --- | --- | --- |
-| `jehlp.net/erdos1016/` | Erdős 1016 | `papers/pancyclic.pdf`, from `paper/minimal/pancyclic/` |
-| `jehlp.net/erdos1016/forest/` | Forest Estimate | `papers/forest.pdf`, from `paper/minimal/forest/` |
-| `jehlp.net/erdos1016/exact-maximums/` | Exact Maximums | `papers/exact-maximum.pdf`, from `paper/minimal/exact-maximum/` |
+| `jehlp.net/erdos1016/` | Erdős 1016 | `papers/pancyclic.pdf` and `papers/pancyclic-plain.pdf`, from `paper/minimal/pancyclic/` |
+| `jehlp.net/erdos1016/forest/` | Forest Estimate | `papers/forest.pdf` and `papers/forest-plain.pdf`, from `paper/minimal/forest/` |
+| `jehlp.net/erdos1016/exact-maximums/` | Exact Maximums | `papers/exact-maximum.pdf` and `papers/exact-maximum-plain.pdf`, from `paper/minimal/exact-maximum/` |
 | `jehlp.net/erdos1016/graph-theory/` | Erdős 1016 & Graph Theory: the list of the three tours | |
 | `jehlp.net/erdos1016/paper.pdf` | First manuscript of September 2026 | `paper/erdos1016.pdf` |
 
@@ -14,6 +14,11 @@ The address `jehlp.net/erdos1016/` does not change, because other sites link it.
 Erdős problem 1016 is the page at the root, and the two other tours are below it. The homepage of
 jehlp.net has one entry for the three tours. It opens the list page, and each tour links the list
 page as "All Tours".
+
+Each paper has two forms with the same statements and proofs: the designed form, and a plain
+LaTeX article (`*-plain.pdf`). The list page links the two forms of each paper. The header of a
+tour links them as "Paper" and "Plain LaTeX". The references in the margin of a tour name the
+pages of the designed form.
 
 Each tour is plain text in numbered sections, in the manner of the AI Math Results pages. On a
 wide screen the text is in one column, and the margin on its right has the list of sections, a
@@ -38,8 +43,10 @@ the constant `ROOT` in `site-src/build.mjs`.
   The built pages are committed, so the publication needs no build.
 - Run `node --test site/tests/*.mjs` from the repository root. One test compares the written
   pages with a new build. It is skipped where Temml is not present.
-- After a change of a paper, copy its PDF to `papers/` and run `python3 site-src/check_pages.py`.
-  The script reads the PDF files with `pdftotext` and checks the page of each link.
+- After a change of a paper, copy its two PDF files to `papers/` and run
+  `python3 site-src/check_pages.py`. The script reads the designed PDF files with `pdftotext` and
+  checks the page of each link. Then correct the numbers of pages in `site-src/pages/` and in
+  `site/tests/site.test.mjs`.
 - Open the pages through a static HTTP server, for example
   `python3 -m http.server 8000 --directory site`. ES modules need HTTP.
 
@@ -57,5 +64,5 @@ the constant `ROOT` in `site-src/build.mjs`.
 - Each count in an interactive example is exact, and its size is bounded. Where an example is
   a model and not a result on graphs, its text says so.
 
-The publication workflow copies the four PDF files from `paper/` into this directory, runs the
+The publication workflow copies the seven PDF files from `paper/` into this directory, runs the
 tests and uploads only `site/`. It does not change the Lean source or the verification workflow.

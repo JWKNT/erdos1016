@@ -6,8 +6,11 @@ on:
       - 'site/**'
       - 'paper/erdos1016.pdf'
       - 'paper/minimal/forest/forest.pdf'
+      - 'paper/minimal/forest/forest-plain.pdf'
       - 'paper/minimal/pancyclic/pancyclic.pdf'
+      - 'paper/minimal/pancyclic/pancyclic-plain.pdf'
       - 'paper/minimal/exact-maximum/exact-maximum.pdf'
+      - 'paper/minimal/exact-maximum/exact-maximum-plain.pdf'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 permissions:
@@ -33,8 +36,11 @@ jobs:
           cp paper/erdos1016.pdf site/paper.pdf
           mkdir -p site/papers
           cp paper/minimal/forest/forest.pdf site/papers/forest.pdf
+          cp paper/minimal/forest/forest-plain.pdf site/papers/forest-plain.pdf
           cp paper/minimal/pancyclic/pancyclic.pdf site/papers/pancyclic.pdf
+          cp paper/minimal/pancyclic/pancyclic-plain.pdf site/papers/pancyclic-plain.pdf
           cp paper/minimal/exact-maximum/exact-maximum.pdf site/papers/exact-maximum.pdf
+          cp paper/minimal/exact-maximum/exact-maximum-plain.pdf site/papers/exact-maximum-plain.pdf
       - run: node --test site/tests/*.mjs
       - uses: actions/configure-pages@v5
         with:

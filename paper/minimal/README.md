@@ -39,6 +39,51 @@ tectonic --keep-logs pancyclic.tex
 tectonic --keep-logs exact-maximum.tex
 ```
 
+## The plain form of each paper (15 November 2026)
+
+KNT asked for a companion of each paper in the standard form of the field: plain LaTeX, and the
+text of an ordinary paper. So each paper has two forms with the same mathematics.
+
+| Paper | Designed form | Plain form | Figures of the plain form |
+|---|---|---|---|
+| Forest estimate | [forest.pdf](forest/forest.pdf), 12 pages | [forest-plain.pdf](forest/forest-plain.pdf), 9 pages | 1 of 4: the links |
+| Pancyclic graphs | [pancyclic.pdf](pancyclic/pancyclic.pdf), 7 pages | [pancyclic-plain.pdf](pancyclic/pancyclic-plain.pdf), 5 pages | 1 of 2: the construction |
+| Maximum cycles | [exact-maximum.pdf](exact-maximum/exact-maximum.pdf), 36 pages | [exact-maximum-plain.pdf](exact-maximum/exact-maximum-plain.pdf), 27 pages | 5 of 15: the ring, the layers of a pole, the capped ladder, the cap, the nested separators |
+
+A plain paper has the default look of LaTeX: the `article` class, Latin Modern, the theorem and
+proof environments of `amsthm`, black text, and figures in black and grey. It has an abstract
+and an ordinary introduction with an outline of the proof. It does not have the proof in a few
+numbered sentences, the contents block, the idea boxes or the notation boxes. The text of a box
+is ordinary prose at the same place, and the fine print is a remark. A figure stays only if a
+paper of the field has such a figure: the extremal graph, a construction, or a structure that a
+proof is about. The files `*-plain.tex` are complete in themselves. They read no other file.
+
+Every statement and every proof is the same in the two forms, word for word, and it has the
+same number. So a reference such as "Lemma 2.2 of the forest paper" is correct for each form.
+The numbers of the figures and of the subsections of Section 1 are different. The main theorem
+of the pancyclic paper and of the maximum-cycles paper has no name in the plain form.
+
+`plain/make_plain.py` writes the plain sources. It reads the designed source and one recipe for
+each paper (`plain/forest.py`, `plain/pancyclic.py`, `plain/exact_maximum.py`). A recipe has the
+abstract, the changes of the introduction, the prose for each box, and the decision for each
+figure. Do not change a file `*-plain.tex` by hand.
+
+- After a change of a designed paper, run `python3 plain/make_plain.py`. The script stops, and
+  it names the place, if a recipe does not fit the new source. It also stops if a statement or a
+  proof of the plain text is not that of the source (18, 13 and 65 statements and proofs).
+- `python3 plain/make_plain.py --check` has exit code 0 if the three written files are the
+  output of the script.
+- `python3 plain/compare_numbers.py` builds the six papers in a temporary folder and compares
+  the labels that LaTeX writes. On 15 November 2026 its exit code was 0: 17, 11 and 55 labelled
+  statements, equations and sections of the first level have the same number in the two forms.
+- Build a plain paper in its folder, for example `tectonic --keep-logs forest-plain.tex`, and
+  read the log. The three logs have no `Overfull` and no undefined reference. The forest paper
+  has one loose line with two Lean names, as its designed form has.
+
+The new text of the plain papers is the three abstracts, the first paragraphs of the
+introductions, the outline in the pancyclic paper, and the order of the sections in the
+maximum-cycles paper. It has had one reader, Fable 5.2.
+
 ## How the maximum-cycles paper differs from the other manuscripts
 
 `../cycle-count/foundations-paper.tex` (Astra) and `../cycle-count/sharp-cycle-paper.tex` (Fable)

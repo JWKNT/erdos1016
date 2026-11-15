@@ -13,21 +13,25 @@ const read = (path) => readFile(resolve(site, path), 'utf8');
 // The three tours, by their folder below the site root. The Erdős 1016 tour is the root page,
 // because other sites link the address jehlp.net/erdos1016. `paper` is the file in site/papers,
 // `source` is its place in the repository, and `sections` is the number of numbered sections.
+// `plain` is the same paper as a plain LaTeX article, with its number of pages and its source.
 const TOURS = {
   '': {
     title: 'Erdős 1016', sections: 6, demos: ['graph', 'binary'],
     paper: 'pancyclic.pdf', pages: 7, source: 'paper/minimal/pancyclic/pancyclic.pdf',
+    plain: 'pancyclic-plain.pdf', plainPages: 5, plainSource: 'paper/minimal/pancyclic/pancyclic-plain.pdf',
   },
   forest: {
     title: 'Forest Estimate', sections: 8, demos: [],
     paper: 'forest.pdf', pages: 12, source: 'paper/minimal/forest/forest.pdf',
+    plain: 'forest-plain.pdf', plainPages: 9, plainSource: 'paper/minimal/forest/forest-plain.pdf',
   },
   'exact-maximums': {
     title: 'Exact Maximums', sections: 7, demos: ['ring'],
     paper: 'exact-maximum.pdf', pages: 36, source: 'paper/minimal/exact-maximum/exact-maximum.pdf',
+    plain: 'exact-maximum-plain.pdf', plainPages: 27, plainSource: 'paper/minimal/exact-maximum/exact-maximum-plain.pdf',
   },
 };
-const PAGE_COUNT = Object.fromEntries(Object.values(TOURS).map(({ paper, pages }) => [paper, pages]));
+const PAGE_COUNT = Object.fromEntries(Object.values(TOURS).flatMap(({ paper, pages, plain, plainPages }) => [[paper, pages], [plain, plainPages]]));
 const slugs = Object.keys(TOURS);
 const prefix = (slug) => (slug ? '../' : '');
 const name = (slug) => slug || 'root page';
@@ -88,6 +92,7 @@ test('every link to a paper names a file and a page that exist', async () => {
   for (const slug of slugs) {
     const header = html[slug].match(/<header\b[\s\S]*?<\/header>/)[0];
     assert.ok(header.includes(`href="${prefix(slug)}papers/${TOURS[slug].paper}">Paper</a>`), `${name(slug)}: the header links the paper`);
+    assert.ok(header.includes(`href="${prefix(slug)}papers/${TOURS[slug].plain}">Plain LaTeX</a>`), `${name(slug)}: the header links the plain form of the paper`);
     // The paper is linked on the words that state the result, in the first section.
     const first = sections(html[slug])[0].body.replace(/<nav[\s\S]*?<\/nav>/, '');
     assert.ok(first.includes(`<a href="${prefix(slug)}papers/${TOURS[slug].paper}">`), `${name(slug)}: the first section links the paper`);
@@ -95,7 +100,8 @@ test('every link to a paper names a file and a page that exist', async () => {
 });
 
 test('the published papers are the papers of the repository', async () => {
-  for (const { paper, source } of Object.values(TOURS)) {
+  const files = Object.values(TOURS).flatMap(({ paper, source, plain, plainSource }) => [[paper, source], [plain, plainSource]]);
+  for (const [paper, source] of files) {
     const pdf = await readFile(resolve(site, 'papers', paper));
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
     assert.deepEqual(pdf, await readFile(resolve(repo, source)), `${paper} differs from ${source}`);
@@ -138,9 +144,9 @@ test('every page has the identity header, a canonical address under /erdos1016/ 
     const escaped = title.replaceAll('&', '&amp;');
     assert.ok(header.includes(`<h1 class="site-title">${escaped}</h1>`), label);
     assert.ok(page.includes(`<title>${escaped} · jehlp.net</title>`), label);
-    // A tour links the list page and its paper. The list page has its links in the text.
+    // A tour links the list page and the two forms of its paper. The list page has its links in the text.
     const links = [...header.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map((m) => `${m[2]}: ${m[1]}`);
-    const expected = slug === LIST.slug ? [] : [`All Tours: ${prefix(slug)}${LIST.slug}/`, `Paper: ${prefix(slug)}papers/${TOURS[slug].paper}`];
+    const expected = slug === LIST.slug ? [] : [`All Tours: ${prefix(slug)}${LIST.slug}/`, `Paper: ${prefix(slug)}papers/${TOURS[slug].paper}`, `Plain LaTeX: ${prefix(slug)}papers/${TOURS[slug].plain}`];
     assert.deepEqual(links, expected, `${label}: header links`);
   }
   // Names on jehlp.net have a capital letter on each word, as the homepage list has them.
@@ -190,16 +196,18 @@ test('every interactive example has its code and a text for readers without scri
   assert.doesNotMatch(list, /<script type="module"|-demo"/, 'the list page has no example');
 });
 
-test('the list page names the three tours in order, each with its address, its text and its paper', () => {
-  const items = [...list.matchAll(/<li>\s*<h2><a href="([^"]*)">([^<]*)<\/a><\/h2>\s*<p>([\s\S]*?)<\/p>\s*<p class="paper-line"><a href="([^"]*)">[^<]+<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<\/li>/g)];
+test('the list page names the three tours in order, each with its address, its text and the two forms of its paper', () => {
+  const items = [...list.matchAll(/<li>\s*<h2><a href="([^"]*)">([^<]*)<\/a><\/h2>\s*<p>([\s\S]*?)<\/p>\s*<p class="paper-line"><a href="([^"]*)">[^<]+<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<p class="paper-line"><a href="([^"]*)">The same paper in plain LaTeX<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<\/li>/g)];
   assert.equal(items.length, slugs.length);
   slugs.forEach((slug, i) => {
-    const [, href, title, body, paper, pages] = items[i];
+    const [, href, title, body, paper, pages, plain, plainPages] = items[i];
     assert.equal(href, `../${slug ? `${slug}/` : ''}`, `address of ${title}`);
     assert.equal(title, TOURS[slug].title);
     assert.ok(body.length > 120, `${title}: a text of one or more sentences`);
     assert.equal(paper, `../papers/${TOURS[slug].paper}`);
     assert.equal(Number(pages), TOURS[slug].pages);
+    assert.equal(plain, `../papers/${TOURS[slug].plain}`);
+    assert.equal(Number(plainPages), TOURS[slug].plainPages);
   });
   assert.equal((list.match(/<li>/g) || []).length, slugs.length, 'no other item');
   assert.doesNotMatch(list, /class="contents|class="chapter-number"|class="side"/, 'the list page is not a tour');
