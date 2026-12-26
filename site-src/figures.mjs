@@ -174,7 +174,35 @@ function pieces() {
   return svg(336, 166, 'A graph with a small marked set P and two large pieces. Few edges leave each piece. In each piece, at most three fifths of the possible edge sets are forests.', parts.join(''));
 }
 
+// Small, unlabelled graphs identify the tours. Use the same edges as the
+// interactive ring, with each pair at the inner and outer radius.
+function tourGraph(points, edges, highlight) {
+  const lines = edges.map(([a,b], i) => line(points[a], points[b], highlight(i) ? 'fig-accent' : 'fig-main'));
+  return '<svg class="tour-graph" viewBox="0 0 112 112" aria-hidden="true">' +
+    lines.join('') + points.map(p => node(p, 'fig-node', 3.25)).join('') + '</svg>';
+}
+const polar = (angle, r) => [56 + r * Math.cos(angle), 56 + r * Math.sin(angle)];
+function tourCycles() {
+  const points = Array.from({length: 6}, (_, i) => polar(i * Math.PI / 3 - Math.PI / 2, 46));
+  return tourGraph(points, [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[0,2],[0,3],[0,4]], i => i >= 6);
+}
+function tourForest() {
+  return tourGraph([[56,10],[31,38],[81,38],[13,67],[42,67],[71,67],[99,67],[25,96],[54,96],[83,96]],
+    [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[4,7],[4,8],[5,9]], i => i === 0 || i === 3 || i === 6);
+}
+function tourRing() {
+  const points = [];
+  for (let i = 0; i < 4; i++) {
+    for (const side of [-1, 1]) {
+      const angle = i * Math.PI / 2 + side * .34;
+      points.push(polar(angle, 49), polar(angle, 27));
+    }
+  }
+  return tourGraph(points, ringGraph(4).edges, i => i >= 16);
+}
+
 export const figures = {
+  tourCycles, tourForest, tourRing,
   'even-subgraphs': evenSubgraphs,
   'outside-parts': outsideParts,
   'ring-marked': ringMarked,

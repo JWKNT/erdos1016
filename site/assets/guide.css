@@ -176,6 +176,18 @@ noscript { font-size:.95rem; }
   .tour-start .contents { border-left:1px solid var(--line); padding-left:1.25rem; }
   .contents li { margin:.25rem 0; }
 }
+/* Keep a small graph beside each summary once there is room for the text. */
+.tour-list .tour-graph { display:none; }
+.tour-list .tour-graph .fig-main { stroke-width:1.65; }
+.tour-list .tour-graph .fig-accent { stroke-width:2.2; }
+@container tour (min-width:64rem) {
+  .tour-list li { grid-template-columns:7.5rem minmax(0, 1.55fr) minmax(0, 1fr); column-gap:2.25rem; }
+  .tour-list li > :is(h2, p:not(.paper-line)) { grid-column:2; }
+  .tour-list li > .tour-graph { display:block; width:100%; grid-column:1; grid-row:1 / span 2; margin:.3rem 0 0; }
+  .tour-list li > .paper-line { grid-column:3; }
+  .tour-list li > .paper-line + .paper-line { font-weight:400; }
+  .tour-list li > .paper-line + .paper-line a { font-weight:400; }
+}
 /* Narrow screen: the list of sections follows the first paragraphs. */
 @container tour (max-width:56.99rem) {
   .tour-start { display:flex; flex-direction:column; }

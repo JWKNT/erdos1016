@@ -197,7 +197,7 @@ test('every interactive example has its code and a text for readers without scri
 });
 
 test('the list page names the three tours in order, each with its address, its text and the two forms of its paper', () => {
-  const items = [...list.matchAll(/<li>\s*<h2><a href="([^"]*)">([^<]*)<\/a><\/h2>\s*<p>([\s\S]*?)<\/p>\s*<p class="paper-line"><a href="([^"]*)">[^<]+<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<p class="paper-line"><a href="([^"]*)">The same paper in plain LaTeX<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<\/li>/g)];
+  const items = [...list.matchAll(/<li>\s*<svg class="tour-graph" viewBox="0 0 112 112" aria-hidden="true">[\s\S]*?<\/svg>\s*<h2><a href="([^"]*)">([^<]*)<\/a><\/h2>\s*<p>([\s\S]*?)<\/p>\s*<p class="paper-line"><a href="([^"]*)">[^<]+<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<p class="paper-line"><a href="([^"]*)">Plain LaTeX edition<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<\/li>/g)];
   assert.equal(items.length, slugs.length);
   slugs.forEach((slug, i) => {
     const [, href, title, body, paper, pages, plain, plainPages] = items[i];
