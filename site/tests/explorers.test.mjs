@@ -81,6 +81,11 @@ test('the ring example counts the cycles for every rank and shows the formula of
       assert.equal(output.textContent, `r = ${r}: ${tiles}. Counted one by one, the ring has ${count} cycles, and H(${r}) = ${count}. The first term is 2${r - 1} = ${(2 ** (r - 1)).toLocaleString('en-US')}.`);
       const svg = page.root.find((node) => node.tag === 'svg');
       assert.ok(svg.getAttribute('aria-label').includes(`rank ${r} and ${horakKim(r)} cycles`));
+      const readout = name => page.root.find(node => node.getAttribute('class') === name).textContent;
+      assert.equal(readout('ring-count'), count);
+      const around = 2 ** (r - 1);
+      assert.equal(readout('ring-first'), 'Around the ring ' + around.toLocaleString('en-US'));
+      assert.equal(readout('ring-rest'), 'Other cycles ' + (horakKim(r) - around).toLocaleString('en-US'));
       // A square has four edges, and the single rung is one edge.
       const edges = svg.children.filter((child) => child.tag === 'line').map((line) => line.getAttribute('class'));
       assert.equal(edges.filter((name) => name.includes('ring-square')).length, 4 * squares);

@@ -264,3 +264,27 @@ table.values :is(th, td):not(:first-child) { text-align:right; }
 .contents li + li { border-top:1px solid var(--line); }
 .tour > section:target { border-color:var(--blue); }
 .tour-list p:not(.paper-line) { text-align:start; }
+
+/* Keep the rank control beside the definition of the ring. */
+@container tour (min-width:57rem) {
+  main > #rings {
+    display:grid;
+    grid-template-columns:minmax(0, var(--text)) var(--side);
+    column-gap:var(--side-gap);
+    padding-right:0;
+    align-content:start;
+  }
+  #rings > * { grid-column:1; min-width:0; }
+  #rings > .in-paper { grid-column:2; grid-row:1; align-self:start; margin:.25rem 0 0; }
+  #rings > .side { grid-column:2; grid-row:2 / span 4; margin:.3rem 0 0; }
+  #rings > p:not(.in-paper) { align-self:start; }
+}
+#ring-demo .demo-control { width:100%; }
+#ring-rank { flex:1 1 8rem; min-width:0; accent-color:var(--blue); }
+.ring-count { font:700 34px var(--display); fill:var(--ink); }
+.ring-unit { font:18px var(--ui); fill:var(--muted-strong); }
+.ring-split { display:flex; flex-wrap:wrap; gap:.35rem .7rem; justify-content:space-between; margin:.85rem 0 .4rem; font-variant-numeric:tabular-nums; }
+.ring-first { color:var(--blue); }
+.ring-rest { color:var(--tone-ochre); }
+.ring-bar { width:100%; height:.35rem; background:var(--tone-ochre); }
+.ring-bar::before { content:""; display:block; width:var(--around); height:100%; background:var(--blue); }

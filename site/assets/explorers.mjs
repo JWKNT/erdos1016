@@ -240,7 +240,12 @@ function mountRing(container) {
   controls.append(control('Rank r (5–14)', input));
   const diagram = element('div', { class: 'demo-diagram' });
   const result = output('ring-output');
-  container.append(controls, diagram, result);
+  const split = element('div', { class: 'ring-split' });
+  const first = element('span', { class: 'ring-first' });
+  const rest = element('span', { class: 'ring-rest' });
+  const bar = element('div', { class: 'ring-bar', 'aria-hidden': 'true' });
+  split.append(first, rest, bar);
+  container.append(controls, diagram, split, result);
   function refresh() {
     const r = Number(input.value);
     const squares = Math.floor((r - 1) / 2), rungs = (r - 1) % 2;
@@ -269,8 +274,17 @@ function mountRing(container) {
       svg.append(svgElement('line', { x1: points[u][0], y1: points[u][1], x2: points[v][0], y2: points[v][1], class: `graph-edge ring-edge${kind}` }));
     }
     points.forEach(([x, y]) => svg.append(svgElement('circle', { cx: x, cy: y, r: 4.5, class: 'graph-node' })));
-    diagram.replaceChildren(svg);
     const formula = horakKim(r), half = 2 ** (r - 1);
+    // The two-square case has a smaller centre. Keep the label inside it.
+    const scale = squares === 2 && !rungs ? .7 : 1;
+    const label = svgElement('g', { transform: `translate(${cx} ${cy}) scale(${scale})`, 'text-anchor': 'middle' });
+    label.append(svgElement('text', { y: -5, class: 'ring-count' }, cycles.toLocaleString('en-US')),
+      svgElement('text', { y: 19, class: 'ring-unit' }, 'cycles'));
+    svg.append(label);
+    diagram.replaceChildren(svg);
+    first.textContent = `Around the ring ${half.toLocaleString('en-US')}`;
+    rest.textContent = `Other cycles ${(cycles - half).toLocaleString('en-US')}`;
+    bar.setAttribute('style', `--around:${100 * half / cycles}%`);
     rich(result, `@r = ${r}: ${tiles}. Counted one by one, the ring has ${cycles.toLocaleString('en-US')} cycles, and @H(${r}) = ${formula.toLocaleString('en-US')}. The first term is 2^{${r - 1}} = ${half.toLocaleString('en-US')}.`);
   }
   input.addEventListener('input', refresh);
