@@ -1,8 +1,58 @@
 # Proof map
 
-The public endpoint is `Erdos1016.mainTheorem : Problem1016.MainTheorem`. It has no mathematical premise. `mainTheorem_integer_excess` checks the equivalent integer-excess formulation.
+## Four-edge bounds
 
-## Witness extraction and recurrence
+[Theorem 1](../paper/elementary/simplified/stronger/pancyclic.pdf) is `Erdos1016.pancyclic_bounds_strong` in [Bounds.lean](../Erdos1016/Pancyclic/Core/Bounds.lean). Both endpoints hold for every integer $n\ge3$. The lemma `Erdos1016.Strong.gap` bounds their difference by four. The [standalone audit](../audits/Pancyclic.lean) checks them with excess defined as the minimum number of edges minus the number of vertices.
+
+| Paper | Lean source | Main declarations |
+|---|---|---|
+| §2. Binary shortcuts and prefix chords | [Construction](../Erdos1016/Pancyclic/Core/Construction.lean) | `Direct.upper` |
+| §3. Even sets, triangles and squares | [Square](../Erdos1016/Pancyclic/Core/Square.lean) | `square` |
+| §4. Greedy unions and exact halving | [Recursion](../Erdos1016/Pancyclic/Core/Recursion.lean) | `grow`, `recursion`, `bounds_of_recursion` |
+| §5. Reduction to degree three and the forest estimate | [Forest](../Erdos1016/Pancyclic/Core/Forest.lean) | `marked`, `forest` |
+| §§5–6. Short cycles and branching | [Regions](../Erdos1016/Pancyclic/Core/Regions.lean) | `packing`, `long_of_hit`, `branching` |
+| §6. Small cuts and boundary vertices | [Interior](../Erdos1016/Pancyclic/Core/Interior.lean) | `balls`, `region`, `interior` |
+| §6. Components and nearby cycles | [Links](../Erdos1016/Pancyclic/Core/Links.lean) | `large_component`, `small_close`, `link_count`, `geometry` |
+| §6. Upper bound on cycle weight | [Moment](../Erdos1016/Pancyclic/Core/Moment.lean) | `moment` |
+| §7. Walk and endpoint counts | [Walks](../Erdos1016/Pancyclic/Core/Walks.lean) | `Walk.walk_count`, `Walk.endpoint_bound` |
+| §7. Removing common ends and repetitions | [Pairs](../Erdos1016/Pancyclic/Core/Pairs.lean) | `Walk.strip`, `Walk.tail_sum`, `Walk.pairs`, `supply` |
+
+The declarations in the last nine rows belong to `Erdos1016.Strong`.
+The [supporting mathematics](../Erdos1016/Pancyclic/Supporting/) includes the shared reductions, circuits and walk counts.
+
+Several details differ in the formal proof.
+
+- A fan handles orders three through six. The construction then uses binary shortcuts.
+- Lean counts an initial interval ending at $L$. Thus $L+1$ plays the role of the first missing length. It reserves $2^{\lfloor r/2\rfloor}$ and keeps 16 edges of slack in the greedy sum.
+- The forest estimate allows up to $2^{\lfloor s/8\rfloor+1}$ marked edges. The error is the reciprocal of this quantity. An integer bound on powers of two gives the branching estimate.
+- Matrix entries count walks with specified first and last directed edges. Removing one common edge at a time gives a factor of $3/2$ at each end. Lean splits the same six dyadic blocks at integer midpoints. It allows one percent loss in each count.
+
+## Direct recursion
+
+The [direct proof](../paper/elementary/simplified/direct/revised/pancyclic.pdf) gives a five-edge interval. Its lower bound is `Erdos1016.Direct.lower`. The same interval follows from Theorem 1 as `Erdos1016.pancyclic_bounds`.
+
+| Paper | Lean source | Main declarations |
+|---|---|---|
+| Construction | [`Construction`](../Erdos1016/Pancyclic/Core/Construction.lean) | `upper` |
+| Greedy unions and tower scales | [`Recurrence`](../Erdos1016/Pancyclic/Supporting/Recurrence.lean) | `greedy`, `findWindow`, `lower_of_loss` |
+| Large equal blocks and reserved digits | [`Encoding`](../Erdos1016/Pancyclic/Supporting/Encoding.lean), [`Intervals`](../Erdos1016/Pancyclic/Supporting/Intervals.lean) | `Window.blocks`, `Window.prescribe`, `Window.local_majority`, `Window.global_majority` |
+| Selection and translation | [`Circuits`](../Erdos1016/Pancyclic/Supporting/Circuits.lean), [`SelectionRule`](../Erdos1016/Pancyclic/Supporting/SelectionRule.lean), [`Translate`](../Erdos1016/Pancyclic/Supporting/Translate.lean) | `select_cycles`, `half_extend`, `translate` |
+| Reduction and realization | [`Reduction`](../Erdos1016/Pancyclic/Supporting/Reduction.lean), [`Centers`](../Erdos1016/Pancyclic/Supporting/Centers.lean) | `reduce`, `sparse` |
+| Cycles with few old bits | [`Walks`](../Erdos1016/Pancyclic/Supporting/Walks.lean), [`LowRuns`](../Erdos1016/Pancyclic/Supporting/LowRuns.lean) | `Trials.collide`, `low_cycle` |
+| Contradiction | [`Contradiction`](../Erdos1016/Pancyclic/Supporting/Contradiction.lean) | `Model.defeat`, `loss` |
+
+The formal proof makes a few choices to simplify the arithmetic and reuse existing lemmas.
+
+- A fan handles orders three through six. The binary construction then counts the full pieces before the last piece.
+- At threshold $t$, `Trace.H` takes the first union of rank at least $t$. Repeating the same union at a skipped rank halves $q$. Thus rank and threshold agree throughout the critical interval. Telescoping differences of densities locate the interval, and induction gives $Q_j\le 32/(2^j+1)$.
+- The selection bound rounds $N/(16L)$ down. A basis of short routes between centers realizes the fixed bits.
+- The walk count retains degree-two vertices. With $m=\lfloor(\log_2 k)/100\rfloor$, each walk has $116m$ turns. A change costs 15 and a forced turn costs 97. A total cost at most $1455m$ allows at most $97m$ changes and $15m$ forced turns. The resulting packing has $2^{99m}$ cycles of length at most $240m$, with at most $2^{98m}$ restrictions each.
+
+## Earlier proof via the forest estimate
+
+The following sections describe the earlier argument. The cycle-counting theorems still use its forest estimate.
+
+### Witness extraction and recurrence
 
 - `Extremal/Witness/LeastMissing` constructs least-missing-length cycles and stops at the first rank crossing. If the rank jumps, skipped ranks receive no charge. The jump creates no extra selected cycles.
 - `Graph/ConnectedCover` counts components on the witness's support vertices. It excludes isolated host vertices.
@@ -12,7 +62,7 @@ The public endpoint is `Erdos1016.mainTheorem : Problem1016.MainTheorem`. It has
 - `Extremal/Recurrence/WitnessReduction` checks the forest hypotheses at rank at least `2^(256R)` and derives the recurrence with its explicit error term.
 - `LinearExponentialDecay` proves the recurrence's log-star decay. `ShortProofConclusion` transfers this result to the pancyclic lower bound. It combines this bound with the independently reused upper construction.
 
-## Graph and probability reductions
+### Graph and probability reductions
 
 - `Graph/TerminalForest` and `CycleSpace/Graphical/ExceptionalPartners` construct the terminal forest and actual link-to-branch map, including labelled parallel edges.
 - `Graph/Multigraph/ConnectedContraction`, `CycleSpace/Graphical/RegionCutLaw`, and `DisjointRegionCuts` prove the exact cut laws for actual connected regions. `Probability/Cylinders/RegionCycleEvents` supplies the internal factors. `Probability/Moments/SmallCutRegionBound` proves the small-cut corollary.
@@ -20,7 +70,7 @@ The public endpoint is `Erdos1016.mainTheorem : Problem1016.MainTheorem`. It has
 - `Cycles/Selection/ShortRegionPacking` constructs a maximal packing. `ShortRegionObstructions` and `RetainedHighGirth` remove loops, parallel labels, and all short cycles from the actual retained graph.
 - `Graph/Multigraph/InducedDeletionBounds` and `Cycles/Selection/RetainedSizeBounds` prove the retained graph's order and full degree deficit. They do not require positive minimum degree.
 
-## Cycle supply and correlations
+### Cycle supply and correlations
 
 - `Nonbacktracking/Spectrum/DeficitContinuity`, `DeficitSpectralBound`, and `DeficitTrace` prove the quadratic-pencil and even-trace estimates for graphs with degrees from zero to three.
 - `Cycles/Counting/LowDegreeTraceCycles`, `LowDegreeVertexMass`, and `DeficitCutoffParameters` convert these traces to actual cycle weight and vertex loads. `Cycles/Selection/RetainedCycleSupply` assembles the packing, actual retained graph, girth, and mass bound `z/64` in a single construction.
@@ -76,4 +126,6 @@ The modules in `PolynomialBound/` contain no endpoint theorem. They prove steps 
 
 `Probability/Avoidance/FewComponentForest` selects uniform thresholds. It uses the same retained graph for mass and correlations. It proves the marked multigraph forest bound. `MarkedForestReduction` transfers this bound to the original simple graph and witness union. The result is the unconditional `ShortProof.fewComponentForestEstimate`.
 
-`Main` applies the checked recurrence deduction to this theorem. It imports neither the archived main theorem nor the previous uniform core-decay argument. This proof reuses general graph, linear-algebra, counting, and upper-construction lemmas when it depends on them.
+The cycle-count proof uses this estimate.
+The [pancyclic entry module](../Erdos1016/Pancyclic.lean) derives `mainTheorem` from the four-edge bounds in [Core](../Erdos1016/Pancyclic/Core/).
+[Main.lean](../Erdos1016/Main.lean) exposes both sets of results.

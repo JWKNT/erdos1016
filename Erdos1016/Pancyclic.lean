@@ -1,21 +1,47 @@
-import Erdos1016.Main
+import Erdos1016.Pancyclic.Core.Bounds
+import Erdos1016.Pancyclic.Supporting.Contradiction
+import Erdos1016.Extremal.MinimumEdgesStatement
 
-/-!
-# Entry module for the pancyclic problem (Erdős Problem #1016)
+/-! # Pancyclic bounds and their consequences
 
-Text: "The minimum number of edges in a pancyclic graph" (`paper/minimal/pancyclic/`).
-
-This module imports the formal proof of both bounds for the smallest excess `h(n)` of a
-pancyclic graph on `n` vertices.
-
-| Text | Declaration |
-|---|---|
-| The main theorem: `log₂ n + log* n - O(1) ≤ h(n) ≤ log₂ n + log* n + O(1)` | `Erdos1016.mainTheorem`, `Erdos1016.mainTheorem_integer_excess` |
-| The construction for the upper bound | `Erdos1016.Problem1016.upper_bound_integer` |
-| The forest estimate that the lower bound uses | `Erdos1016.ShortProof.fewComponentForestEstimate` |
-
-The import closure has 264 modules of the library, and the proof uses 224 of them;
-`Erdos1016/README.md` has the folders. In addition to the folders of the forest estimate these
-are mainly the modules of `Extremal/`. The file `Erdos1016/Main.lean` also has the theorems on
-the number of cycles that follow from the forest estimate, and two elementary theorems.
+`Erdos1016.Pancyclic.Core.Bounds` proves Theorem 1 of
+`paper/elementary/simplified/stronger/pancyclic.tex`.
+This entry module also gives the asymptotic statement and the direct lower bound.
 -/
+
+set_option autoImplicit false
+namespace Erdos1016
+open Extremal Problem1016
+
+/-- The explicit lower bound from the direct recursion. -/
+theorem Direct.lower (n : ℕ) (hn : 3 ≤ n) :
+    Nat.clog 2 n + logStar n ≤ h n + 8 :=
+  Direct.lower_of_loss n hn Direct.loss
+
+/-- The five-edge interval follows from Theorem 1. -/
+theorem pancyclic_bounds (n : ℕ) (hn : 3 ≤ n) :
+    ⌈Real.logb 2 (n : ℝ)⌉ + logStar n - 8 ≤ (h n : ℤ) ∧
+    (h n : ℤ) ≤ ⌈Real.logb 2 (n : ℝ)⌉ + logStar n - 3 :=
+  Strong.pancyclic_bounds_of_strong n hn (pancyclic_bounds_strong n hn)
+
+/-- The original asymptotic statement follows with constants 8 and -2. -/
+theorem mainTheorem : Problem1016.MainTheorem := by
+  refine ⟨8, -2, fun n hn => ?_⟩
+  obtain ⟨hl, hu⟩ := pancyclic_bounds n hn
+  have hl' : (⌈Real.logb 2 (n : ℝ)⌉ : ℝ) + logStar n - 8 ≤ (h n : ℝ) := by exact_mod_cast hl
+  have hu' : (h n : ℝ) ≤ (⌈Real.logb 2 (n : ℝ)⌉ : ℝ) + logStar n - 3 := by exact_mod_cast hu
+  constructor
+  · linarith only [hl', Int.le_ceil (Real.logb 2 (n : ℝ))]
+  · linarith only [hu', Int.ceil_lt_add_one (Real.logb 2 (n : ℝ))]
+
+/-- The same theorem with excess defined in the integers as the minimum
+number of edges minus the number of vertices. -/
+theorem mainTheorem_integer_excess :
+    ∃ Aminus Aplus : ℝ, ∀ n : ℕ, 3 ≤ n →
+      Real.logb 2 (n : ℝ) + (Extremal.logStar n : ℝ) - Aminus ≤
+        Problem1016.CommunityStatement.h n ∧
+      Problem1016.CommunityStatement.h n ≤
+        Real.logb 2 (n : ℝ) + (Extremal.logStar n : ℝ) + Aplus :=
+  Problem1016.mainTheorem_community_statement.mp mainTheorem
+
+end Erdos1016

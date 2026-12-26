@@ -130,8 +130,8 @@ of large girth.
 the proof uses a declaration of the file, directly or through other declarations. The columns:
 `T` is `exactMaximum_threeCases` (the three cases of the present text, with equation (1.1)
 and the leading term), `M` is `exactMaximum` (the five cases of the first text), `C` is
-`exactMaximum_caps`. The forest estimate (`F`) and the pancyclic theorem (`P`) use no file of
-this folder. State of 12 November 2026.
+`exactMaximum_caps`. The forest estimate (`F`) uses no file in this folder.
+The pancyclic bounds (`P`) use [Cycles.lean](Cycles.lean).
 
 | Module | F | P | T | M | C |
 |---|---|---|---|---|---|
@@ -140,7 +140,7 @@ this folder. State of 12 November 2026.
 | `CountTools` |  |  | x | x | x |
 | `CutCaps` |  |  |  |  |  |
 | `CycleBoundMargin` |  |  | x | x | x |
-| `Cycles` |  |  | x | x | x |
+| `Cycles` |  | x | x | x | x |
 | `CyclicShore` |  |  |  | x | x |
 | `ExitPole` |  |  |  | x | x |
 | `FourCut` |  |  | x | x | x |

@@ -2,25 +2,36 @@
 
 [![Verify Lean theorem](https://github.com/JWKNT/erdos1016/actions/workflows/verify.yml/badge.svg)](https://github.com/JWKNT/erdos1016/actions/workflows/verify.yml)
 
-This Lean formalization proves the shorter argument with a union of few witness cycles. The main theorem is unconditional:
+The [standalone paper](paper/elementary/simplified/stronger/pancyclic.pdf) bounds the minimum number of edges in a pancyclic graph to within four edges. Lean proves the following theorem unconditionally.
 
 ```lean
 Erdos1016.mainTheorem : Erdos1016.Problem1016.MainTheorem
 ```
 
-It proves
+For each integer $n\ge 3$, `Erdos1016.pancyclic_bounds_strong` gives the bounds in Theorem 1.
 
-$$h(n)=\log_2 n+\log_* n+O(1),$$
+$$\left\lceil\log_2\frac{n}{96}\right\rceil+\log_* n\le h(n)\le \left\lceil\log_2\frac{n}{8}\right\rceil+\log_* n.$$
 
-where `h(n)` is the minimum excess of edges over vertices in a simple graph on `n` vertices containing every cycle length from 3 through `n`. The bounds hold uniformly for every `n ≥ 3`. Here `log* n` is the least `k` with `n ≤ T(k)`, where `T(0) = 1` and `T(k + 1) = 2 ^ T(k)`.
+Here `h(n)` is the minimum excess of edges over vertices in a simple graph on `n` vertices containing every cycle length from 3 through `n`. The function `log* n` is the least `k` with `n ≤ T(k)`, where `T(0) = 1` and `T(k + 1) = 2 ^ T(k)`.
 
-The public declarations are in [Main.lean](Erdos1016/Main.lean). `Erdos1016.mainTheorem_integer_excess` gives the equivalent statement using integer subtraction for the excess.
+The lemma `Erdos1016.Strong.gap` proves that the bounds differ by at most four edges.
 
-Read the [paper (PDF)](paper/erdos1016.pdf) or its [LaTeX source](paper/erdos1016.tex). The [`old/`](old/ARCHIVE.md) directory preserves the previous formalization, published paper, and earlier working draft. The active Lean build and current CI certificate exclude this archived material. The website has a separate archive.
+| Lean sources | Where to start |
+|---|---|
+| [Core proof](Erdos1016/Pancyclic/Core/) | [Bounds.lean](Erdos1016/Pancyclic/Core/Bounds.lean) combines the construction and the lower bound. |
+| [Supporting mathematics](Erdos1016/Pancyclic/Supporting/) | The [guide](Erdos1016/Pancyclic/Supporting/README.md) identifies the lemmas the proof uses and links to the shared library. |
+
+[Import `Erdos1016.Pancyclic`](Erdos1016/Pancyclic.lean) for the bounds and their asymptotic consequences.
+`Erdos1016.mainTheorem_integer_excess` uses integer subtraction for the excess.
+The [proof map](docs/proof-map.md#four-edge-bounds) matches each section of the paper to Lean.
+
+The [LaTeX source](paper/elementary/simplified/stronger/pancyclic.tex) includes both figures. The [five-page proof](paper/elementary/simplified/simplified.pdf) gives the same bounds in compact form. The [direct proof](paper/elementary/simplified/direct/revised/pancyclic.pdf) and its [three-page version](paper/elementary/simplified/direct/final/pancyclic.pdf) give the five-edge interval `Erdos1016.pancyclic_bounds`.
+
+The [earlier paper](paper/erdos1016.pdf) and its [source](paper/erdos1016.tex) give the proof via the forest estimate. The [`old/`](old/ARCHIVE.md) directory preserves the previous formalization, published paper, and earlier working draft. The active Lean build and current CI certificate exclude this archived material. The website has a separate archive.
 
 ## Cycle-count theorems
 
-The same forest estimate bounds the number of cycles of a graph. Two further endpoints are unconditional:
+The cycle-count proofs use the forest estimate. Two further endpoints are unconditional:
 
 ```lean
 Erdos1016.cycleCountTheorem : Erdos1016.CycleCount.CycleCountStatement
@@ -81,14 +92,17 @@ The second proof contains the lemma of Erdős and Pósa in the language of even 
 
 ## Proof structure
 
-1. Extract a union of witness cycles using least missing lengths, with simultaneous edge, rank, and component budgets.
-2. Expand the graph. Prune unmarked leaves. Suppress unmarked degree-two vertices. Preserve the cycle space and control the marked region during these operations.
-3. Use the small-cut probability bound to delete a small packing of short cyclic regions.
-4. Use the nonbacktracking trace and degree deficit of the retained graph to obtain enough weighted cycles.
-5. Bound their actual pair correlations by the marked components and exterior links. Apply the weighted second moment to prove the forest estimate.
-6. Derive the linear exponential recurrence. Iterate it to obtain the log-star lower bound. Combine this result with the reused constructive upper bound.
+1. Build the upper bound from binary shortcuts and a closing edge at each tower prefix.
+2. For the lower bound, repeatedly add a cycle of the first missing length. Track the size of the union relative to the size of its cycle space.
+3. Group cycles by their edges outside the union. Only a forest outside the union can allow several cycle lengths.
+4. Bound the fraction of forests using short cycles and pairs of walks with the same endpoints. The resulting estimate halves the coefficient at each tower level.
 
-The complete forest estimate is `ShortProof.fewComponentForestEstimate`. The earlier conditional deduction remains a reusable lemma. The declaration `mainTheorem` supplies its proved premise. See the [proof map](docs/proof-map.md) for the corresponding modules.
+After installing the dependencies, check the pancyclic theorem separately.
+
+```sh
+lake build Erdos1016.Pancyclic
+lake env lean audits/Pancyclic.lean
+```
 
 ## Verification
 

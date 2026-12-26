@@ -7,6 +7,21 @@ set_option pp.proofs false
 
 #print Erdos1016.Problem1016.MainTheorem
 #print Erdos1016.ShortProof.FewComponentForestEstimate
+
+-- Check the two rounded bounds and the gap independently of their proofs.
+open Erdos1016 in
+example (n : ℕ) (hn : 3 ≤ n) :
+    ⌈Real.logb 2 ((n : ℝ) / 96)⌉ + (Extremal.logStar n : ℤ) ≤ (Problem1016.h n : ℤ) ∧
+    (Problem1016.h n : ℤ) ≤ ⌈Real.logb 2 ((n : ℝ) / 8)⌉ + (Extremal.logStar n : ℤ) :=
+  pancyclic_bounds_strong n hn
+
+open Erdos1016 in
+example (n : ℕ) (hn : 3 ≤ n) :
+    ⌈Real.logb 2 ((n : ℝ) / 8)⌉ + (Extremal.logStar n : ℤ) ≤
+      ⌈Real.logb 2 ((n : ℝ) / 96)⌉ + (Extremal.logStar n : ℤ) + 4 :=
+  Strong.gap n hn
+
+#check Erdos1016.pancyclic_bounds
 #check Erdos1016.mainTheorem
 #check Erdos1016.mainTheorem_integer_excess
 #print Erdos1016.CycleCount.cycleEdgeSets
@@ -165,6 +180,11 @@ run_cmd do
 
 end Erdos1016.TheoremAudit
 
+#print axioms Erdos1016.Direct.loss
+#print axioms Erdos1016.Strong.forest
+#print axioms Erdos1016.Strong.gap
+#print axioms Erdos1016.pancyclic_bounds_strong
+#print axioms Erdos1016.pancyclic_bounds
 #print axioms Erdos1016.mainTheorem
 #print axioms Erdos1016.mainTheorem_integer_excess
 #print axioms Erdos1016.ShortProof.fewComponentForestEstimate

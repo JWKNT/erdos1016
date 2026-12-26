@@ -1,4 +1,4 @@
--- The three texts of `paper/minimal/`: one entry module for each text.
+-- Entry modules for the forest estimate, the pancyclic bounds and the maximum cycle count.
 import Erdos1016.ForestEstimate
 import Erdos1016.Pancyclic
 import Erdos1016.MaximumCycles

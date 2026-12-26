@@ -8,7 +8,7 @@ Text: "The maximum number of cycles in a graph of large rank" (`paper/minimal/ex
 
 This module imports the formal proof of the main theorem along the three cases of the text. It
 does not import `Erdos1016/ExactMaximum/Main.lean` and `MainCaps.lean`, the proofs along the
-five cases of earlier texts. Its import closure has 662 of the 686 modules of the library, and
+five cases of earlier texts. Its import closure has 685 project modules, and
 the proof uses 529 of them (`Erdos1016/README.md`): the files of Astra with the parts are
 imported as a whole, and some of them contain other proofs of the theorem.
 

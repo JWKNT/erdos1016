@@ -32,6 +32,7 @@ REQUIRED = {
     'Erdos1016.CycleCount.exists_triangle_family',
     'Erdos1016.CycleCount.generalCycleCountStatement_of_statement',
     'Erdos1016.BoundaryDecay.small_cut_event_bound',
+    'Erdos1016.Direct.loss',
     'Erdos1016.ExactCounting.Multi.card_le_of_intersecting',
     'Erdos1016.ExactCounting.Multi.exists_small_dense',
     'Erdos1016.ExactCounting.card_even_le_two_pow',
@@ -98,9 +99,13 @@ REQUIRED = {
     'Erdos1016.cycleCountAsymptotic',
     'Erdos1016.cycleCountTheorem',
     'Erdos1016.cycleCountTheorem_general',
+    'Erdos1016.Strong.forest',
+    'Erdos1016.Strong.gap',
     'Erdos1016.mainTheorem',
     'Erdos1016.mainTheorem_integer_excess',
     'Erdos1016.noWasteTheorem',
+    'Erdos1016.pancyclic_bounds_strong',
+    'Erdos1016.pancyclic_bounds',
     'Erdos1016.twoTerminalTheorem',
 }
 

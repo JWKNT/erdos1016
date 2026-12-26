@@ -18,7 +18,7 @@ The groups:
 
 * `F`: the forest estimate (`ShortProof.eventually_marked_forest_bound_logSquared`,
   `ShortProof.fewComponentForestEstimate_logSquared`);
-* `P`: the pancyclic theorem (`mainTheorem`);
+* `P`: the four-edge bounds (`pancyclic_bounds_strong` and `Strong.gap`);
 * `T`: the maximum number of cycles along the three cases of the text
   (`ExactMaximum.exactMaximum_threeCases`, `ExactMaximum.maxCycles_formula_threeCases`,
   `cycleCountAsymptotic`);
@@ -61,7 +61,7 @@ def folderOf (m : Name) : String :=
     if a == `ExactMaximumSupport || a == `ExactMaximum then a.toString ++ "/*.lean"
     else a.toString ++ "/"
   | _ :: a :: b :: _ =>
-    if a == `ExactMaximumSupport || a == `ExactMaximum then
+    if a == `ExactMaximumSupport || a == `ExactMaximum || a == `Pancyclic then
       a.toString ++ "/" ++ b.toString ++ "/"
     else a.toString ++ "/"
   | _ => m.toString
@@ -82,7 +82,7 @@ elab "#usage_map" : command => do
   let groups : Array (String × Array Name) := #[
     ("F", #[`Erdos1016.ShortProof.eventually_marked_forest_bound_logSquared,
             `Erdos1016.ShortProof.fewComponentForestEstimate_logSquared]),
-    ("P", #[`Erdos1016.mainTheorem]),
+    ("P", #[`Erdos1016.pancyclic_bounds_strong, `Erdos1016.Strong.gap]),
     ("T", #[`Erdos1016.ExactMaximum.exactMaximum_threeCases,
             `Erdos1016.ExactMaximum.maxCycles_formula_threeCases,
             `Erdos1016.cycleCountAsymptotic]),

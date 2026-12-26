@@ -9,6 +9,12 @@ python3 scripts/verify.py --fresh --jobs 2
 
 The verifier rebuilds every active library module from source with at most two concurrent local builds. It requires the library to equal the umbrella's import closure. It checks source files for proof admissions and unsafe evaluation. Before compilation, it checks the pinned dependency environment. It reuses dependency artifacts. For a fresh run, it moves the project's previous build to a separate location.
 
+The [pancyclic audit](../audits/Pancyclic.lean) checks the four-edge bounds using the minimum edge count minus the number of vertices.
+It also checks that the pancyclic entry module excludes the earlier forest estimate and spectral trace bound.
+
+The [full audit](../audits/TheoremAudit.lean) checks the rounded bounds and their gap for every integer `n ≥ 3`.
+It reports the axioms for both results and the finite forest estimate.
+
 `audits/TheoremAudit.lean` verifies more than an axiom list. It independently states the conclusion for every natural number `n ≥ 3`. This check covers natural excess and the integer minimum-edge count minus `n`. Lean metaprogramming requires `Erdos1016.mainTheorem` to have exactly the type `Problem1016.MainTheorem`. It requires the integer theorem to have the independently expanded type. It requires `ShortProof.fewComponentForestEstimate` to have exactly its unconditional target type.
 
 The audit also states the two cycle-count theorems in expanded form. It requires `Erdos1016.cycleCountTheorem` to have exactly the type `CycleCount.CycleCountStatement`. It requires `Erdos1016.cycleCountAsymptotic` to have exactly the type `CycleCount.AsymptoticCycleCount`. It checks that each type equals its expanded statement.
