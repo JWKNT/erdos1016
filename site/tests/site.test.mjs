@@ -198,7 +198,8 @@ test('every interactive example has its code and a text for readers without scri
 });
 
 test('the list page names the three tours in order, each with its address, its text and the two forms of its paper', () => {
-  const items = [...list.matchAll(/<li>\s*<svg class="tour-graph" viewBox="0 0 112 112" aria-hidden="true">[\s\S]*?<\/svg>\s*<h2><a href="([^"]*)">([^<]*)<\/a><\/h2>\s*<p>([\s\S]*?)<\/p>\s*<p class="paper-line"><a href="([^"]*)">[^<]+<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<p class="paper-line"><a href="([^"]*)">Plain LaTeX edition<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<\/li>/g)];
+  const withoutStops = list.replace(/<details class="tour-stops">[\s\S]*?<\/details>/g, '');
+  const items = [...withoutStops.matchAll(/<li>\s*<svg class="tour-graph" viewBox="0 0 112 112" aria-hidden="true">[\s\S]*?<\/svg>\s*<h2><a href="([^"]*)">([^<]*)<\/a><\/h2>\s*<p>([\s\S]*?)<\/p>\s*<p class="paper-line"><a href="([^"]*)">[^<]+<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<p class="paper-line"><a href="([^"]*)">Plain LaTeX edition<\/a> <span class="paper-meta">PDF, (\d+) pages<\/span><\/p>\s*<\/li>/g)];
   assert.equal(items.length, slugs.length);
   slugs.forEach((slug, i) => {
     const [, href, title, body, paper, pages, plain, plainPages] = items[i];
@@ -367,4 +368,16 @@ test('the margin examples distinguish the two cycle lengths, a component and a c
     assert.equal(marked(prism), 3);
     assert.equal((prism.match(/fig-warm fig-dash/g) ?? []).length, id === 'cases' ? 3 : 0);
   }
+});
+
+test('the tour list links to every numbered section in reading order', () => {
+  const menus = [...list.matchAll(/<details class="tour-stops">([\s\S]*?)<\/details>/g)];
+  assert.equal(menus.length, slugs.length);
+  slugs.forEach((slug, index) => {
+    const contents = menus[index][1];
+    assert.ok(contents.includes(' for ' + TOURS[slug].title));
+    const links = [...contents.matchAll(/<a href="([^"]+)"><span>(\d+)<\/span>([^<]+)<\/a>/g)].map(m => m.slice(1));
+    assert.deepEqual(links, numbered(html[slug]).map(({ id, body }, i) =>
+      ['../' + (slug ? slug + '/' : '') + '#' + id, String(i + 1), body.match(/<\/span> ([^<]+)<\/h2>/)[1]]));
+  });
 });

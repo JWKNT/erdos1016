@@ -12,6 +12,7 @@
 //   class="side"                                one figure, table or example of a section for
 //                                               the margin column
 //   href="~/forest/"                            a link from the root of the site
+//   {{sections:slug}}                          direct links to each stop in a tour
 //   {{fig:name}} and {{table:name}}             a figure or a table of figures.mjs
 //   \( ... \) and \[ ... \]                     TeX, which Temml changes to MathML
 //
@@ -28,7 +29,7 @@ const ROOT = 'https://jehlp.net/erdos1016/';
 const VERSION = {
   base: '20261226-identity',
   components: 'components-20261003-controls',
-  guide: '20261226-margin',
+  guide: '20261226-tours',
   explorers: '20261225-ring',
 };
 
@@ -110,7 +111,7 @@ function expandDirectives(name, meta, body, prefix) {
     if (!prefix && !target) throw new Error(`${name}: the page at the root links to itself`);
     return `href="${prefix}${target}"`;
   });
-  const leftover = html.match(/\{\{[^}]*\}\}/);
+  const leftover = html.replace(/\{\{sections:[\w-]*\}\}/g, '').match(/\{\{[^}]*\}\}/);
   if (leftover) throw new Error(`${name}: unknown directive ${leftover[0]}`);
   return { html, stops };
 }
@@ -133,11 +134,22 @@ ${script}</body></html>
 export async function buildPages() {
   const temml = await loadTemml();
   const names = (await readdir(path.join(here, 'pages'))).filter((name) => name.endsWith('.html')).sort();
-  const pages = [];
-  for (const name of names) {
+  const sources = await Promise.all(names.map(async name => {
     const { meta, body } = parseSource(name, await readFile(path.join(here, 'pages', name), 'utf8'));
     const prefix = meta.slug ? '../' : '';
-    const { html, stops } = expandDirectives(name, meta, body, prefix);
+    return { name, meta, prefix, ...expandDirectives(name, meta, body, prefix) };
+  }));
+  const pages = [];
+  for (const { name, meta, prefix, html: expanded, stops } of sources) {
+    // Reuse each tour's original titles and anchors in the list page.
+    const html = expanded.replace(/\{\{sections:([\w-]*)\}\}/g, (_, slug) => {
+      const tour = sources.find(entry => entry.meta.slug === slug);
+      if (!tour?.stops.length) throw new Error(`${name}: missing tour sections for ${slug}`);
+      const base = prefix + (slug ? slug + '/' : '');
+      const links = tour.stops.map(({ id, title }, i) =>
+        `<a href="${base}#${id}"><span>${i + 1}</span>${title}</a>`).join('\n');
+      return `<details class="tour-stops"><summary>Tour contents<span class="sr-only"> for ${escapeHtml(tour.meta.title)}</span></summary><div>${links}</div></details>`;
+    });
     const main = typesetMath(temml, html);
     if (/\\[([]|\\[)\]]/.test(main)) throw new Error(`${name}: TeX remains after the build`);
     const usesDemos = /id="[\w-]+-demo"/.test(main);
