@@ -174,7 +174,7 @@ noscript { font-size:.95rem; }
   .tour-list li > .paper-line + .paper-line { grid-row:2; margin-top:.85rem; }
   .paper-line .paper-meta { display:block; margin:.1rem 0 0; }
   .tour-start .contents { border-left:1px solid var(--line); padding-left:1.25rem; }
-  .contents li { margin:.25rem 0; }
+  .contents li { margin:0; }
 }
 /* Keep a small graph beside each summary once there is room for the text. */
 .tour-list .tour-graph { display:none; }
@@ -256,3 +256,11 @@ table.values :is(th, td):not(:first-child) { text-align:right; }
   .in-paper a, .paper-line a { text-decoration:none; }
   .statement { background:none; }
 }
+
+/* Match the contents numbers to the section headings. */
+.contents li::marker, .chapter-number { color:var(--blue); font-variant-numeric:lining-nums tabular-nums; }
+.contents li a { display:block; padding:.18rem 0; text-decoration:none; }
+.contents li a:is(:hover,:focus-visible) { text-decoration:underline; color:var(--blue); }
+.contents li + li { border-top:1px solid var(--line); }
+.tour > section:target { border-color:var(--blue); }
+.tour-list p:not(.paper-line) { text-align:start; }

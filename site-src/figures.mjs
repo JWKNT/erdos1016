@@ -201,7 +201,41 @@ function tourRing() {
   return tourGraph(points, ringGraph(4).edges, i => i >= 16);
 }
 
+// Show both lengths on the same square with one diagonal.
+function cycleLengths() {
+  const parts = [];
+  for (const [offset, length] of [[0, 3], [168, 4]]) {
+    const points = [[34, 10], [134, 10], [134, 100], [34, 100]].map(([x, y]) => [x + offset, y]);
+    for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2]]) {
+      const selected = length === 4 ? !(a === 0 && b === 2) : a !== 3 && b !== 3;
+      parts.push(line(points[a], points[b], selected ? 'fig-accent fig-thick' : 'fig-edge'));
+    }
+    parts.push(...points.map(p => node(p)), label([offset + 84, 124], `length ${length}`));
+  }
+  return svg(336, 132, 'A square with a diagonal. A triangle is marked on the left and the square is marked on the right.', parts.join(''));
+}
+
+// The same cubic graph illustrates a component and a cyclic cut.
+function prism(cut) {
+  const inner = [[168, 47], [206, 115], [130, 115]];
+  const outer = [[168, 8], [292, 158], [44, 158]];
+  const parts = [];
+  for (let i = 0; i < 3; i++) {
+    const next = (i + 1) % 3;
+    parts.push(line(outer[i], outer[next], cut ? 'fig-main' : 'fig-edge'),
+      line(inner[i], inner[next], 'fig-accent fig-thick'),
+      line(outer[i], inner[i], cut ? 'fig-warm fig-dash' : 'fig-edge'));
+  }
+  parts.push(...outer.map(p => node(p)), ...inner.map(p => node(p, 'fig-node-marked', 4)));
+  const title = cut ? 'Three dashed edges join the two triangles. Each triangle remains after the cut.'
+    : 'Three blue edges form one cycle. No selected edge leaves the cycle.';
+  return svg(336, 168, title, parts.join(''));
+}
+
 export const figures = {
+  cycleLengths,
+  cycleComponent: () => prism(false),
+  cyclicCut: () => prism(true),
   tourCycles, tourForest, tourRing,
   'even-subgraphs': evenSubgraphs,
   'outside-parts': outsideParts,

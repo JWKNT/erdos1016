@@ -352,3 +352,18 @@ test('the written pages are the build of their sources', async (t) => {
   assert.equal(pages.length, 4);
   for (const { file, html: built } of pages) assert.equal(await readFile(file, 'utf8'), built, `${file} is not the build of its source`);
 });
+
+test('the margin examples distinguish the two cycle lengths, a component and a cut', () => {
+  const diagram = (slug, id) => sections(html[slug]).find(section => section.id === id).body.match(/<svg.*?<\/svg>/s)[0];
+  const lengths = diagram('', 'density');
+  const lines = source => source.match(/<line /g).length;
+  const marked = source => source.match(/class="fig-accent fig-thick"/g).length;
+  assert.equal(lines(lengths), 10);
+  assert.equal(marked(lengths), 3 + 4);
+  for (const [slug, id] of [['forest', 'components'], ['exact-maximums', 'cases']]) {
+    const prism = diagram(slug, id);
+    assert.equal(lines(prism), 9);
+    assert.equal(marked(prism), 3);
+    assert.equal((prism.match(/fig-warm fig-dash/g) ?? []).length, id === 'cases' ? 3 : 0);
+  }
+});
