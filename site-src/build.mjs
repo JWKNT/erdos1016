@@ -26,9 +26,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const siteDir = path.resolve(here, '..', 'site');
 const ROOT = 'https://jehlp.net/erdos1016/';
 const VERSION = {
-  base: '20261108-justify',
+  base: '20261226-identity',
   components: 'components-20261003-controls',
-  guide: '20261225-ring',
+  guide: '20261226-margin',
   explorers: '20261225-ring',
 };
 
@@ -95,7 +95,7 @@ function expandDirectives(name, meta, body, prefix) {
     }
     // A separator stays on the line of the link before it.
     const items = (links) => links.map((link, i) => `<span class="in-paper-item">${link}${i < links.length - 1 ? '<span aria-hidden="true"> ·</span>' : ''}</span>`).join(' ');
-    return `<p class="in-paper">${groups.map(({ label, links }) => `<span class="in-paper-group"><span class="in-paper-label">${label}</span> ${items(links)}</span>`).join(' ')}</p>`;
+    return `<p class="in-paper">${groups.map(({ label, links }) => `<span class="in-paper-group"><span class="in-paper-label">${label}</span> ${items(links)}</span>`).join(' ')}<a class="to-contents" href="#start" aria-label="Back to contents" title="Back to contents"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14M5 11l5-5 5 5M10 6v11"/></svg></a></p>`;
   });
   html = html.replace(/\{\{fig:([\w-]+)\}\}/g, (_, figure) => {
     if (!Object.hasOwn(figures, figure)) throw new Error(`${name}: unknown figure ${figure}`);

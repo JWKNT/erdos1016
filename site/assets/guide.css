@@ -143,7 +143,7 @@ noscript { font-size:.95rem; }
 .in-paper { margin:-.45rem 0 .85rem; font:var(--text-ui)/1.5 var(--ui, var(--serif)); color:var(--muted); text-align:left; -webkit-hyphens:manual; hyphens:manual; }
 .in-paper-group { display:block; }
 .in-paper-label { margin-right:.4rem; color:var(--muted-strong); }
-.in-paper-item { white-space:nowrap; }
+.in-paper-item { display:inline-block; max-width:100%; overflow-wrap:anywhere; }
 .side { margin:1.1rem 0 1.3rem; font:var(--text-ui)/1.5 var(--ui, var(--serif)); }
 .side svg { display:block; width:100%; max-width:21rem; height:auto; }
 .side svg[viewBox="0 0 216 180"] { max-width:13.5rem; }
@@ -288,3 +288,42 @@ table.values :is(th, td):not(:first-child) { text-align:right; }
 .ring-rest { color:var(--tone-ochre); }
 .ring-bar { width:100%; height:.35rem; background:var(--tone-ochre); }
 .ring-bar::before { content:""; display:block; width:var(--around); height:100%; background:var(--blue); }
+
+/* Align the first illustration with the opening text and the source with
+   the heading. Experiments keep the figure beside its place in the steps. */
+@media screen {
+  @container tour (min-width:57rem) {
+    .tour > section:has(> figure.side):not(:has(> .experiment)) {
+      display:grid;
+      grid-template-columns:minmax(0,var(--text)) var(--side);
+      grid-template-rows:repeat(8,max-content) 1fr;
+      column-gap:var(--side-gap);
+      padding-right:0;
+    }
+    .tour > section:has(> figure.side):not(:has(> .experiment)) > * { grid-column:1; min-width:0; }
+    .tour > section:has(> figure.side):not(:has(> .experiment)) > .in-paper {
+      grid-area:1 / 2;
+      margin:.25rem 0 .9rem;
+    }
+    .tour > section:has(> figure.side):not(:has(> .experiment)) > figure.side {
+      grid-area:2 / 2 / -1;
+      align-self:start;
+      margin:.35rem 0 1.1rem;
+    }
+  }
+  .in-paper { position:relative; padding-inline-end:2rem; }
+  .to-contents {
+    position:absolute; top:-.32rem; right:0;
+    width:1.9rem; height:1.9rem; display:grid; place-items:center;
+    color:var(--muted-strong);
+  }
+  .to-contents svg { width:1.18rem; height:1.18rem; stroke:currentColor; stroke-width:1.35; fill:none; }
+  .to-contents:is(:focus-visible,:hover) { color:var(--blue); background:var(--surface-blue); }
+  .tour section:target .chapter-number { font-weight:700; }
+}
+@media print { .to-contents { display:none; } }
+
+@container tour (width < 24rem) {
+  .side:has(table.values) { overflow-x:auto; }
+  .tour p { overflow-wrap:anywhere; }
+}

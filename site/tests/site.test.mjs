@@ -67,6 +67,7 @@ test('each numbered section has its reference to the paper after the heading, an
   for (const slug of slugs) {
     for (const { id, body } of numbered(html[slug])) {
       assert.match(body, /<\/h2>\s*<p class="in-paper"><span class="in-paper-group"><span class="in-paper-label">Paper<\/span> /, `${name(slug)}#${id}: the reference follows the heading`);
+      assert.equal((body.match(/class="to-contents" href="#start" aria-label="Back to contents"/g) || []).length, 1, id);
       assert.equal((body.match(/class="in-paper"/g) || []).length, 1, `${name(slug)}#${id}: one reference line`);
       assert.ok(body.includes(`href="${prefix(slug)}papers/${TOURS[slug].paper}#page=`), `${name(slug)}#${id}: link to its own paper`);
       assert.ok((body.match(/class="side"/g) || []).length <= 1, `${name(slug)}#${id}: one margin item at most`);
@@ -354,7 +355,7 @@ test('the written pages are the build of their sources', async (t) => {
 });
 
 test('the margin examples distinguish the two cycle lengths, a component and a cut', () => {
-  const diagram = (slug, id) => sections(html[slug]).find(section => section.id === id).body.match(/<svg.*?<\/svg>/s)[0];
+  const diagram = (slug, id) => sections(html[slug]).find(section => section.id === id).body.match(/<figure class="side">(<svg.*?<\/svg>)/s)[1];
   const lengths = diagram('', 'density');
   const lines = source => source.match(/<line /g).length;
   const marked = source => source.match(/class="fig-accent fig-thick"/g).length;
