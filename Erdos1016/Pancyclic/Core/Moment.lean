@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Core.Regions
-import Erdos1016.Pancyclic.Supporting.PolynomialBound.TwoLinkMoment
+module
+
+public import Erdos1016.Pancyclic.Core.Regions
+public import Erdos1016.Pancyclic.Supporting.PolynomialBound.TwoLinkMoment
+
+@[expose] public section
 
 /-! # An upper bound on the weight of cycles in the interior -/
 

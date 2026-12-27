@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CycleSupportFibers
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CycleSupportFibers
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

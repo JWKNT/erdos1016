@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.DegreeTwoComponentCut
-import Mathlib.Combinatorics.SimpleGraph.Path
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.DegreeTwoComponentCut
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+@[expose] public section
 
 set_option autoImplicit false
 

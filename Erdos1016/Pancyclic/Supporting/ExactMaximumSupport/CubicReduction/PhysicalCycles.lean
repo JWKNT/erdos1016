@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.ExactMaximum.Cycles
-import Erdos1016.Pancyclic.Supporting.Graph.Pruning.MarkedCore
+module
+
+public import Erdos1016.Pancyclic.Supporting.ExactMaximum.Cycles
+public import Erdos1016.Pancyclic.Supporting.Graph.Pruning.MarkedCore
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.SimpleGraphRealization
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.SimpleGraphRealization
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
+
+@[expose] public section
 
 set_option autoImplicit false
 

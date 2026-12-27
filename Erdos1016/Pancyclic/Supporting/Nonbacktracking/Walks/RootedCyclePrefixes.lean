@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.SplitRunCoordinates
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.ClosedRunCounting
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.RootedRunEncoding
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.SplitRunCoordinates
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.ClosedRunCounting
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.RootedRunEncoding
+
+@[expose] public section
 
 set_option autoImplicit false
 

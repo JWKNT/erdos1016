@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.PackingCover
-import Erdos1016.Pancyclic.Supporting.Probability.Moments.SmallCutRegionBound
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.PackingCover
+public import Erdos1016.Pancyclic.Supporting.Probability.Moments.SmallCutRegionBound
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

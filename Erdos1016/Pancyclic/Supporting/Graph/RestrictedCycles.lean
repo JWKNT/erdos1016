@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.RestrictedPhysical
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.RestrictedPhysical
+
+@[expose] public section
 
 set_option autoImplicit false
 

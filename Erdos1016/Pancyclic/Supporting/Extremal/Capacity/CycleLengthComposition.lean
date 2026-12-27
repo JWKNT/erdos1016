@@ -1,7 +1,11 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.EdgePartitionRank
-import Erdos1016.Pancyclic.Supporting.Cycles.Geometry.ForestRestriction
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CompositionArithmetic
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.EdgePartitionRank
+public import Erdos1016.Pancyclic.Supporting.Cycles.Geometry.ForestRestriction
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CompositionArithmetic
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Core.Recursion
+module
+
+public import Erdos1016.Pancyclic.Core.Recursion
+
+@[expose] public section
 
 /-! # The minimum number of edges in a pancyclic graph
 

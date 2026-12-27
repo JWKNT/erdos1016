@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.LinearForestRestriction
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.LinearForestRestriction
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+
+@[expose] public section
 
 set_option autoImplicit false
 

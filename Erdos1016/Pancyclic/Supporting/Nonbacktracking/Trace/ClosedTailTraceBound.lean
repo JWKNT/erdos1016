@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.ClosedRunNormalization
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.ClosedRunNormalization
+
+@[expose] public section
 
 set_option autoImplicit false
 

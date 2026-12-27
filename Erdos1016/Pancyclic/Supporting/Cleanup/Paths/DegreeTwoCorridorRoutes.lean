@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.DegreeTwoParity
-import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.SingleCorridorRoute
-import Mathlib.Data.List.ChainOfFn
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.DegreeTwoParity
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.SingleCorridorRoute
+public import Mathlib.Data.List.ChainOfFn
+
+@[expose] public section
 
 set_option autoImplicit false
 

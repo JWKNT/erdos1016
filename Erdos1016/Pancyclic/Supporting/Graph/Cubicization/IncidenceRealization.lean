@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Cubicization.IncidenceCycleSpace
-import Erdos1016.Pancyclic.Supporting.Boundary.NetworkRealization
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Forest
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Cubicization.IncidenceCycleSpace
+public import Erdos1016.Pancyclic.Supporting.Boundary.NetworkRealization
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Forest
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

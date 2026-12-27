@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Construction.ShortcutBounds
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.ShortcutBounds
+
+@[expose] public section
 
 set_option autoImplicit false
 

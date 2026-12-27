@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.RunGeometry
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.RunGeometry
+
+@[expose] public section
 
 /-!
 # Subcubic counts for finite nonbacktracking prefixes

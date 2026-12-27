@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedCycleSeeds
-import Erdos1016.Pancyclic.Supporting.Cycles.Selection.ShortRegionPacking
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedCycleSeeds
+public import Erdos1016.Pancyclic.Supporting.Cycles.Selection.ShortRegionPacking
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

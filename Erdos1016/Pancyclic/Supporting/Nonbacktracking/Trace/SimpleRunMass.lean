@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CollisionCharging
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.RootedCyclicRunInjection
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CollisionCharging
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.RootedCyclicRunInjection
+
+@[expose] public section
 
 set_option autoImplicit false
 

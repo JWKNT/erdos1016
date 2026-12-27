@@ -1,6 +1,10 @@
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.PhysicalPartition
-import Erdos1016.Pancyclic.Supporting.Graph.PhysicalDegree
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.PhysicalPartition
+public import Erdos1016.Pancyclic.Supporting.Graph.PhysicalDegree
+
+@[expose] public section
 
 set_option autoImplicit false
 

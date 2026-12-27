@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Construction.CycleClosure
-import Erdos1016.Pancyclic.Supporting.Extremal.Construction.BinarySubsetSums
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.CycleClosure
+public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.BinarySubsetSums
+
+@[expose] public section
 
 set_option autoImplicit false
 

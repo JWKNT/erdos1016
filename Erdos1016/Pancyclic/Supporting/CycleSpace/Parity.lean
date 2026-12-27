@@ -1,7 +1,11 @@
-import Mathlib.FieldTheory.Finiteness
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.Tactic
+module
+
+public import Mathlib.FieldTheory.Finiteness
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Erdos1016.Tactics
+
+@[expose] public section
 
 set_option autoImplicit false
 

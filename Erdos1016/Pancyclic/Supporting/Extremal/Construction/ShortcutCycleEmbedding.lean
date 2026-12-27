@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Construction.ShortcutBounds
-import Mathlib.Combinatorics.SimpleGraph.Circulant
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.ShortcutBounds
+public import Mathlib.Combinatorics.SimpleGraph.Circulant
+
+@[expose] public section
 
 set_option autoImplicit false
 

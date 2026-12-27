@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Parity
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Parity
+
+@[expose] public section
 
 set_option autoImplicit false
 

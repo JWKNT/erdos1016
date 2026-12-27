@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Reindex
-import Erdos1016.Pancyclic.Supporting.Boundary.OwnerAndApex
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Reindex
+public import Erdos1016.Pancyclic.Supporting.Boundary.OwnerAndApex
+
+@[expose] public section
 
 set_option autoImplicit false
 

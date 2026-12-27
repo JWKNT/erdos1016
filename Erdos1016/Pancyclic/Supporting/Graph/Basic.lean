@@ -1,6 +1,10 @@
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Parity
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Parity
+
+@[expose] public section
 
 set_option autoImplicit false
 

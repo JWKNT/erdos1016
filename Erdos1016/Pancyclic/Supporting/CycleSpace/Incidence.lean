@@ -1,6 +1,10 @@
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
-import Erdos1016.Pancyclic.Supporting.Linear.Pushforward
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+public import Erdos1016.Pancyclic.Supporting.Linear.Pushforward
+
+@[expose] public section
 
 set_option autoImplicit false
 

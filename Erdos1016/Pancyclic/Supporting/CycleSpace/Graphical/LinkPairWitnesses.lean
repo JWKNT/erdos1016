@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.LinkMap
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.EndpointCycles
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.LinkMap
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.EndpointCycles
+
+@[expose] public section
 
 set_option autoImplicit false
 

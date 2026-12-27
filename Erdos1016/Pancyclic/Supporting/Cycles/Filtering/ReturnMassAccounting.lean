@@ -1,6 +1,10 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.ShortPathUniqueness
+module
+
+public import Mathlib.Basic.Real.Basic
+public import Erdos1016.Tactics
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.ShortPathUniqueness
+
+@[expose] public section
 
 /-!
 # The finite summation step in the short external-return filter

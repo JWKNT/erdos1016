@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.LowDegreeVertexMass
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.SimpleRunWeight
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.LowDegreeVertexMass
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.SimpleRunWeight
+
+@[expose] public section
 
 set_option autoImplicit false
 

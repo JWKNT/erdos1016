@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.RegionCycleEvents
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.RegionCycleEvents
+
+@[expose] public section
 
 set_option autoImplicit false
 

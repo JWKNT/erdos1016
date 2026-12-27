@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Graph.PackingCover
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.PackingCover
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

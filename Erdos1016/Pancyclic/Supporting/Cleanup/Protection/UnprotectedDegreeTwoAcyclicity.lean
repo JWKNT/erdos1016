@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.PhysicalDegree
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.DegreeTwoComponentCut
-import Mathlib.Combinatorics.SimpleGraph.Matching
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.PhysicalDegree
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.DegreeTwoComponentCut
+public import Mathlib.Combinatorics.SimpleGraph.Matching
+
+@[expose] public section
 
 set_option autoImplicit false
 

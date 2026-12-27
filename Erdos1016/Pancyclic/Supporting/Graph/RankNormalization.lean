@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.RegionRankLoss
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.RegionRankLoss
+
+@[expose] public section
 
 set_option autoImplicit false
 

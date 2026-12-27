@@ -1,4 +1,8 @@
-import Mathlib.Combinatorics.SimpleGraph.Path
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+@[expose] public section
 
 set_option autoImplicit false
 

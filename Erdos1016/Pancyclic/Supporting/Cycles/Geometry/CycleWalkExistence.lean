@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
-import Mathlib.Combinatorics.SimpleGraph.Matching
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
+public import Mathlib.Combinatorics.SimpleGraph.Matching
+
+@[expose] public section
 
 set_option autoImplicit false
 

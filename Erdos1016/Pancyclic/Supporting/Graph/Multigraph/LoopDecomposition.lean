@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Components
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Incidence
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Components
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Incidence
+
+@[expose] public section
 
 set_option autoImplicit false
 

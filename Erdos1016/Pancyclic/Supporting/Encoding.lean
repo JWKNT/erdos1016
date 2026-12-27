@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Recurrence
+module
+
+public import Erdos1016.Pancyclic.Supporting.Recurrence
+
+@[expose] public section
 
 /-! # Equal edge indicators and prescribed digits -/
 

@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Boundary.ParitySpace
+module
+
+public import Erdos1016.Pancyclic.Supporting.Boundary.ParitySpace
+
+@[expose] public section
 
 set_option autoImplicit false
 

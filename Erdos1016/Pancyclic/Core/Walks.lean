@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.ClosedRunNormalization
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Spectrum.DeficitSpectralBound
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.ClosedRunNormalization
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Spectrum.DeficitSpectralBound
+
+@[expose] public section
 
 /-! # Ordered pairs of walks with common endpoints -/
 

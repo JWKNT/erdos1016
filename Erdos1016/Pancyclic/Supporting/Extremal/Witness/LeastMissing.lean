@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.RestrictedCycles
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.WitnessSupport
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.RestrictedCycles
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.WitnessSupport
+
+@[expose] public section
 
 set_option autoImplicit false
 

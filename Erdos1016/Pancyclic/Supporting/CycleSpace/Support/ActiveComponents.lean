@@ -1,6 +1,10 @@
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
-import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.ActiveCoordinateUniformity
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.RestrictedPhysical
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+public import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.ActiveCoordinateUniformity
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.RestrictedPhysical
+
+@[expose] public section
 
 set_option autoImplicit false
 

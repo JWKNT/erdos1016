@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengths
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengths
+
+@[expose] public section
 
 set_option autoImplicit false
 

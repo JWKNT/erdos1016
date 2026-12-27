@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Graph.PathExpansion.Basic
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.PathExpansion.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

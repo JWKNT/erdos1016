@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Spectrum.Operator
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Spectrum.Operator
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Finite.LinearImages
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Finite.LinearImages
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

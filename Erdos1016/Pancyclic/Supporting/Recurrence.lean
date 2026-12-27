@@ -1,7 +1,11 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Witness.LeastMissing
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengthComposition
-import Erdos1016.Pancyclic.Supporting.Extremal.CompleteGraphWitness
-import Erdos1016.Pancyclic.Supporting.Extremal.PancyclicGraphTransfer
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Witness.LeastMissing
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengthComposition
+public import Erdos1016.Pancyclic.Supporting.Extremal.CompleteGraphWitness
+public import Erdos1016.Pancyclic.Supporting.Extremal.PancyclicGraphTransfer
+
+@[expose] public section
 
 /-! # Greedy unions and the density drop at tower scales -/
 

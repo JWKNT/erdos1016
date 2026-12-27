@@ -1,8 +1,12 @@
-import Erdos1016.Pancyclic.Supporting.Centers
-import Erdos1016.Pancyclic.Supporting.Probability.Moments.PairLinkCount
-import Erdos1016.Pancyclic.Supporting.Cycles.Selection.RetainedHighGirth
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedDeletionBounds
-import Erdos1016.Pancyclic.Supporting.LowRuns
+module
+
+public import Erdos1016.Pancyclic.Supporting.Centers
+public import Erdos1016.Pancyclic.Supporting.Probability.Moments.PairLinkCount
+public import Erdos1016.Pancyclic.Supporting.Cycles.Selection.RetainedHighGirth
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedDeletionBounds
+public import Erdos1016.Pancyclic.Supporting.LowRuns
+
+@[expose] public section
 
 /-! # Short cycles and the branching bound -/
 

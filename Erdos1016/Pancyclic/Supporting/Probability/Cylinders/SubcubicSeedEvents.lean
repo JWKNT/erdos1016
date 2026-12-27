@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.SeedRegionLaw
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.SeedRegionLaw
+
+@[expose] public section
 
 set_option autoImplicit false
 

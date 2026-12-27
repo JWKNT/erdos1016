@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Circuits
-import Erdos1016.Pancyclic.Supporting.Linear.Pushforward
-import Erdos1016.Pancyclic.Supporting.Graph.PackingCover
+module
+
+public import Erdos1016.Pancyclic.Supporting.Circuits
+public import Erdos1016.Pancyclic.Supporting.Linear.Pushforward
+public import Erdos1016.Pancyclic.Supporting.Graph.PackingCover
+
+@[expose] public section
 
 /-! # Realizing prescribed coordinates on a small vertex set -/
 

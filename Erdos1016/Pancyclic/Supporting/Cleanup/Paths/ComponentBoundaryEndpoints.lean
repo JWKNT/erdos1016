@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.ComponentBoundaryCount
-import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.DegreeTwoSpanningPath
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.ComponentBoundaryCount
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.DegreeTwoSpanningPath
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 400000

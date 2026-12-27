@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.ExactMaximumSupport.CubicReduction.PhysicalCycles
+module
+
+public import Erdos1016.Pancyclic.Supporting.ExactMaximumSupport.CubicReduction.PhysicalCycles
+
+@[expose] public section
 
 set_option autoImplicit false
 

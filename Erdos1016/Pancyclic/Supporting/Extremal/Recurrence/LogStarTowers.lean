@@ -1,6 +1,10 @@
-import Mathlib.Data.Nat.Log
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Basic.Real.Basic
+public import Erdos1016.Tactics
+
+@[expose] public section
 
 set_option autoImplicit false
 

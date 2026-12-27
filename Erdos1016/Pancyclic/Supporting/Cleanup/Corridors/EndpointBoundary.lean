@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.SingleCorridorRoute
-import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.SingleSeriesRouteCompression
-import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.PathBoundaryTelescoping
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.SingleCorridorRoute
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.SingleSeriesRouteCompression
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.PathBoundaryTelescoping
+
+@[expose] public section
 
 set_option autoImplicit false
 

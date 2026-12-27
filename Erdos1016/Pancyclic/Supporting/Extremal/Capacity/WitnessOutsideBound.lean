@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.ActualRankTail
-import Erdos1016.Pancyclic.Supporting.Graph.CycleRestrictionForest
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.ActualRankTail
+public import Erdos1016.Pancyclic.Supporting.Graph.CycleRestrictionForest
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Construction.RecursiveShortcutGraph
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.RecursiveShortcutGraph
+
+@[expose] public section
 
 /-! # Binary shortcuts and prefix chords -/
 

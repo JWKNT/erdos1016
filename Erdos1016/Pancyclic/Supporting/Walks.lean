@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Circuits
+module
+
+public import Erdos1016.Pancyclic.Supporting.Circuits
+
+@[expose] public section
 
 /-! # Counting nonbacktracking walks by two permutations -/
 

@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.SplitCodeWeights
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.PositionedCollisionInjection
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.CollisionTraceMass
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.SplitCodeWeights
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.PositionedCollisionInjection
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.CollisionTraceMass
+
+@[expose] public section
 
 set_option autoImplicit false
 

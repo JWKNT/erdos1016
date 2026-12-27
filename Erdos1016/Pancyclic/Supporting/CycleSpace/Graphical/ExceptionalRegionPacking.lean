@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.DisjointRegionCuts
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.RegionDegrees
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.DisjointRegionCuts
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.RegionDegrees
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.DegreeTwoComponentCut
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.DegreeTwoComponentCut
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+
+@[expose] public section
 
 set_option autoImplicit false
 

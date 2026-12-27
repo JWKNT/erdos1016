@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.ConnectedContraction
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.MultigraphCutCorrelation
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.ConnectedContraction
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.MultigraphCutCorrelation
+
+@[expose] public section
 
 set_option autoImplicit false
 

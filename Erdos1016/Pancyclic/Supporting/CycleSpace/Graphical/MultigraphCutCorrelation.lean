@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.LinkCorrelation
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.LoopDecomposition
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.LinkCorrelation
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.LoopDecomposition
+
+@[expose] public section
 
 set_option autoImplicit false
 

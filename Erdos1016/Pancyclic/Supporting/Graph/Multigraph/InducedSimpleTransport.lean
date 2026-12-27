@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedSimpleRealization
-import Erdos1016.Pancyclic.Supporting.Graph.CutPacking
-import Erdos1016.Pancyclic.Supporting.Graph.ExteriorComponents
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedSimpleRealization
+public import Erdos1016.Pancyclic.Supporting.Graph.CutPacking
+public import Erdos1016.Pancyclic.Supporting.Graph.ExteriorComponents
+
+@[expose] public section
 
 set_option autoImplicit false
 

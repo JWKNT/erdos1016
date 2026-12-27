@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Moments.SecondMoments
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Moments.SecondMoments
+
+@[expose] public section
 
 set_option autoImplicit false
 

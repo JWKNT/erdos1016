@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.ClosedRunCounting
-import Erdos1016.Pancyclic.Supporting.Cycles.Geometry.CycleWalkExistence
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.ClosedRunCounting
+public import Erdos1016.Pancyclic.Supporting.Cycles.Geometry.CycleWalkExistence
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Finite.Counting
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Finite.Counting
+
+@[expose] public section
 
 set_option autoImplicit false
 

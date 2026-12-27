@@ -1,7 +1,11 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.EdgeSeedConstruction
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.CoreIncidenceCoverage
-import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.SingleCorridorRoute
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.ComponentCorridorConstruction
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.EdgeSeedConstruction
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.CoreIncidenceCoverage
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.SingleCorridorRoute
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.ComponentCorridorConstruction
+
+@[expose] public section
 
 set_option autoImplicit false
 

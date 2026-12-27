@@ -1,7 +1,11 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.CleanupSpecification
-import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.CompressedRouteDecomposition
-import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.CorridorTerminalEdges
-import Erdos1016.Pancyclic.Supporting.Graph.PhysicalDegree
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.CleanupSpecification
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.CompressedRouteDecomposition
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.CorridorTerminalEdges
+public import Erdos1016.Pancyclic.Supporting.Graph.PhysicalDegree
+
+@[expose] public section
 
 set_option autoImplicit false
 

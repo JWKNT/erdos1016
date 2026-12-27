@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CycleWordRunCount
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.RootedRunEncoding
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CycleWordRunCount
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.RootedRunEncoding
+
+@[expose] public section
 
 set_option autoImplicit false
 

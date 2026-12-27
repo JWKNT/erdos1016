@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Statement
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Statement
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.PhysicalPartition
-import Mathlib.Combinatorics.SimpleGraph.Path
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.PhysicalPartition
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+@[expose] public section
 
 set_option autoImplicit false
 

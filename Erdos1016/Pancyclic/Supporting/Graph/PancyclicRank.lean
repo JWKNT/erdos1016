@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengths
-import Erdos1016.Pancyclic.Supporting.CycleSpace.RegionRankLoss
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengths
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.RegionRankLoss
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+
+@[expose] public section
 
 set_option autoImplicit false
 

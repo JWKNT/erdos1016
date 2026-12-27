@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Girth.CollisionGeometry
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Girth.CollisionMassBound
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.ClosedTailTraceBound
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Girth.CollisionGeometry
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Girth.CollisionMassBound
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.ClosedTailTraceBound
+
+@[expose] public section
 
 set_option autoImplicit false
 

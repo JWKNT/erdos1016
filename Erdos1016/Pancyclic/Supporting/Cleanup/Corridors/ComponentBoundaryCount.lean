@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Protection.UnprotectedDegreeTwoAcyclicity
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.TreeIncidenceCount
-import Mathlib.Combinatorics.SimpleGraph.Path
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Protection.UnprotectedDegreeTwoAcyclicity
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.TreeIncidenceCount
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+@[expose] public section
 
 set_option autoImplicit false
 

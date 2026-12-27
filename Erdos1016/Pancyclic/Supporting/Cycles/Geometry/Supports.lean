@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.ForcedRegionCylinder
-import Erdos1016.Pancyclic.Supporting.Decomposition.Regions.Basic
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.ForcedRegionCylinder
+public import Erdos1016.Pancyclic.Supporting.Decomposition.Regions.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

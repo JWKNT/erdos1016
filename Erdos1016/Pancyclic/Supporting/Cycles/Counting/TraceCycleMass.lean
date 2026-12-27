@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.SimpleRunWeight
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.SimpleRunWeight
+
+@[expose] public section
 
 set_option autoImplicit false
 

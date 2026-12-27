@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedSimpleDegrees
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.SubcubicOrder
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Spectrum.DeficitSpectralBound
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedSimpleDegrees
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.SubcubicOrder
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Spectrum.DeficitSpectralBound
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.RootedCyclePrefixes
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CycleRootChoice
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.RootedCyclePrefixes
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CycleRootChoice
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 600000

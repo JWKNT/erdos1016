@@ -1,7 +1,11 @@
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Erdos1016.Pancyclic.Supporting.Extremal.Construction.RecursiveCycleIntervals
-import Erdos1016.Pancyclic.Supporting.Extremal.Construction.ShortcutCycleEmbedding
-import Mathlib.Combinatorics.SimpleGraph.Finite
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.RecursiveCycleIntervals
+public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.ShortcutCycleEmbedding
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+@[expose] public section
 
 set_option autoImplicit false
 

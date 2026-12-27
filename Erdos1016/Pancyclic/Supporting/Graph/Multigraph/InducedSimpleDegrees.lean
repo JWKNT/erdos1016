@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedSimpleTransport
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.RegionDegrees
-import Erdos1016.Pancyclic.Supporting.Graph.PhysicalDegree
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedSimpleTransport
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.RegionDegrees
+public import Erdos1016.Pancyclic.Supporting.Graph.PhysicalDegree
+
+@[expose] public section
 
 set_option autoImplicit false
 

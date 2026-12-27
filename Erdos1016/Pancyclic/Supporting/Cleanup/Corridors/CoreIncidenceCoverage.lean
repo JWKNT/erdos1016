@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.ComponentIncidenceSaturation
-import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.DegreeTwoBoundaryAccounting
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.ComponentIncidenceSaturation
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.DegreeTwoBoundaryAccounting
+
+@[expose] public section
 
 set_option autoImplicit false
 

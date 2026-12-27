@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.FeasibleSelection
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.EvenForest
-import Erdos1016.Pancyclic.Supporting.Probability.Finite.Conditioning
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.FeasibleSelection
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.EvenForest
+public import Erdos1016.Pancyclic.Supporting.Probability.Finite.Conditioning
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Erdos1016.Pancyclic.Supporting.Graph.Pruning.EvenSupport
-import Erdos1016.Pancyclic.Supporting.Graph.Pruning.PathConvexity
-import Erdos1016.Pancyclic.Supporting.Decomposition.TwoCore.PhysicalCore
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Erdos1016.Pancyclic.Supporting.Graph.Pruning.EvenSupport
+public import Erdos1016.Pancyclic.Supporting.Graph.Pruning.PathConvexity
+public import Erdos1016.Pancyclic.Supporting.Decomposition.TwoCore.PhysicalCore
+
+@[expose] public section
 
 set_option autoImplicit false
 

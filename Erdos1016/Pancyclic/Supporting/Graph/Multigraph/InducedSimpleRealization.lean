@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Basic
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Forest
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Basic
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Forest
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,12 @@
-import Erdos1016.Pancyclic.Supporting.Encoding
-import Erdos1016.Pancyclic.Supporting.Graph.ConnectedHubExtension
-import Erdos1016.Pancyclic.Supporting.ExactMaximumSupport.CubicReduction.CubicCore
-import Erdos1016.Pancyclic.Supporting.Graph.Cubicization.IncidenceRealization
-import Erdos1016.Pancyclic.Supporting.Circuits
+module
+
+public import Erdos1016.Pancyclic.Supporting.Encoding
+public import Erdos1016.Pancyclic.Supporting.Graph.ConnectedHubExtension
+public import Erdos1016.Pancyclic.Supporting.ExactMaximumSupport.CubicReduction.CubicCore
+public import Erdos1016.Pancyclic.Supporting.Graph.Cubicization.IncidenceRealization
+public import Erdos1016.Pancyclic.Supporting.Circuits
+
+@[expose] public section
 
 /-! # Transport of edge coordinates to a cubic multigraph -/
 

@@ -1,0 +1,22 @@
+name: Build Lean 4.37 proof
+on:
+  push:
+    branches: [palomar/erdos1016]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch Lean and imported Mathlib modules
+        run: bash .github/install_ci_toolchain.sh
+      - name: Build the formal proof
+        run: lake build
+      - name: Check statements and print axioms
+        run: lake env lean Verify.lean

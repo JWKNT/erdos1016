@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.ConnectedRegionBoundary
-import Erdos1016.Pancyclic.Supporting.Cycles.Geometry.TreePaths
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.ConnectedRegionBoundary
+public import Erdos1016.Pancyclic.Supporting.Cycles.Geometry.TreePaths
+
+@[expose] public section
 
 set_option autoImplicit false
 

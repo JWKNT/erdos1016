@@ -1,5 +1,9 @@
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
+
+@[expose] public section
 
 set_option autoImplicit false
 

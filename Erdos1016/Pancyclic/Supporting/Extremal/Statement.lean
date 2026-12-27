@@ -1,6 +1,10 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
-import Erdos1016.Pancyclic.Supporting.Extremal.Recurrence.LogStarTowers
-import Mathlib.Combinatorics.SimpleGraph.Path
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Erdos1016.Pancyclic.Supporting.Extremal.Recurrence.LogStarTowers
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+
+@[expose] public section
 
 set_option autoImplicit false
 

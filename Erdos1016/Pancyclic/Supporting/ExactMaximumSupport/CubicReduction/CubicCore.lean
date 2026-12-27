@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.ExactMaximumSupport.CubicReduction.CoreCycles
-import Erdos1016.Pancyclic.Supporting.Graph.Suppression.MarkedCorridors
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.SubcubicOrder
+module
+
+public import Erdos1016.Pancyclic.Supporting.ExactMaximumSupport.CubicReduction.CoreCycles
+public import Erdos1016.Pancyclic.Supporting.Graph.Suppression.MarkedCorridors
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.SubcubicOrder
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Boundary.PhysicalGraph
+module
+
+public import Erdos1016.Pancyclic.Supporting.Boundary.PhysicalGraph
+
+@[expose] public section
 
 set_option autoImplicit false
 

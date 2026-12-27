@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Forest
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Forest
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 

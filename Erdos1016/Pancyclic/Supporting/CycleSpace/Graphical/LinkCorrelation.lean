@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.ExceptionalPartners
-import Erdos1016.Pancyclic.Supporting.CycleSpace.ForcedRegionCylinder
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.ExceptionalPartners
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.ForcedRegionCylinder
+
+@[expose] public section
 
 set_option autoImplicit false
 

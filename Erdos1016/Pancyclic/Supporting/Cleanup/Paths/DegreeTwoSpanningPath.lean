@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Cycles.Geometry.DegreeTwoTreePaths
-import Erdos1016.Pancyclic.Supporting.Cleanup.Protection.UnprotectedDegreeTwoAcyclicity
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cycles.Geometry.DegreeTwoTreePaths
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Protection.UnprotectedDegreeTwoAcyclicity
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.ExactMaximum.Cycles
+module
+
+public import Erdos1016.Pancyclic.Supporting.ExactMaximum.Cycles
+
+@[expose] public section
 
 /-! # Disjoint circuits and the active edge set -/
 

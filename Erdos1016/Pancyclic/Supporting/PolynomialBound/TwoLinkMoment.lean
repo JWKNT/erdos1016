@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Moments.InducedCycleAvoidance
-import Erdos1016.Pancyclic.Supporting.PolynomialBound.Averaging
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Moments.InducedCycleAvoidance
+public import Erdos1016.Pancyclic.Supporting.PolynomialBound.Averaging
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

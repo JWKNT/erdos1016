@@ -1,5 +1,9 @@
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Components
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Components
+
+@[expose] public section
 
 set_option autoImplicit false
 

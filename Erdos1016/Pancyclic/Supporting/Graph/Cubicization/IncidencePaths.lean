@@ -1,6 +1,10 @@
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
-import Erdos1016.Pancyclic.Supporting.Graph.Basic
-import Mathlib.Combinatorics.SimpleGraph.Hasse
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+public import Erdos1016.Pancyclic.Supporting.Graph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

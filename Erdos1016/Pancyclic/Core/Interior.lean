@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Core.Regions
+module
+
+public import Erdos1016.Pancyclic.Core.Regions
+
+@[expose] public section
 
 /-! # A region with no small separating cut -/
 

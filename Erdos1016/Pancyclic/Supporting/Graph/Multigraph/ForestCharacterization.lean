@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.EvenForest
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.BoundaryImage
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.EvenForest
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.BoundaryImage
+
+@[expose] public section
 
 set_option autoImplicit false
 

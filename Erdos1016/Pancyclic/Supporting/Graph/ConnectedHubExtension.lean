@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.RankNormalization
-import Erdos1016.Pancyclic.Supporting.Boundary.NetworkRealization
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.RankNormalization
+public import Erdos1016.Pancyclic.Supporting.Boundary.NetworkRealization
+
+@[expose] public section
 
 set_option autoImplicit false
 

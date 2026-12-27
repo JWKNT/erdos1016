@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.TerminalForest
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Components
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.TerminalForest
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Components
+
+@[expose] public section
 
 set_option autoImplicit false
 

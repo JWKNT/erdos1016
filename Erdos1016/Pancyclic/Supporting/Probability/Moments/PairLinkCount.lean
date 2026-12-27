@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Moments.PairQuotientGeometry
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.DirectRegionEdges
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Moments.PairQuotientGeometry
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.DirectRegionEdges
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

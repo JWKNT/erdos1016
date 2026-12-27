@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.LinearForestCapacity
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.LinearForestCapacity
+
+@[expose] public section
 
 set_option autoImplicit false
 

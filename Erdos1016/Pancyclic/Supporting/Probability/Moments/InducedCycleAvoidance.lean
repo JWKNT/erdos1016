@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedCycleSeeds
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.LengthIndexedFamily
-import Erdos1016.Pancyclic.Supporting.Probability.Moments.SeedFamilyAvoidance
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.InducedCycleSeeds
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.LengthIndexedFamily
+public import Erdos1016.Pancyclic.Supporting.Probability.Moments.SeedFamilyAvoidance
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

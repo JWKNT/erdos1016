@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CollisionTailReconstruction
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CollisionTailReconstruction
+
+@[expose] public section
 
 set_option autoImplicit false
 

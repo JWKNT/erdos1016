@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.VertexStarSpaces
-import Mathlib.Combinatorics.SimpleGraph.Path
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.WalkCounting
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.VertexStarSpaces
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+
+@[expose] public section
 
 set_option autoImplicit false
 

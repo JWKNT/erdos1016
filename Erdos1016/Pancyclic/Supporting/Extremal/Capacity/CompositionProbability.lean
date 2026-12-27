@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengthCount
-import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.ComplementRank
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengthCount
+public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.ComplementRank
+
+@[expose] public section
 
 set_option autoImplicit false
 

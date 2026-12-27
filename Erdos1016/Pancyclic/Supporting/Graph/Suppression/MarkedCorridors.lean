@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Pruning.MarkedCore
-import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.EndpointIncidenceBijection
-import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.AssembledCorridorCompression
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Pruning.MarkedCore
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.EndpointIncidenceBijection
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.AssembledCorridorCompression
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1500000

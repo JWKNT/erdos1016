@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Moments.SeedPairCorrelation
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.ExceptionalRegionPacking
-import Erdos1016.Pancyclic.Supporting.Probability.Moments.PackingRowBound
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Moments.SeedPairCorrelation
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.ExceptionalRegionPacking
+public import Erdos1016.Pancyclic.Supporting.Probability.Moments.PackingRowBound
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

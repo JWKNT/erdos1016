@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.SubcubicSeedEvents
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.DisjointRegionCuts
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.SubcubicSeedEvents
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Graphical.DisjointRegionCuts
+
+@[expose] public section
 
 set_option autoImplicit false
 

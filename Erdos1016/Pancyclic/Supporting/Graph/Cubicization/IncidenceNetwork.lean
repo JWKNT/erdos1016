@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Cubicization.IncidencePaths
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Incidence
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Basic
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Cubicization.IncidencePaths
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Incidence
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Basic
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option maxHeartbeats 1000000

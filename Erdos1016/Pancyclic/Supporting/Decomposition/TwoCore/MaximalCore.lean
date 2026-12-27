@@ -1,7 +1,11 @@
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Erdos1016.Tactics
+
+@[expose] public section
 
 set_option autoImplicit false
 

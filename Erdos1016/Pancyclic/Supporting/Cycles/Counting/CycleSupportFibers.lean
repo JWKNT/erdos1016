@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CycleWordRunCount
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.SimpleRunMass
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CyclePathUniqueness
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CycleWordRunCount
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.SimpleRunMass
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CyclePathUniqueness
+
+@[expose] public section
 
 set_option autoImplicit false
 

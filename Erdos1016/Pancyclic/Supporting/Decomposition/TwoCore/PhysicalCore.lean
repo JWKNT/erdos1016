@@ -1,7 +1,11 @@
-import Erdos1016.Pancyclic.Supporting.Decomposition.TwoCore.MaximalCore
-import Erdos1016.Pancyclic.Supporting.Boundary.NetworkRealization
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Entropy.Stationarity
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.ShortPathUniqueness
+module
+
+public import Erdos1016.Pancyclic.Supporting.Decomposition.TwoCore.MaximalCore
+public import Erdos1016.Pancyclic.Supporting.Boundary.NetworkRealization
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Entropy.Stationarity
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.ShortPathUniqueness
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.Affine
-import Erdos1016.Pancyclic.Supporting.Probability.Moments.PaleyZygmund
+module
+
+public import Erdos1016.Pancyclic.Supporting.Probability.Cylinders.Affine
+public import Erdos1016.Pancyclic.Supporting.Probability.Moments.PaleyZygmund
+
+@[expose] public section
 
 set_option autoImplicit false
 

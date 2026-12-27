@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Support.ActiveRestriction
-import Erdos1016.Pancyclic.Supporting.Graph.PathExpansion.CycleEquivalence
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Support.ActiveRestriction
+public import Erdos1016.Pancyclic.Supporting.Graph.PathExpansion.CycleEquivalence
+
+@[expose] public section
 
 set_option autoImplicit false
 

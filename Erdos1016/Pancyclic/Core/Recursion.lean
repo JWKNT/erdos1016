@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Core.Construction
-import Erdos1016.Pancyclic.Core.Square
-import Erdos1016.Pancyclic.Core.Forest
+module
+
+public import Erdos1016.Pancyclic.Core.Construction
+public import Erdos1016.Pancyclic.Core.Square
+public import Erdos1016.Pancyclic.Core.Forest
+
+@[expose] public section
 
 /-! # One binary choice per tower level -/
 

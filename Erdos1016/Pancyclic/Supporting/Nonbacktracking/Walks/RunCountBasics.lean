@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.WalkTrace
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.WalkTrace
+
+@[expose] public section
 
 set_option autoImplicit false
 

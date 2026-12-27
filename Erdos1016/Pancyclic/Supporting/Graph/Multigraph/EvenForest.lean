@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Forest
-import Erdos1016.Pancyclic.Supporting.Graph.EvenForest
-import Erdos1016.Pancyclic.Supporting.Boundary.NetworkRealization
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Forest
+public import Erdos1016.Pancyclic.Supporting.Graph.EvenForest
+public import Erdos1016.Pancyclic.Supporting.Boundary.NetworkRealization
+
+@[expose] public section
 
 set_option autoImplicit false
 

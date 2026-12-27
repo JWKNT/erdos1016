@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Graph.Basic
-import Mathlib.Combinatorics.SimpleGraph.Finite
+module
+
+public import Erdos1016.Pancyclic.Supporting.Graph.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+
+@[expose] public section
 
 set_option autoImplicit false
 

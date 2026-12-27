@@ -1,5 +1,9 @@
-import Mathlib.Data.Matrix.Mul
-import Erdos1016.Pancyclic.Supporting.Decomposition.Regions.Cuts
+module
+
+public import Mathlib.Data.Matrix.Mul
+public import Erdos1016.Pancyclic.Supporting.Decomposition.Regions.Cuts
+
+@[expose] public section
 
 set_option autoImplicit false
 

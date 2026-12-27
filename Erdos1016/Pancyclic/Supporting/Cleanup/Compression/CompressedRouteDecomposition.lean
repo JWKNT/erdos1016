@@ -1,7 +1,11 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.PartitionRouteDecomposition
-import Erdos1016.Pancyclic.Supporting.Cleanup.Transport.SelectedComponentRoutes
-import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.DegreeTwoComponents
-import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.DegreeTwoCorridorRoutes
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Compression.PartitionRouteDecomposition
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Transport.SelectedComponentRoutes
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.DegreeTwoComponents
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Paths.DegreeTwoCorridorRoutes
+
+@[expose] public section
 
 set_option autoImplicit false
 

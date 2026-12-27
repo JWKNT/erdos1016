@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Extremal.Construction.ShortcutChain
+module
+
+public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.ShortcutChain
+
+@[expose] public section
 
 set_option autoImplicit false
 

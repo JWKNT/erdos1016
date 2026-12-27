@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.PhysicalPartition
+module
+
+public import Erdos1016.Pancyclic.Supporting.Cleanup.Corridors.PhysicalPartition
+
+@[expose] public section
 
 set_option autoImplicit false
 

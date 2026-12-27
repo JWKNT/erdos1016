@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.SplitRunCoordinates
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.SplitRunCoordinates
+
+@[expose] public section
 
 set_option autoImplicit false
 

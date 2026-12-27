@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Core.Bounds
-import Erdos1016.Pancyclic.Supporting.Extremal.MinimumEdgesStatement
+module
+
+public import Erdos1016.Pancyclic.Core.Bounds
+public import Erdos1016.Pancyclic.Supporting.Extremal.MinimumEdgesStatement
+
+@[expose] public section
 
 /-! # Pancyclic bounds and their consequences
 

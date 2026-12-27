@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.NetworkRank
-import Erdos1016.Pancyclic.Supporting.Boundary.Shore
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.NetworkRank
+public import Erdos1016.Pancyclic.Supporting.Boundary.Shore
+
+@[expose] public section
 
 set_option autoImplicit false
 

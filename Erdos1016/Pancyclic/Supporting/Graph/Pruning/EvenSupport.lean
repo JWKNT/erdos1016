@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
-import Erdos1016.Pancyclic.Supporting.Decomposition.TwoCore.MaximalCore
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
+public import Erdos1016.Pancyclic.Supporting.Decomposition.TwoCore.MaximalCore
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.PrefixCounts
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.PrefixCounts
+
+@[expose] public section
 
 set_option autoImplicit false
 

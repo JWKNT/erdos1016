@@ -1,6 +1,10 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Girth.CollisionGeometry
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.SplitRunCoordinates
-import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CollisionSplitCodes
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Girth.CollisionGeometry
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.SplitRunCoordinates
+public import Erdos1016.Pancyclic.Supporting.Cycles.Counting.CollisionSplitCodes
+
+@[expose] public section
 
 set_option autoImplicit false
 

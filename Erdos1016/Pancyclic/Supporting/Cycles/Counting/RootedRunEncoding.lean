@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.RunGeometry
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.CycleWords
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.RunGeometry
+
+@[expose] public section
 
 set_option autoImplicit false
 

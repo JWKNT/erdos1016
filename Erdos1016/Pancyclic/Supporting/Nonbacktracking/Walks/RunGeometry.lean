@@ -1,5 +1,9 @@
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.RunCountBasics
-import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.ShortPathUniqueness
+module
+
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.RunCountBasics
+public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Walks.ShortPathUniqueness
+
+@[expose] public section
 
 set_option autoImplicit false
 

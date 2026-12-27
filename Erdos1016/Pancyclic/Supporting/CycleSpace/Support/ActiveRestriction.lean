@@ -1,4 +1,8 @@
-import Erdos1016.Pancyclic.Supporting.CycleSpace.Support.ActiveComponents
+module
+
+public import Erdos1016.Pancyclic.Supporting.CycleSpace.Support.ActiveComponents
+
+@[expose] public section
 
 set_option autoImplicit false
 
