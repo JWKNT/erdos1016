@@ -32,7 +32,7 @@ private theorem selectedDegree_zero_of_not_used (G : PhysicalGraph) (x : G.Word)
   classical
   unfold PhysicalGraph.selectedDegree
   apply Finset.card_eq_zero.2
-  apply Finset.eq_empty_iff_forall_not_mem.2
+  apply Finset.eq_empty_iff_forall_notMem.2
   intro e he
   obtain ⟨_, hne, hi⟩ := Finset.mem_filter.1 he
   exact hv ((mem_usedVertices G x v).2 ⟨e, hne, hi⟩)

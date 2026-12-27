@@ -41,7 +41,7 @@ def physicalOfSimpleGraph {n : ℕ} (G : SimpleGraph (Fin n)) : PhysicalGraph wh
     intro h
     have hd : Sym2.IsDiag ((edgeIndexEquiv G e).val) := by
       have hm : Sym2.IsDiag (Sym2.mk ((edgeIndexEquiv G e).val.out)) :=
-        (Sym2.isDiag_iff_proj_eq _).2 h
+        Sym2.mk_isDiag_iff.mpr h
       exact (edgeIndexEquiv G e).val.out_eq ▸ hm
     exact G.not_isDiag_of_mem_edgeSet (edgeIndexEquiv G e).property hd
   simple e f h := by

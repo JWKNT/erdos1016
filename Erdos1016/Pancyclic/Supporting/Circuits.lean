@@ -58,7 +58,7 @@ theorem shortCircuit (J : FiniteMultiGraph) (x : J.EdgeWord)
       rcases hb with h | h <;> simp [f, S, h]
     obtain ⟨e, h⟩ := Function.ne_iff.mp hn
     exact ⟨⟨e, mem_filter.mpr ⟨mem_univ _, h⟩⟩, he.symm ▸ hx⟩
-  obtain ⟨C, hsub, hmin⟩ := {C | P C}.toFinite.exists_minimal_le hs
+  obtain ⟨C, hsub, hmin⟩ := {C | P C}.toFinite.exists_le_minimal hs
   have hC : P C := hmin.prop
   refine ⟨C, ⟨hC.1, hC.2, ?_⟩, hsub⟩
   obtain ⟨a, ha⟩ := hC.1
@@ -139,7 +139,7 @@ theorem many (J : FiniteMultiGraph) (U : Submodule F₂ J.EdgeWord)
       have hm : J.src e ∈ verts J C :=
         Finset.mem_union_left _ (Finset.mem_image_of_mem J.src he)
       exact Finset.disjoint_left.mp hdj hm (hD C h hm)
-    refine ⟨insert C A, ⟨?_, ?_⟩, by rw [Finset.card_insert_of_not_mem hn, hA], ?_⟩
+    refine ⟨insert C A, ⟨?_, ?_⟩, by rw [Finset.card_insert_of_notMem hn, hA], ?_⟩
     · rw [Finset.forall_mem_insert]
       exact ⟨⟨hc, hl, hdj.mono_right hP⟩, ha⟩
     · rw [Finset.coe_insert]
@@ -209,7 +209,7 @@ private theorem active_min (hu : U ≤ J.CycleSpace) {v : J.Vertex}
     · exact J.selectedDegree_src_pos hxe
     · exact J.selectedDegree_dst_pos hxe
   have heven : 2 ∣ J.selectedDegree x v := by
-    apply (ZMod.natCast_zmod_eq_zero_iff_dvd _ 2).mp
+    apply (ZMod.natCast_eq_zero_iff _ 2).mp
     rw [← J.boundary_apply_eq_selectedDegree]
     exact congrFun (LinearMap.mem_ker.mp (hu hx)) v
   refine le_trans (show 2 ≤ J.selectedDegree x v by omega) ?_

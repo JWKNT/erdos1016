@@ -20,7 +20,7 @@ theorem clog_two_lt_self {k : ℕ} (hk : 2 < k) : Nat.clog 2 k < k := by
     have h := succ_le_two_pow (k - 1)
     omega
   have hclog : Nat.clog 2 k ≤ k - 1 :=
-    (Nat.le_pow_iff_clog_le (by decide : 1 < 2)).mp hpow
+    (Nat.clog_le_iff_le_pow (by decide : 1 < 2)).mpr hpow
   omega
 
 /-- Levels reached by repeatedly applying the ceiling base-two logarithm,
@@ -34,7 +34,7 @@ decreasing_by
 
 theorem two_le_clog_two {k : ℕ} (hk : 2 < k) : 2 ≤ Nat.clog 2 k := by
   have hp : 2 ^ 1 < k := by norm_num; omega
-  have h := (Nat.pow_lt_iff_lt_clog (by decide : 1 < 2)).mp hp
+  have h := (Nat.lt_clog_iff_pow_lt (by decide : 1 < 2)).mpr hp
   omega
 
 theorem clog_two_covers {k : ℕ} : k ≤ 2 ^ Nat.clog 2 k :=
@@ -54,7 +54,7 @@ theorem logStar_clog_two_succ {k : ℕ} (hk : 2 < k) :
     omega
   have hsub : (d - 1) + 1 = d := Nat.sub_add_cancel (by omega)
   have hclogBound : Nat.clog 2 k ≤ expTower (d - 1) := by
-    apply (Nat.le_pow_iff_clog_le (by decide : 1 < 2)).mp
+    apply (Nat.clog_le_iff_le_pow (by decide : 1 < 2)).mpr
     have hs : k ≤ expTower d := by simpa [d] using le_expTower_logStar k
     rw [← hsub, expTower] at hs
     exact hs
@@ -75,8 +75,8 @@ theorem logStar_clog_two_succ {k : ℕ} (hk : 2 < k) :
 `shortcutIterationCount`. -/
 theorem recursiveClosureLevels_length (k : ℕ) :
     (recursiveClosureLevels k).length = shortcutIterationCount k := by
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
       by_cases hk : k ≤ 2
       · have hcount : shortcutIterationCount k = 0 := by
           have hle : shortcutIterationCount k ≤ 0 := by
@@ -103,8 +103,8 @@ theorem recursiveClosureLevels_length (k : ℕ) :
 /-- Every recursive closure index stays between two and the original level. -/
 theorem recursiveClosureLevels_mem_bounds {k m : ℕ}
     (hk : 2 ≤ k) (hm : m ∈ recursiveClosureLevels k) : 2 ≤ m ∧ m < k := by
-  induction k using Nat.strong_induction_on generalizing m with
-  | h k ih =>
+  induction k using Nat.strongRecOn generalizing m with
+  | ind k ih =>
       by_cases hsmall : k ≤ 2
       · rw [recursiveClosureLevels.eq_1, if_pos hsmall] at hm
         simp at hm
@@ -125,8 +125,8 @@ theorem recursiveClosureIntervals_cover (k ℓ : ℕ) (hk : 2 ≤ k)
     (hlo : 3 ≤ ℓ) (hhi : ℓ ≤ 2 ^ k + k) :
     ∃ m ∈ k :: recursiveClosureLevels k,
       m + 1 ≤ ℓ ∧ ℓ ≤ 2 ^ m + m := by
-  induction k using Nat.strong_induction_on generalizing ℓ with
-  | h k ih =>
+  induction k using Nat.strongRecOn generalizing ℓ with
+  | ind k ih =>
       by_cases hmain : k + 1 ≤ ℓ
       · exact ⟨k, by simp, hmain, hhi⟩
       · have hbig : 2 < k := by omega

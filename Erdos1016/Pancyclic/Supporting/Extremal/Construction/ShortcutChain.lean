@@ -317,7 +317,7 @@ theorem selectedChainWalk_isPath (j a n : ℕ) (h : a + n ≤ j) (choose : ℕ �
               (shortcutSegmentWalk j (a + n) (by omega) (choose (a + n))).support.tail := by
             have hq := shortcutSegmentWalk_isPath j (a + n) (by omega) (choose (a + n))
             have hqn := hq.support_nodup
-            rw [Walk.support_eq_cons] at hqn
+            rw [← Walk.cons_tail_support] at hqn
             exact (List.nodup_cons.mp hqn).1
           exact hstart (by simpa [hxs] using hy)
         have hstrict : shortcutBoundary (a + n) < x.val := by
@@ -411,7 +411,7 @@ def closedShortcutGraph (j : ℕ) : SimpleGraph (ShortcutVertex j) where
   loopless := by
     intro v h
     rcases h with h | ⟨hj, h⟩
-    · exact (binaryShortcutGraph j).loopless v h
+    · exact (binaryShortcutGraph j).irrefl h
     · rcases h with ⟨h0, hjv⟩ | ⟨h0, hjv⟩
       · have hpos : 0 < shortcutBoundary j := by
           have hlt := shortcutBoundary_strictMono (show 0 < j by omega)

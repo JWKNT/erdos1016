@@ -59,7 +59,7 @@ theorem exists_kernel_on_continuous_symmetric_path
   have hmb : 0 ≤ m b := by
     obtain ⟨u, hu, hmu⟩ := hmin b
     rw [← hmu]
-    simpa [q] using hb.2 u
+    simpa only [q, star_trivial] using hb.dotProduct_mulVec_nonneg u
   obtain ⟨t, ht, hmt⟩ := intermediate_value_Icc hab hm.continuousOn ⟨hma, hmb⟩
   obtain ⟨u, hu, hmu⟩ := hmin t
   have hu_ne : u ≠ 0 := by
@@ -87,8 +87,9 @@ theorem exists_kernel_on_continuous_symmetric_path
     change 0 ≤ dotProduct (c • v) ((M t).mulVec (c • v)) at h
     rw [real_quadratic_smul] at h
     exact nonneg_of_mul_nonneg_right h (sq_pos_of_pos hc)
-  have hpsd : (M t).PosSemidef := ⟨hsymm t, by simpa [q] using hnonneg⟩
-  refine ⟨t, ht, u, hu_ne, (hpsd.dotProduct_mulVec_zero_iff u).mp ?_⟩
-  simpa only [star_trivial] using hmu.trans hmt
+  have hpsd : (M t).PosSemidef :=
+    .of_dotProduct_mulVec_nonneg (hsymm t) (by simpa only [q, star_trivial] using hnonneg)
+  refine ⟨t, ht, u, hu_ne, hpsd.dotProduct_mulVec_zero_iff.mp ?_⟩
+  simpa only [star_trivial, q] using hmu.trans hmt
 
 end Erdos1016.Nonbacktracking

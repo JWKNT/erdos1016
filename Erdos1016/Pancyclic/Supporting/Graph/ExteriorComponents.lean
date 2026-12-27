@@ -133,7 +133,7 @@ theorem vertices_connected (c : Component G U) :
     intro v
     obtain ⟨hv, hc⟩ := (mem_vertices G U c v.1).mp v.2
     exact ⟨⟨⟨v.1, hv⟩, (ConnectedComponent.mem_supp_iff c ⟨v.1, hv⟩).mpr hc⟩, Subtype.ext rfl⟩
-  exact c.connected_induce_supp.map f hsurj
+  exact c.connected_toSimpleGraph.map f hsurj
 
 /-- A component touching a marked set contains an actual marked vertex. -/
 def Touches (P : Finset G.Vertex) (c : Component G U) : Prop :=

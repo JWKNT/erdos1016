@@ -83,8 +83,8 @@ theorem extend_to_rank (G : PhysicalGraph) (K : ℕ)
         ∑ s ∈ Finset.Ico (G.restrictedCycleRank E) K, (initialCapacity s + 1) := by
   classical
   generalize hd : K - G.restrictedCycleRank E = d
-  induction d using Nat.strong_induction_on generalizing E with
-  | h d ih =>
+  induction d using Nat.strongRecOn generalizing E with
+  | ind d ih =>
     by_cases hp : K ≤ G.restrictedCycleRank E
     · refine ⟨∅, ?_, ?_, ?_⟩
       · simpa [witnessSupportEdges] using hp

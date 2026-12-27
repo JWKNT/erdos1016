@@ -54,7 +54,7 @@ theorem component_boundaryCount_eq_two
     exact hacycU (p.map f.toHom) hc
   have hconnC : (D.induce (↑S : Set U)).Connected := by
     rw [hSset]
-    exact c.connected_induce_supp
+    exact c.connected_toSimpleGraph
   have hacycTree : (D.induce (↑S : Set U)).IsAcyclic := by
     rw [hSset]
     exact hacycC

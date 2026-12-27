@@ -62,7 +62,7 @@ theorem deficitMatrix_mulVec (G : PhysicalGraph) (t : ℝ) (u : G.Vertex → ℝ
       fun v => t ^ 2 * u v - t * adjacency G u v +
         ((G.degree v : ℝ) - 1) * u v := by
   unfold deficitMatrix
-  rw [Matrix.sub_mulVec, Matrix.smul_mulVec_assoc, vertexAdjacencyMatrix_mulVec]
+  rw [Matrix.sub_mulVec, Matrix.smul_mulVec, vertexAdjacencyMatrix_mulVec]
   funext v
   simp only [Matrix.mulVec_diagonal, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   ring
@@ -168,7 +168,7 @@ theorem deficitMatrix_two_quadratic (G : PhysicalGraph) (u : G.Vertex → ℝ) :
 
 theorem deficitMatrix_two_posSemidef (G : PhysicalGraph)
     (hmax : ∀ v, G.degree v ≤ 3) : (deficitMatrix G 2).PosSemidef := by
-  refine ⟨deficitMatrix_isHermitian G 2, ?_⟩
+  refine .of_dotProduct_mulVec_nonneg (deficitMatrix_isHermitian G 2) ?_
   intro u
   simp only [star_trivial, deficitMatrix_two_quadratic]
   apply add_nonneg

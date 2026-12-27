@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Interval
+public import Mathlib.Algebra.BigOperators.Intervals
 public import Erdos1016.Tactics
 
 @[expose] public section
@@ -107,7 +107,7 @@ theorem ordinary_closed_mass_le_three_L_trace
     closedMass ≤ coreMass +
         ∑ j ∈ Finset.Icc 1 L,
           (1 / 2 : ℝ) ^ (j + 1) * shiftedCoreMass T L j := hdecomp
-    _ ≤ coreMass + coreMass / 2 := add_le_add_left htail _
+    _ ≤ coreMass + coreMass / 2 := add_le_add le_rfl htail
     _ ≤ 3 * (L : ℝ) * traceMass := by nlinarith [htrace, hcore, hL]
 
 end Erdos1016.Proof.CycleRunTailArithmetic

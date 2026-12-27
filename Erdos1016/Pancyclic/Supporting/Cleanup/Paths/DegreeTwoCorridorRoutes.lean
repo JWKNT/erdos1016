@@ -47,7 +47,7 @@ identity.  The degree-two star is exhausted by the two recorded edge labels;
 `PhysicalCorridor.edges_nodup` supplies their distinctness. -/
 theorem corridorSteps_chain_of_internal_degree_two
     (C : PhysicalCorridor G) (hdegree : InternalVerticesDegreeTwo C) :
-    List.Chain' PathStep.Link (corridorSteps C) := by
+    List.IsChain PathStep.Link (corridorSteps C) := by
   rw [corridorSteps_eq_ofFn, List.chain'_ofFn]
   intro i hi
   let i₀ : Fin C.edges.length := ⟨i, Nat.lt_of_succ_lt hi⟩

@@ -236,7 +236,7 @@ theorem walkLabels (P : Finset J.Vertex) (U : Submodule F₂ J.EdgeWord)
     exact ⟨fun l => l.val z, rfl⟩
   refine (Nat.card_mono (Set.finite_range f) hs).trans
     ((Nat.card_le_card_of_surjective (Set.rangeFactorization f)
-      Set.surjective_onto_range).trans ?_)
+      Set.rangeFactorization_surjective).trans ?_)
   rw [Nat.card_fun]
   simpa [F₂, Nat.card_zmod] using Nat.pow_le_pow_right (by decide : 0 < 2) hL
 

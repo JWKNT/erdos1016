@@ -75,7 +75,7 @@ theorem selected_internal_card_eq_of_two_regular (G : FiniteMultiGraph) (U : Fin
     (hsupport : ∀ e, e ∉ G.internalEdges U → x e = 0) :
     ((G.internalEdges U).filter fun e => x e ≠ 0).card = U.card := by
   have hzero : ((G.cutEdges U).filter fun e => x e ≠ 0) = ∅ := by
-    apply Finset.eq_empty_iff_forall_not_mem.mpr
+    apply Finset.eq_empty_iff_forall_notMem.mpr
     intro e he
     have hcut := (Finset.mem_filter.mp (Finset.mem_filter.mp he).1).2
     have hne := (Finset.mem_filter.mp he).2

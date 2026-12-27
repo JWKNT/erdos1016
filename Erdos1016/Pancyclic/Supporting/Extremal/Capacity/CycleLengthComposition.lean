@@ -58,7 +58,7 @@ private theorem boundaryZero_subword_eq_cycle (G : PhysicalGraph)
       rw [← Nonbacktracking.boundary_eq_selectedDegree_cast]
       exact hzv
     have hdiv : 2 ∣ G.selectedDegree y v :=
-      (ZMod.natCast_zmod_eq_zero_iff_dvd (G.selectedDegree y v) 2).mp hcast
+      (ZMod.natCast_eq_zero_iff (G.selectedDegree y v) 2).mp hcast
     omega
   have hneighbors : ∀ v, v ∈ G.usedVertices y →
       Y.neighborSet v = S.neighborSet v := by
@@ -192,7 +192,7 @@ theorem restrictedCycle_isAcyclic (G : PhysicalGraph) (C : G.CycleWord)
   }
   let q : S.Walk u u := by simpa [hom] using p.map hom
   have hq : q.IsCycle :=
-    (SimpleGraph.Walk.map_isCycle_iff_of_injective (by intro a b h; exact h)).2 hp
+    (SimpleGraph.Walk.isCycle_map_iff_of_injective (by intro a b h; exact h)).2 hp
   have hclosed := cycle_subgraph_closed S hdeg q hq
   have hstart : u ∈ G.usedVertices C.1 := by
     have hpos : 0 < (q.toSubgraph.neighborSet u).ncard := by

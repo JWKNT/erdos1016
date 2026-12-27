@@ -53,7 +53,7 @@ theorem exists_maximal_disjoint_family (s : Finset ι) (U : ι → Finset V)
         exact (hd a ha').symm
       · exact hdisj a ha' b hb' hab
   have hh := hmax (insert j F) hnew
-  rw [Finset.card_insert_of_not_mem hjF] at hh
+  rw [Finset.card_insert_of_notMem hjF] at hh
   omega
 
 

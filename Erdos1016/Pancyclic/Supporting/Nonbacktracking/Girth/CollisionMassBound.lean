@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Finset.Interval
+public import Mathlib.Order.Interval.Finset.Nat
 public import Erdos1016.Tactics
 
 @[expose] public section

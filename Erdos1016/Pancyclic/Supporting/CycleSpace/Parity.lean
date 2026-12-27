@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finiteness
-public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Erdos1016.Tactics
 

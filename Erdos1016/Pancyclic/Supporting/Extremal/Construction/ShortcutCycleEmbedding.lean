@@ -31,15 +31,14 @@ theorem append_cycle_of_disjoint_paths {V : Type*} (G : SimpleGraph V)
   rw [Walk.isCycle_def]
   refine ⟨?_, ?_, ?_⟩
   · rw [Walk.isTrail_def, Walk.edges_append]
-    exact List.nodup_append.mpr ⟨hp.isTrail.edges_nodup, hq.isTrail.edges_nodup, hedges⟩
+    exact List.nodup_append'.mpr ⟨hp.isTrail.edges_nodup, hq.isTrail.edges_nodup, hedges⟩
   · intro hnil
     have hlen := congrArg Walk.length hnil
     rw [Walk.length_append, Walk.length_nil] at hlen
     have hpzero : p.length = 0 := by omega
-    have hpnil : p.Nil := (Walk.nil_iff_length_eq).2 hpzero
-    exact huv hpnil.eq
+    exact huv (Walk.eq_of_length_eq_zero hpzero)
   · rw [Walk.tail_support_append]
-    exact List.nodup_append.mpr
+    exact List.nodup_append'.mpr
       ⟨hp.support_nodup.tail, hq.support_nodup.tail, hsupport⟩
 
 def shortcutEmbedding (n j : ℕ) (hn : shortcutSize j + 1 ≤ n) :
@@ -64,7 +63,7 @@ def shortcutCycleGraph (n j : ℕ) (hn : shortcutSize j + 1 ≤ n) (hn2 : 2 ≤ 
   loopless := by
     intro v h
     rcases h with h | h
-    · exact (cycleGraph n).loopless v h
+    · exact (cycleGraph n).irrefl h
     · rcases h with h | ⟨x, y, hv, hw, hxy⟩
       · rcases h with h | h | h | h
         · omega
@@ -73,7 +72,7 @@ def shortcutCycleGraph (n j : ℕ) (hn : shortcutSize j + 1 ≤ n) (hn2 : 2 ≤ 
         · omega
       · have hxy' : x = y := shortcutEmbedding_injective n j hn (hv.trans hw.symm)
         subst y
-        exact (closedShortcutGraph j).loopless x hxy
+        exact (closedShortcutGraph j).irrefl hxy
   symm := by
     intro v w h
     rcases h with h | h
@@ -205,7 +204,7 @@ theorem longReturnArc_tail_lower (n j : ℕ) (hn : shortcutSize j + 1 ≤ n)
   have hpath := longReturnArc_isPath n j hn hn2 b hb hb0
   have hstart : (⟨b, hb⟩ : Fin n) ∉ (longReturnArc n j hn hn2 b hb).support.tail := by
     have hnodd := hpath.support_nodup
-    rw [Walk.support_eq_cons] at hnodd
+    rw [← Walk.cons_tail_support] at hnodd
     exact (List.nodup_cons.mp hnodd).1
   have hlow := longReturnArc_support_lower n j hn hn2 b hb (List.mem_of_mem_tail hx)
   rcases hlow with hz | hle
@@ -306,7 +305,7 @@ theorem longShortcut_cycle_interval_on_fin (n j c : ℕ)
     omega
   have hstart : (⟨0, by omega⟩ : Fin n) ∉ p.support.tail := by
     have hnodup := hp.support_nodup
-    rw [Walk.support_eq_cons] at hnodup
+    rw [← Walk.cons_tail_support] at hnodup
     exact (List.nodup_cons.mp hnodup).1
   have hsupport : List.Disjoint p.support.tail q.support.tail := by
     intro x hx hy

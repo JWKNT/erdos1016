@@ -139,7 +139,7 @@ theorem core_connected (hG : G.IsConnected) (hne : (core G).Nonempty) :
       G.toSimpleGraph.induce (↑(core G) : Set G.Vertex) := {
     toFun := fun z => ⟨z.1, hs z.1 z.2⟩
     map_rel' := fun h => h }
-  exact (p.connected_induce_support.preconnected
+  exact (p.connected_toSimpleGraphort.preconnected
     ⟨u.1, p.start_mem_support⟩ ⟨v.1, p.end_mem_support⟩).map f
 
 theorem physical_connected (hG : G.IsConnected) (hne : (core G).Nonempty) :

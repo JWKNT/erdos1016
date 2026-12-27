@@ -30,55 +30,20 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- Split at a specified vertex index, preserving the occurrence even when
 the same vertex appeared earlier. -/
 theorem take_append_drop_at_index {u v : V} (p : G.Walk u v) (i : ℕ) :
-    (p.take i).append (p.drop i) = p := by
-  induction p generalizing i with
-  | nil => cases i <;> rfl
-  | @cons a b c h q ih =>
-      cases i with
-      | zero => simp [SimpleGraph.Walk.take, SimpleGraph.Walk.drop]
-      | succ i => simpa [SimpleGraph.Walk.take, SimpleGraph.Walk.drop] using
-          congrArg (fun r : G.Walk b c => SimpleGraph.Walk.cons h r) (ih i)
+    (p.take i).append (p.drop i) = p := p.append_take_drop_eq i
 
 /-- Exact length of the prefix selected by a vertex index. -/
 theorem take_length_at_index {u v : V} (p : G.Walk u v) (i : ℕ) :
-    (p.take i).length = min i p.length := by
-  induction p generalizing i with
-  | nil => cases i <;> simp [SimpleGraph.Walk.take]
-  | @cons a b c h q ih =>
-      cases i with
-      | zero => simp [SimpleGraph.Walk.take]
-      | succ i =>
-          simp only [SimpleGraph.Walk.take, SimpleGraph.Walk.length_cons]
-          rw [ih]
-          omega
+    (p.take i).length = min i p.length := p.take_length i
 
 /-- Exact length of the suffix after the selected vertex index. -/
 theorem drop_length_at_index {u v : V} (p : G.Walk u v) (i : ℕ) :
-    (p.drop i).length = p.length - i := by
-  induction p generalizing i with
-  | nil => cases i <;> simp [SimpleGraph.Walk.drop]
-  | @cons a b c h q ih =>
-      cases i with
-      | zero => simp [SimpleGraph.Walk.drop]
-      | succ i =>
-          simp only [SimpleGraph.Walk.drop, SimpleGraph.Walk.length_cons]
-          rw [ih]
-          omega
+    (p.drop i).length = p.length - i := p.drop_length i
 
 /-- Looking `j` steps into the suffix after dropping `i` steps is the same
 as looking `i + j` steps into the original walk. -/
 theorem getVert_drop_at_index {u v : V} (p : G.Walk u v) (i j : ℕ) :
-    (p.drop i).getVert j = p.getVert (i + j) := by
-  induction p generalizing i j with
-  | nil => simp [SimpleGraph.Walk.drop, SimpleGraph.Walk.getVert]
-  | @cons a b c h q ih =>
-      cases i with
-      | zero => simp [SimpleGraph.Walk.drop]
-      | succ i =>
-          simp only [SimpleGraph.Walk.drop, SimpleGraph.Walk.getVert]
-          rw [ih]
-          rw [show i + 1 + j = (i + j) + 1 by omega,
-            SimpleGraph.Walk.getVert]
+    (p.drop i).getVert j = p.getVert (i + j) := p.drop_getVert i j
 
 /-- The ordered endpoint pairs traversed by a walk. This is a graph-generic
 serialization of its oriented edge word. -/
@@ -263,21 +228,7 @@ of the walk. -/
 theorem support_tail_get_eq_getVert {u v : V} (p : G.Walk u v)
     (i : Fin p.support.tail.length) :
     p.support.tail.get i = p.getVert (i.val + 1) := by
-  have htailLength : p.support.tail.length = p.length := by
-    simp [SimpleGraph.Walk.length_support]
-  have hi : i.val + 1 ≤ p.length := by rw [← htailLength]; omega
-  have hvalid : i.val + 1 < p.support.length := by
-    rw [SimpleGraph.Walk.length_support]
-    omega
-  have hget : p.getVert (i.val + 1) =
-      p.support.get ⟨i.val + 1, hvalid⟩ := by
-    have h := SimpleGraph.Walk.getVert_eq_support_get? p hi
-    rw [List.getElem?_eq_getElem hvalid] at h
-    simpa using Option.some.inj h
-  have htail := List.get_tail p.support i.val i.isLt hvalid
-  calc
-    p.support.tail.get i = p.support.get ⟨i.val + 1, hvalid⟩ := htail
-    _ = p.getVert (i.val + 1) := hget.symm
+  rw [List.get_eq_getElem, List.getElem_tail, p.support_getElem_eq_getVert]
 
 /-- A nonempty linearly reduced walk determines the corresponding
 nonbacktracking dart run. This is the run encoding needed to count the two

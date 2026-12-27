@@ -298,7 +298,7 @@ theorem restrictedSelectedDegree_eq_zero_of_component_ne (G : PhysicalGraph)
   let H := activeSubgraph G
   unfold PhysicalGraph.restrictedSelectedDegree
   apply Finset.card_eq_zero.mpr
-  apply Finset.eq_empty_iff_forall_not_mem.mpr
+  apply Finset.eq_empty_iff_forall_notMem.mpr
   intro e he
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at he
   have hecomp := (mem_componentPart_iff G F c e.1).1 e.2

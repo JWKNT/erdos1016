@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Basic
 
@@ -24,11 +25,13 @@ def toSimpleGraph (G : FiniteMultiGraph) : SimpleGraph G.Vertex where
   Adj u v := u ≠ v ∧ ∃ e : G.Edge,
     (G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u)
   symm := by
+    constructor
     intro u v h
     rcases h with ⟨hne, e, h | h⟩
     · exact ⟨hne.symm, e, Or.inr h⟩
     · exact ⟨hne.symm, e, Or.inl h⟩
   loopless := by
+    constructor
     intro v h
     exact h.1 rfl
 

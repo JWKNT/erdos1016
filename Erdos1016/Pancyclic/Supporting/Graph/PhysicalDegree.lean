@@ -20,7 +20,7 @@ particular Fintype instance. -/
 noncomputable def neighborFintype (G : PhysicalGraph) (v : G.Vertex) :
     Fintype (G.toSimpleGraph.neighborSet v) := by
   classical
-  exact G.toSimpleGraph.neighborSetFintype v
+  infer_instance
 
 
 /-- Physical edge labels incident to a fixed vertex. -/

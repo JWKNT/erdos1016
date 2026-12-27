@@ -34,7 +34,7 @@ theorem word_eq_zero_of_boundary_zero_of_forest
     have hv : v ∈ c.supp := by
       exact (c.mem_supp_congr_adj hadj).mp hu
     let H := S.induce c.supp
-    have hconn : H.Connected := c.connected_induce_supp
+    have hconn : H.Connected := c.connected_toSimpleGraph
     have hacyc : H.IsAcyclic := by
       intro a p hp
       let inc : H →g S :=
@@ -81,7 +81,7 @@ theorem word_eq_zero_of_boundary_zero_of_forest
             (boundary_eq_selectedDegree_cast G x w.1).symm
           _ = 0 := congrFun hboundary w.1
       have hdiv : 2 ∣ G.selectedDegree x w.1 :=
-        (ZMod.natCast_zmod_eq_zero_iff_dvd _ 2).mp hbit
+        (ZMod.natCast_eq_zero_iff _ 2).mp hbit
       rw [hdegree_eq w]
       exact hdiv
     have hdegree_ge_two (w : ↑c.supp) : 2 ≤ H.degree w := by

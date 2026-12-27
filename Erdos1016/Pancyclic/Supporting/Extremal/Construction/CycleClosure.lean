@@ -38,20 +38,15 @@ theorem isPath_append_of_support_disjoint {V : Type*} (G : SimpleGraph V)
     (support_disjoint : ∀ x ∈ p.support, x ∉ q.support.tail) :
     (p.append q).IsPath := by
   rw [Walk.isPath_def, Walk.support_append]
-  apply List.nodup_append.mpr
-  have hqnod := hq.support_nodup
-  have hqt : q.support.tail.Nodup := by
-    rw [Walk.support_eq_cons q] at hqnod
-    exact List.Nodup.of_cons hqnod
-  refine ⟨hp.support_nodup, hqt, ?_⟩
-  intro x hx hx'
-  exact support_disjoint x hx hx'
+  refine List.nodup_append'.mpr ⟨hp.support_nodup, hq.support_nodup.tail, ?_⟩
+  intro x hx
+  exact support_disjoint x hx
 
 /-- The cycle made by closing a path has the path length plus one. -/
 theorem length_cycle_of_path_and_closing_edge {V : Type*} (G : SimpleGraph V)
     {u v : V} (p : G.Walk u v) (hclose : G.Adj v u) :
     (Walk.cons hclose p).length = p.length + 1 := by
-  simp [Walk.length_cons, Walk.length_reverse]
+  exact Walk.length_cons _ _
 
 /-- Abstract graph-level form of the interval conclusion in the binary-chain
 lemma. The only construction-specific premise is a simple path of every

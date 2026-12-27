@@ -129,15 +129,9 @@ theorem completeGraph_isPancyclic (n : ℕ) :
       intro a b hab
       change a ≠ b at hab
       change Fin.castLE hmn a ≠ Fin.castLE hmn b
-      intro he
-      apply hab
-      apply Fin.ext
-      simpa using congrArg Fin.val he
+      exact (Fin.castLE_injective hmn).ne hab
   }
-  have hf : Function.Injective f := by
-    intro a b he
-    apply Fin.ext
-    simpa using congrArg Fin.val he
+  have hf : Function.Injective f := Fin.castLE_injective hmn
   let p := completeCycle m (by dsimp [m]; omega)
   refine ⟨f (0 : Fin (m + 1)), p.map f, ?_, ?_⟩
   · exact SimpleGraph.Walk.IsCycle.map (f := f) hf

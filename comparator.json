@@ -1,0 +1,9 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos1016.Palomar.four_edge_bounds",
+    "Erdos1016.Palomar.asymptotic"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

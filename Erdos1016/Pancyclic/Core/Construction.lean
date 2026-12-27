@@ -57,7 +57,7 @@ theorem closePath {V : Type*} [Fintype V] {G : SimpleGraph V} {u v : V}
         · exact (h.ne hax).elim
         · exact hbx.symm
       subst x
-      rw [Walk.length_cons, (Walk.isPath_iff_eq_nil q).mp hq, Walk.length_nil] at hlen
+      rw [Walk.length_cons, (Walk.isPath_iff_nil.mp hq).eq_nil, Walk.length_nil] at hlen
       omega
     · exact havoid (Walk.snd_mem_support_of_mem_edges q hmem)
 
@@ -127,7 +127,7 @@ theorem upper_small (n : ℕ) (hn : 3 ≤ n) (hn' : n ≤ 6) :
       change 4 < n
       omega) hs
     have hstar := expTower_strictMono.lt_iff_lt.mp ht
-    have hlog := (Nat.pow_lt_iff_lt_clog (by decide : 1 < 2)).mp
+    have hlog := (Nat.lt_clog_iff_pow_lt (by decide : 1 < 2)).mpr
       (show 2 ^ 2 < n by omega)
     omega
 
@@ -390,7 +390,7 @@ theorem upper (n : ℕ) (hn : 3 ≤ n) :
   · exact upper_small n hn hsmall
   obtain ⟨k, hk, hfit, hmax⟩ := exists_maximal_shortcut_k (by omega : 7 ≤ n)
   have hkn : k + 1 ≤ Nat.clog 2 n :=
-    (Nat.pow_lt_iff_lt_clog (by decide : 1 < 2)).mp
+    (Nat.lt_clog_iff_pow_lt (by decide : 1 < 2)).mpr
       (show 2 ^ k < n by unfold shortcutFits at hfit; omega)
   have hstar := logStar_gt_two (by omega : 5 ≤ n)
   have hpan := augmented_pancyclic n k hk hfit hmax hkn

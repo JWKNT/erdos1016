@@ -87,11 +87,13 @@ def selectedGraph (G : PhysicalGraph) (x : G.Word) : SimpleGraph G.Vertex where
   Adj u v := ∃ e, x e ≠ 0 ∧
     ((G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u))
   symm := by
+    constructor
     intro u v h
     rcases h with ⟨e, hx, h | h⟩
     · exact ⟨e, hx, Or.inr h⟩
     · exact ⟨e, hx, Or.inl h⟩
   loopless := by
+    constructor
     intro v h
     rcases h with ⟨e, _, h | h⟩
     · exact G.noLoops e (h.1.trans h.2.symm)

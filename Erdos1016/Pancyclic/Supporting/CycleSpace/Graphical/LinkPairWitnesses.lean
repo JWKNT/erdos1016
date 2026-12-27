@@ -524,10 +524,10 @@ theorem componentLink_pathWord_exists (G : PhysicalGraph) (u v : G.Vertex)
   have hux : G.toSimpleGraph.Adj u x.1 := by
     rcases hattachU with h | h
     · simpa [h.1, h.2] using physicalEdgeAdj G e₁
-    · simpa [h.1, h.2] using G.toSimpleGraph.symm (physicalEdgeAdj G e₁)
+    · simpa [h.1, h.2] using (physicalEdgeAdj G e₁).symm
   have hyv : G.toSimpleGraph.Adj y.1 v := by
     rcases hattachV with h | h
-    · simpa [h.1, h.2] using G.toSimpleGraph.symm (physicalEdgeAdj G e₂)
+    · simpa [h.1, h.2] using (physicalEdgeAdj G e₂).symm
     · simpa [h.1, h.2] using physicalEdgeAdj G e₂
   have hxy : (deletedGraph G u v).Reachable x y :=
     SimpleGraph.ConnectedComponent.exact (hx.trans hy.symm)
@@ -580,10 +580,10 @@ theorem componentLink_pathWord_exists_avoiding (G : PhysicalGraph)
   have hux : G.toSimpleGraph.Adj u x.1 := by
     rcases hattachU with h | h
     · simpa [h.1, h.2] using physicalEdgeAdj G e₁
-    · simpa [h.1, h.2] using G.toSimpleGraph.symm (physicalEdgeAdj G e₁)
+    · simpa [h.1, h.2] using (physicalEdgeAdj G e₁).symm
   have hyv : G.toSimpleGraph.Adj y.1 v := by
     rcases hattachV with h | h
-    · simpa [h.1, h.2] using G.toSimpleGraph.symm (physicalEdgeAdj G e₂)
+    · simpa [h.1, h.2] using (physicalEdgeAdj G e₂).symm
     · simpa [h.1, h.2] using physicalEdgeAdj G e₂
   have hxy : (deletedGraph G u v).Reachable x y :=
     SimpleGraph.ConnectedComponent.exact (hx.trans hy.symm)

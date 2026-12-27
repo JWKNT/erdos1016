@@ -88,7 +88,7 @@ theorem restrictedCycleRank_lt_of_new_cycle
     have hnonzero : C.1 e ≠ 0 := by
       simpa [PhysicalGraph.edgeSupport] using heC
     exact hnonzero heq.symm
-  have hcard := Fintype.card_lt_of_injective_of_not_mem f hf hy
+  have hcard := Fintype.card_lt_of_injective_of_notMem f hf hy
   have hcardE : Fintype.card (G.RestrictedCycleSpace E) =
       2 ^ G.restrictedCycleRank E := by
     simpa [F₂, restrictedCycleRank] using

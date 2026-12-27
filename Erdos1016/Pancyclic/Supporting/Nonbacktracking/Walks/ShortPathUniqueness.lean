@@ -90,11 +90,11 @@ theorem reduced_isPath_of_acyclic (hG : G.IsAcyclic)
       let q := p.takeUntil u hu
       have hq : q.IsPath := hpPath.takeUntil hu
       have he : (.cons huv.symm .nil : G.Walk v u).IsPath := by
-        simp [SimpleGraph.Walk.cons_isPath_iff, huv.ne, Ne.symm huv.ne]
+        simp [SimpleGraph.Walk.cons_isPath_iff, Ne.symm huv.ne]
       have heq : q = (.cons huv.symm .nil : G.Walk v u) :=
         congrArg Subtype.val (hG.path_unique ⟨q, hq⟩ ⟨_, he⟩)
       have hlen : 1 ≤ p.length := by
-        have h := p.length_takeUntil_le hu
+        have h := p.length_takeUntil_le_length hu
         change q.length ≤ p.length at h
         rw [heq] at h
         simpa using h
@@ -114,10 +114,8 @@ variable [DecidableEq V]
 This is not an induced graph and is used only in the short-walk argument. -/
 def edgeSpan (G : SimpleGraph V) (S : Finset (Sym2 V)) : SimpleGraph V where
   Adj u v := G.Adj u v ∧ s(u, v) ∈ S
-  symm := by
-    intro u v h
-    exact ⟨h.1.symm, by simpa only [Sym2.eq_swap] using h.2⟩
-  loopless := by intro v h; exact G.loopless v h.1
+  symm.symm u v h := ⟨h.1.symm, by simpa only [Sym2.eq_swap] using h.2⟩
+  loopless.irrefl _ h := G.irrefl h.1
 
 @[simp] theorem edgeSpan_adj (S : Finset (Sym2 V)) (u v : V) :
     (edgeSpan G S).Adj u v ↔ G.Adj u v ∧ s(u, v) ∈ S := Iff.rfl

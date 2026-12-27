@@ -98,7 +98,7 @@ lemma internal_row_reachable {a b : Vertex G W} (h : a.1 = b.1) :
   rcases b with ⟨w, j⟩
   dsimp at h
   subst w
-  exact (SimpleGraph.pathGraph_preconnected _ i j).map (internalRowHom G W v)
+  exact (SimpleGraph.preconnected_pathGraph _ i j).map (internalRowHom G W v)
 
 lemma path_component_representative (a : Vertex G W) :
     (pathNetwork G W).component a =

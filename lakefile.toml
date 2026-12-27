@@ -1,5 +1,5 @@
 name = "erdos1016"
-defaultTargets = ["Erdos1016"]
+defaultTargets = ["Solution", "Challenge"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,3 +11,9 @@ rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
 [[lean_lib]]
 name = "Erdos1016"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

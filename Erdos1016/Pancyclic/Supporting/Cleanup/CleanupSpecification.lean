@@ -35,12 +35,12 @@ def witnessGraph (G : PhysicalGraph) (V : Finset G.Vertex)
     (W : Finset G.Edge) : SimpleGraph G.Vertex where
   Adj u v := u ∈ V ∧ v ∈ V ∧ u ≠ v ∧ ∃ e ∈ W,
     (G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u)
-  symm := by
+  symm.symm := by
     intro u v h
     rcases h with ⟨hu, hv, hne, e, he, h | h⟩
     · exact ⟨hv, hu, hne.symm, e, he, Or.inr h⟩
     · exact ⟨hv, hu, hne.symm, e, he, Or.inl h⟩
-  loopless := by
+  loopless.irrefl := by
     intro v h
     exact h.2.2.1 rfl
 
@@ -73,12 +73,12 @@ structure CleanupInput (G : PhysicalGraph) where
 /-- The underlying simple graph selected by a multigraph word. -/
 def selectedGraph (Γ : FiniteMultiGraph) (x : Γ.EdgeWord) : SimpleGraph Γ.Vertex where
   Adj u v := u ≠ v ∧ ∃ e, x e ≠ 0 ∧ ((Γ.src e = u ∧ Γ.dst e = v) ∨ (Γ.src e = v ∧ Γ.dst e = u))
-  symm := by
+  symm.symm := by
     intro u v h
     rcases h with ⟨hne, e, hx, h | h⟩
     · exact ⟨hne.symm, e, hx, Or.inr h⟩
     · exact ⟨hne.symm, e, hx, Or.inl h⟩
-  loopless := by
+  loopless.irrefl := by
     intro v h
     exact h.1 rfl
 

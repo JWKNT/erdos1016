@@ -44,7 +44,7 @@ theorem tree_branch_card_add_two_le_leaf_card
       have : Subsingleton V := ⟨fun a b => (hall a).trans (hall b).symm⟩
       have := (Fintype.card_le_one_iff_subsingleton (α := V)).2 this
       omega
-    obtain ⟨p⟩ := hG.isConnected v w
+    obtain ⟨p⟩ := hG.connected v w
     cases p with
     | nil => exact (hw rfl).elim
     | cons hadj p =>
@@ -69,7 +69,7 @@ theorem tree_branch_card_le_leaf_card (G : SimpleGraph V) (hG : G.IsTree) :
   · exact (Nat.le_add_right _ _).trans
       (tree_branch_card_add_two_le_leaf_card G hG hV)
   · have hempty : Finset.univ.filter (fun v => 3 ≤ G.degree v) = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
+      apply Finset.eq_empty_iff_forall_notMem.mpr
       intro v hv
       have hdegree := G.degree_lt_card_verts v
       have hbranch := (Finset.mem_filter.mp hv).2
@@ -110,12 +110,15 @@ theorem branch_card_le_leaf_card (G : SimpleGraph V) (hG : G.IsAcyclic) :
   have hcomponent (c : G.ConnectedComponent) :
       (Finset.univ.filter (fun v : c.supp => 3 ≤ G.degree v.1)).card ≤
         (Finset.univ.filter (fun v : c.supp => G.degree v.1 = 1)).card := by
-    have htree : (G.induce c.supp).IsTree := by
-      refine ⟨c.connected_induce_supp, ?_⟩
-      intro v p hp
-      let emb : G.induce c.supp ↪g G := SimpleGraph.Embedding.induce c.supp
-      exact hG (p.map emb.toHom) (hp.map emb.injective)
-    simpa only [component_degree] using tree_branch_card_le_leaf_card _ htree
+    have htree : (G.induce c.supp).IsTree := hG.isTree_connectedComponent c
+    have hf (P : ℕ → Prop) [DecidablePred P] :
+        Finset.univ.filter (fun v : c.supp => P (G.degree v.1)) =
+        Finset.univ.filter (fun v : c.supp => P ((G.induce c.supp).degree v)) := by
+      apply Finset.filter_congr
+      intro v _
+      exact iff_of_eq (congrArg P (component_degree G c v).symm)
+    rw [hf (3 ≤ ·), hf (· = 1)]
+    exact tree_branch_card_le_leaf_card _ htree
   have hsum := Finset.sum_le_sum (s := Finset.univ) (fun c _ => hcomponent c)
   calc
     _ = ∑ c : G.ConnectedComponent,
@@ -153,11 +156,13 @@ def span (G : SimpleGraph V) (terminals : Finset V) : SimpleGraph V where
   Adj u v := ∃ a ∈ terminals, ∃ b ∈ terminals, ∃ p : G.Walk a b,
     p.IsPath ∧ p.toSubgraph.Adj u v
   symm := by
+    constructor
     rintro u v ⟨a, ha, b, hb, p, hp, huv⟩
     exact ⟨a, ha, b, hb, p, hp, huv.symm⟩
   loopless := by
+    constructor
     rintro u ⟨a, ha, b, hb, p, hp, huu⟩
-    exact G.loopless u huu.adj_sub
+    exact G.loopless.irrefl u huu.adj_sub
 
 omit [Fintype V] in
 theorem span_le (G : SimpleGraph V) (terminals : Finset V) :
@@ -206,8 +211,8 @@ theorem span_leaf_mem (G : SimpleGraph V) (terminals : Finset V) (u : V)
     simpa only [hi] using p.toSubgraph_adj_getVert hilt
   have hne : p.getVert (i - 1) ≠ p.getVert (i + 1) := by
     intro heq
-    have := hp.getVert_injOn (by simp only [Set.mem_setOf_eq]; omega)
-      (by simp only [Set.mem_setOf_eq]; omega) heq
+    have := hp.getVert_injOn (by simp only [Set.mem_Iic]; omega)
+      (by simp only [Set.mem_Iic]; omega) heq
     omega
   have hpair : {p.getVert (i - 1), p.getVert (i + 1)} ⊆ H.neighborFinset u := by
     intro w hw
@@ -263,13 +268,13 @@ theorem joined_routes_isPath (G : SimpleGraph V) (hG : G.IsAcyclic)
   apply SimpleGraph.Walk.IsPath.mk'
   rw [SimpleGraph.Walk.support_append, List.nodup_append]
   refine ⟨hp.reverse.support_nodup, hq.support_nodup.tail, ?_⟩
-  apply List.disjoint_left.mpr
-  intro x hxp hxq
+  intro x hxp y hxq hxy
+  subst y
   have hx : x = w := routes_intersect_only_at_start G hG p q hp hq hfirst
     (by simpa using hxp) (List.mem_of_mem_tail hxq)
   have hn : w ∉ q.support.tail := by
     have hn := hq.support_nodup
-    rw [q.support_eq_cons, List.nodup_cons] at hn
+    rw [← q.cons_tail_support, List.nodup_cons] at hn
     exact hn.1
   exact hn (hx ▸ hxq)
 
@@ -344,18 +349,9 @@ reachability relation; no connectedness or chosen-root assumption is needed. -/
 theorem exists_spanning_forest (G : SimpleGraph V) :
     ∃ F : SimpleGraph V, F ≤ G ∧ F.IsAcyclic ∧
       ∀ u v, G.Reachable u v → F.Reachable u v := by
-  let P : SimpleGraph V → Prop := fun F =>
-    ∀ u v, G.Reachable u v → F.Reachable u v
-  have hPG : P G := fun _ _ h => h
-  obtain ⟨F, hFG, hmin⟩ := {F : SimpleGraph V | P F}.toFinite.exists_minimal_le hPG
-  refine ⟨F, hFG, ?_, hmin.prop⟩
-  rw [SimpleGraph.isAcyclic_iff_forall_adj_isBridge]
-  intro x y hxy
-  by_contra hn
-  have hdel : P (F.deleteEdges {s(x,y)}) := by
-    intro u v huv
-    exact reachable_deleteEdge_of_not_bridge F hn (hmin.prop u v huv)
-  apply hmin.not_prop_of_lt ?_ hdel
-  simpa [SimpleGraph.deleteEdges, ← SimpleGraph.edgeSet_ssubset_edgeSet] using hxy
+  obtain ⟨F, hFG, hacyc, hreach⟩ := G.exists_isAcyclic_reachable_eq_le
+  refine ⟨F, hFG, hacyc, ?_⟩
+  rw [hreach]
+  exact fun _ _ h => h
 
 end Erdos1016.TerminalForest

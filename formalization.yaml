@@ -1,0 +1,146 @@
+version: "v0.4"
+
+project:
+  name: "Erdős problem 1016: The minimum number of edges in a pancyclic graph"
+  description: >-
+    A pancyclic graph on n vertices contains a cycle of every length from 3
+    to n. Write n + h(n) for the minimum number of edges in such a simple
+    graph. For every integer n ≥ 3 we prove
+    ⌈log₂(n/96)⌉ + log* n ≤ h(n) ≤ ⌈log₂(n/8)⌉ + log* n,
+    where log* n counts the binary logarithms needed to reach a value at most
+    one. The bounds differ by at most four edges. In particular,
+    h(n) = log₂ n + log* n + O(1), answering Erdős problem 1016.
+  authors: [KNT]
+  responsible_maintainers: [KNT]
+  license: MIT
+
+classification:
+  arxiv: [math.CO]
+  msc2020: ["05C35", "05C38"]
+
+sources:
+  - title: The minimum number of edges in a pancyclic graph
+    authors: [KNT, "Astra 6.3"]
+    type: paper
+    id: https://github.com/JWKNT/erdos1016/blob/eb51ca68518d8a0ac7581acfed0b0c9d1eaafc18/paper/erdos1016.pdf
+    location: Theorem 1 and the paragraph following it, page 1
+    relationship: formalizes
+    note: >-
+      The source credits KNT and Astra 6.3 on its title page. Astra 6.3 is
+      the AI collaborator. The theorem gives the explicit interval and the
+      following paragraph draws the four-edge and asymptotic conclusions.
+      The MIT license covers this submission. The paper is cited separately.
+  - title: Erdős problem 1016
+    id: https://www.erdosproblems.com/1016
+    type: other
+    contributors:
+      - name: Paul Erdős
+        role: problem-proposer
+    relationship: background
+    note: >-
+      The problem asks for an estimate of the minimum excess and whether
+      h(n) ≥ log₂ n + log* n − O(1). The lower endpoint gives this bound.
+
+related_formalizations:
+  - id: https://github.com/JWKNT/erdos1016/tree/eb51ca68518d8a0ac7581acfed0b0c9d1eaafc18
+    relationship: adapts
+    note: >-
+      This submission ports the Lean 4.19 proof of the four-edge bounds to
+      the module system and adds a separate statement for Comparator.
+  - id: https://github.com/JWKNT/erdos1016/blob/e4e9a4380e1de717835d40ffddd45a146eb1ee43/Erdos1016/Main.lean
+    relationship: supersedes
+    note: >-
+      An earlier proof in the same project established the asymptotic result.
+      The present proof reuses supporting mathematics and obtains explicit
+      endpoints by a different recursion.
+  - id: baobingzhang/jsp-000846-erdos1016-lean
+    relationship: adapts
+    note: >-
+      This earlier project on Bondy's lower bound supplied the convention of
+      minimizing the edge count and then subtracting n in the integers, as
+      recorded in MinimumEdgesStatement.lean in the Lean 4.19 version.
+      This proof uses its own predicates and imports no code from that project.
+
+status:
+  scope: >-
+    The two compared results cover the minimum over all simple graphs on
+    n vertices for every n ≥ 3. The bounds determine this minimum to within
+    four edges. Its exact value in general remains undetermined here.
+    No priority or novelty claim is made.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: Erdos1016.Palomar.four_edge_bounds
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+    - declaration: Erdos1016.Palomar.asymptotic
+      file: Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      literature_dependencies: []
+
+fidelity:
+  divergences: >-
+    Labeling the vertices by Fin n preserves edge counts and cycle lengths.
+    A cycle is a closed walk satisfying Mathlib's IsCycle. The complete graph
+    supplies a candidate for the minimum, and the n-cycle in any candidate
+    uses n distinct edges. Thus the signed excess in the statement agrees
+    with the natural-number excess used inside the proof. The tower starts
+    at 1, each next term is 2 raised to the preceding term, and log* n is the
+    least index at which the tower reaches n. The ceilings apply to real
+    logarithms. No extra graph hypotheses are imposed.
+
+alignment:
+  statements:
+    - source: Theorem 1 and the four-edge observation
+      lean: Erdos1016.Palomar.four_edge_bounds
+      module: Solution
+      status: proved
+      note: >-
+        The interval contains h(n), and its upper endpoint is at most
+        its lower endpoint plus four.
+    - source: Asymptotic consequence of Theorem 1
+      lean: Erdos1016.Palomar.asymptotic
+      module: Solution
+      status: proved
+      note: >-
+        Two absolute real constants bound the deviations on both sides
+        for all n ≥ 3.
+
+automation:
+  methods:
+    - method: agent
+      models: [Astra, "Fable 5.2"]
+      tool_setup: >-
+        Earlier AI-assisted work in this repository supplied graph-theoretic
+        lemmas. This includes cubic reduction by Astra and the multigraph
+        cycle definitions and lemmas in ExactMaximum/Cycles.lean by Fable 5.2.
+        The project records these roles at
+        https://github.com/JWKNT/erdos1016/blob/eb51ca68518d8a0ac7581acfed0b0c9d1eaafc18/archive/2026-12-26/Erdos1016/README.md
+    - method: agent
+      models: ["Astra 6.3"]
+      tool_setup: >-
+        AI agents worked on the proof, its exposition and the Lean
+        formalization of the explicit bounds.
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: >-
+        Codex agents ported the Lean code, prepared the Comparator statement
+        and solution, and drafted the submission metadata.
+  notes: >-
+    KNT (GitHub JWKNT) directed the project, chose the stronger bounds for
+    the paper and requested the corresponding formalization and submission.
+    The paper credits Astra 6.3 for its mathematical contribution.
+
+review:
+  status: unchecked
+  notes: >-
+    No independent human review of this submission is claimed. The Lean
+    build and statement and axiom checks on the earlier four-edge proof are
+    recorded at https://github.com/JWKNT/erdos1016/actions/runs/52053921340.
+    These checks refer to the Lean 4.19 version before the port.

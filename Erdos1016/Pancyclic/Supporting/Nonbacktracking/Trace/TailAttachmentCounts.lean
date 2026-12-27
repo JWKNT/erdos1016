@@ -288,8 +288,8 @@ theorem seamedClosedEndpointRuns_card_le_reducedRunTailCount
     ∀ n, Fintype.card (SeamedClosedEndpointRuns (G := G) n) ≤
       reducedRunTailCount (fun k => Fintype.card (ReducedClosedEndpointRuns (G := G) k)) n := by
   intro k
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
       cases k with
       | zero =>
           simp [seamedClosedEndpointRuns_card_zero, reducedRunTailCount]

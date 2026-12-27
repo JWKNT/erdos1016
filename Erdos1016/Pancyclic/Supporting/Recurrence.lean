@@ -94,7 +94,7 @@ theorem triangle (G : PhysicalGraph) (L : ℕ) (hc : G.InitialCoverage L) :
       apply G.restrictCycle_boundary_ne_zero D E ⟨e, hem, hn⟩ ⟨d, hde, (mem_filter.mp hd).2⟩
       rw [← G.restrictedBoundary_eq_hostBoundary_extend, he, C.2.2.1]
     have h := (card_le_card sub).trans card_image_le
-    rw [card_insert_of_not_mem (by simp), Nat.card_Icc] at h
+    rw [card_insert_of_notMem (by simp), Nat.card_Icc] at h
     have hs := card_add_card_compl S
     rw [G.cycleSpace_card] at hs
     omega
@@ -471,7 +471,7 @@ private theorem rank_bound (T : Trace G n) (hn : 3 ≤ n)
     rw [pow_succ']
     exact hnM.trans (by exact_mod_cast hq)
   by_cases hs : logStar n ≤ 6
-  · have := (Nat.le_pow_iff_clog_le (by decide : 1 < 2)).mp hn₂
+  · have := (Nat.clog_le_iff_le_pow (by decide : 1 < 2)).mpr hn₂
     omega
   let j := logStar n - 2
   have hj : 5 ≤ j := by omega

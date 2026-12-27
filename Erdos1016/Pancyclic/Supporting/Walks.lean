@@ -429,7 +429,7 @@ theorem many {m : ℕ} (hm : 0 < m)
     rw [← smul_eq_mul, ← Finset.sum_const]
     refine (sum_le_sum fun s hs => le_of_not_ge (mem_filter.mp hs).2).trans ?_
     exact sum_le_sum_of_subset (filter_subset _ _)
-  have hcards := filter_card_add_filter_neg_card_eq_card (s := univ) good
+  have hcards := card_filter_add_card_filter_not (s := univ) good
   rw [card_univ] at hcards
   change Fintype.card (Sample D N) ≤ 100 * (univ.filter good).card
   apply Nat.le_of_mul_le_mul_left _ hm

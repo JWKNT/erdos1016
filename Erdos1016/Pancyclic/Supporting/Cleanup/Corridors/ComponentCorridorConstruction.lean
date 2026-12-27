@@ -103,7 +103,7 @@ theorem exists_physical_corridor_for_nontrivial_component
       exact hv₁v₂ hv₂'.symm
     obtain ⟨s, t, hs, ht, hadj⟩ :=
       ConnectedRegionBoundary.Connected.exists_adj_boundary
-        c.connected_induce_supp ⟨v₁, by simp⟩ hproper
+        c.connected_toSimpleGraph ⟨v₁, by simp⟩ hproper
     have hs' : s = v₁ := by simpa using hs
     have hAdj : G.toSimpleGraph.Adj v₁.1.1 t.1.1 := by
       change G.toSimpleGraph.Adj s.1.1 t.1.1 at hadj

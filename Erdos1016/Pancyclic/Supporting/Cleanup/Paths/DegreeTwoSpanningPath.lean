@@ -33,7 +33,7 @@ theorem exists_component_spanning_path
       UnprotectedDegreeTwoAcyclicity.induced_unprotected_isAcyclic
         G P hconn hP hdegree
   have htree : K.IsTree := by
-    refine ⟨c.connected_induce_supp, ?_⟩
+    refine ⟨c.connected_toSimpleGraph, ?_⟩
     intro a p hp
     let emb : K ↪g H := @SimpleGraph.Embedding.induce U H c.supp
     exact hHacyc (p.map emb.toHom) (hp.map emb.injective)
@@ -58,7 +58,7 @@ theorem exists_component_spanning_path
       _ = G.degree v.1.1 :=
           (PhysicalSimpleGraphDegreeBridge.degree_eq_neighborFinset_card G v.1.1).symm
       _ = 2 := hdegree v.1.1 v.1.2
-  exact FiniteTreeDegreeTwoPath.exists_spanning_path K htree.isConnected
+  exact FiniteTreeDegreeTwoPath.exists_spanning_path K htree.connected
     htree.IsAcyclic hdegreeK
 
 end Erdos1016.Proof.DegreeTwoSpanningPath

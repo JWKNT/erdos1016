@@ -1,6 +1,6 @@
 # From the paper to Lean
 
-[Paper](../../paper/erdos1016.pdf) · [Core proof](Core/) · [Supporting mathematics](Supporting/) · [Verification](../../Verify.lean)
+[Paper](https://github.com/JWKNT/erdos1016/blob/eb51ca68518d8a0ac7581acfed0b0c9d1eaafc18/paper/erdos1016.pdf) · [Core proof](Core/) · [Supporting mathematics](Supporting/) · [Verification](../../Verify.lean)
 
 Start with [Bounds.lean](Core/Bounds.lean). The theorem `Erdos1016.pancyclic_bounds_strong` combines the upper construction with the lower bound.
 The lemma [`Erdos1016.Strong.gap`](Core/Recursion.lean) proves that the two endpoints differ by at most four.

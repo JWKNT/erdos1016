@@ -98,7 +98,7 @@ theorem selectedSeed_iff_incidentSeed (G : FiniteMultiGraph) (U : Finset G.Verte
       simpa only [hseed v hv] using G.selectedDegree_mono hselected v
     have hupp : G.selectedDegree x.1 v ≤ 3 := (G.selectedDegree_le_degree x.1 v).trans (hdegree v hv)
     have heven : 2 ∣ G.selectedDegree x.1 v := by
-      apply (ZMod.natCast_zmod_eq_zero_iff_dvd _ 2).mp
+      apply (ZMod.natCast_eq_zero_iff _ 2).mp
       rw [← G.boundary_eq_selectedDegree_cast]
       exact congrFun x.2 v
     have hxdeg : G.selectedDegree x.1 v = 2 := by omega

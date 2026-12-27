@@ -61,7 +61,7 @@ theorem cycle_mass_at_vertex_le (G : PhysicalGraph)
       (by positivity : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ ell)).trans
       (normalized_endpoint_mass_le G hmax D ell s v v hg hs hsa hshort)
   · have hempty : cyclesAtVertex G ell v = ∅ := by
-      apply Finset.eq_empty_iff_forall_not_mem.mpr
+      apply Finset.eq_empty_iff_forall_notMem.mpr
       intro C hC
       have hlen := cycle_length_gt_of_girth G D hg C.1
       have hlen' : BoundaryDecay.Cycle.length C.1 = ell := C.2

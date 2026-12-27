@@ -73,7 +73,7 @@ private theorem degreeWithin_erase_add {S : Finset V} {v w : V}
   rw [← Finset.insert_erase hv]
   rw [Finset.filter_insert]
   by_cases hadj : J.Adj w v
-  · simp [hadj, Finset.card_insert_of_not_mem, Finset.not_mem_erase]
+  · simp [hadj, Finset.card_insert_of_notMem, Finset.notMem_erase]
   · simp [hadj]
 
 private theorem adjacency_sum_erase {S : Finset V} {v : V} :
@@ -89,7 +89,7 @@ private theorem adjacency_sum_erase {S : Finset V} {v : V} :
       refine ⟨⟨?_, hwS⟩, hadj.symm⟩
       intro heq
       subst w
-      exact J.loopless v hadj
+      exact J.irrefl hadj
   unfold degreeWithin
   rw [Finset.sum_boole, hset]
   simp
@@ -233,8 +233,8 @@ theorem exists_peeling (U S : Finset V) (hCU : vertices J U ⊆ S)
   have aux : ∀ m : ℕ, ∀ S : Finset V, C ⊆ S → S ⊆ U →
       (S \ C).card = m → Peeling J C S := by
     intro m
-    induction m using Nat.strong_induction_on with
-    | h m ih =>
+    induction m using Nat.strongRecOn with
+    | ind m ih =>
       intro T hCT hTU hm
       by_cases heq : T = C
       · subst T

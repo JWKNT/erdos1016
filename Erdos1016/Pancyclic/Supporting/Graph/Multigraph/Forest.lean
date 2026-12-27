@@ -25,10 +25,11 @@ def selectedGraph (G : FiniteMultiGraph) (x : G.EdgeWord) : SimpleGraph G.Vertex
   Adj u v := u ≠ v ∧ ∃ e, x e ≠ 0 ∧
     ((G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u))
   symm := by
+    constructor
     rintro u v ⟨hne, e, he, h | h⟩
     · exact ⟨hne.symm, e, he, Or.inr h⟩
     · exact ⟨hne.symm, e, he, Or.inl h⟩
-  loopless := by rintro v ⟨h, _⟩; exact h rfl
+  loopless := ⟨fun _ h => h.1 rfl⟩
 
 /-- Selected incidence degree; a loop contributes two. -/
 def selectedDegree (G : FiniteMultiGraph) (x : G.EdgeWord) (v : G.Vertex) : ℕ := by

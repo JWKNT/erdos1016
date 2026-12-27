@@ -43,7 +43,7 @@ lake --version
 
 cp lake-manifest.json "$ci_download/lake-manifest.json"
 ci_cache_result=0
-lake exe cache get $(grep -h -r "^public import Mathlib." Erdos1016 --include="*.lean" | cut -d" " -f3 | sort -u) || ci_cache_result=$?
+lake exe cache get $(grep -h -r "^public import Mathlib." Erdos1016 Challenge.lean --include="*.lean" | cut -d" " -f3 | sort -u) || ci_cache_result=$?
 if ! cmp --silent lake-manifest.json "$ci_download/lake-manifest.json"; then
   printf '%s\n' 'Dependency setup changed lake-manifest.json; refusing to verify changed pins.' >&2
   exit 1

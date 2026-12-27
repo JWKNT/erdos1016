@@ -21,7 +21,7 @@ theorem usedVertices_minTwo (G : PhysicalGraph) (x : G.CycleSpace) :
     obtain ⟨e, he, hi⟩ := (mem_usedVertices x.1 _).mp hv
     exact ⟨e, Finset.mem_filter.mpr ⟨Finset.mem_univ _, he, hi⟩⟩
   have heven : 2 ∣ G.selectedDegree x.1 v := by
-    apply (ZMod.natCast_zmod_eq_zero_iff_dvd _ 2).mp
+    apply (ZMod.natCast_eq_zero_iff _ 2).mp
     rw [← boundary_eq_selectedDegree_cast]
     exact congrFun x.2 v
   have htwo : 2 ≤ G.selectedDegree x.1 v := by
@@ -39,7 +39,7 @@ theorem usedVertices_minTwo (G : PhysicalGraph) (x : G.CycleSpace) :
       · exact Or.inl h.1
     exact Finset.mem_filter.mpr ⟨hwused, ⟨e, one_ne_zero, hends⟩⟩
   have hcount := Set.ncard_le_ncard hsub
-  rw [← selectedDegree_eq_neighbor_ncard, Set.ncard_coe_Finset] at hcount
+  rw [← selectedDegree_eq_neighbor_ncard, Set.ncard_coe_finset] at hcount
   exact htwo.trans hcount
 
 /-- Every even word is supported on the full two-core. -/

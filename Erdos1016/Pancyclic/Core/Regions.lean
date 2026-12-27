@@ -125,7 +125,7 @@ theorem circuit_card_le (G : FiniteMultiGraph) {C : Finset G.Edge}
       · exact G.selectedDegree_src_pos (by simp [x, he])
       · exact G.selectedDegree_dst_pos (by simp [x, he])
     have heven : 2 ∣ G.selectedDegree x v := by
-      apply (ZMod.natCast_zmod_eq_zero_iff_dvd _ 2).mp
+      apply (ZMod.natCast_eq_zero_iff _ 2).mp
       rw [← G.boundary_apply_eq_selectedDegree]
       exact congrFun hC.2.1 v
     omega

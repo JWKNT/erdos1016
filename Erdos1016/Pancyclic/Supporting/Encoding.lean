@@ -87,7 +87,7 @@ theorem Window.descend (w : Window T j i k) {t : ℕ} (hi : i ≤ t) (ht : t < k
   have hsub : T.Z t ≤ V := fun y hy =>
     ⟨space_mono G (T.mono (Nat.le_succ t)) hy, hy.2 e (Finset.mem_sdiff.mp he).2⟩
   have hlt : V < T.Z (t+1) :=
-    lt_of_le_not_le inf_le_left fun h => hce e he (h hc).2
+    lt_of_le_not_ge inf_le_left fun h => hce e he (h hc).2
   have heq : T.Z t = V := by
     refine Submodule.eq_of_le_of_finrank_le hsub ?_
     have h := Submodule.finrank_lt_finrank_of_lt hlt

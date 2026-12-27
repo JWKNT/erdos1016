@@ -20,8 +20,8 @@ open FiniteMultiGraph InducedSimpleRealization Finset
 
 /-- Each block of 800 doubles the right side. -/
 theorem scale_bound (s : ℕ) (hs : 26000 ≤ s) : 7000*s ≤ 2^((s-1)/800) := by
-  induction s using Nat.strong_induction_on with
-  | h s ih =>
+  induction s using Nat.strongRecOn with
+  | ind s ih =>
     by_cases h : s < 26800
     · exact le_trans (b := 2^28) (by omega) (Nat.pow_le_pow_right (by decide) (by omega))
     have ht := ih (s-800) (by omega) (by omega)

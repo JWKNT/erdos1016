@@ -163,14 +163,14 @@ def withLeaves (G : SimpleGraph V) (attach : ι → V) : SimpleGraph (V ⊕ ι) 
     | .inl u, .inr i => u = attach i
     | .inr i, .inl u => attach i = u
     | .inr _, .inr _ => False
-  symm := by
+  symm.symm := by
     intro a b hab
     cases a <;> cases b
-    · exact G.symm hab
+    · exact hab.symm
     · exact hab.symm
     · exact hab.symm
     · exact hab
-  loopless := by intro a; cases a; exact G.loopless _; exact not_false
+  loopless.irrefl := by intro a; cases a; exact G.irrefl; exact not_false
 
 def leafTerminals : Finset (V ⊕ ι) :=
   Finset.univ.map ⟨Sum.inr, Sum.inr_injective⟩

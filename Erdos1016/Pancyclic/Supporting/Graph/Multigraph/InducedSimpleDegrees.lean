@@ -52,7 +52,7 @@ theorem degree_eq_of_incident_retained (v : RetainedVertex G R)
     · exact Or.inl (Finset.mem_singleton.mp h.1)
     · exact Or.inr (Finset.mem_singleton.mp h.2)
   have hempty : G.internalEdges {v.1} = ∅ := by
-    apply Finset.eq_empty_iff_forall_not_mem.mpr
+    apply Finset.eq_empty_iff_forall_notMem.mpr
     intro e he
     have hends := (Finset.mem_filter.mp he).2
     have hs := Finset.mem_singleton.mp hends.1

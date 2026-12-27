@@ -53,7 +53,7 @@ set with the route support. -/
 structure PathBearingRouteSystem (R : EdgeDisjointRouteSystem A P) where
   steps : A.Edge → List (PathStep P)
   nonempty : ∀ e, steps e ≠ []
-  chain : ∀ e, List.Chain' PathStep.Link (steps e)
+  chain : ∀ e, List.IsChain PathStep.Link (steps e)
   support_eq : ∀ e, ((steps e).map PathStep.edge).toFinset = R.support e
   start : ∀ e, ∃ s, (steps e).head? = some s ∧
     s.startVertex = R.vertexMap (A.src e)
@@ -83,7 +83,7 @@ theorem link_eq_of_cycle (s t : PathStep P)
 /-- Along a linked step list, a cycle word takes the same value on every
 step edge. -/
 theorem chain_edges_eq (y : P.EdgeWord) (hy : y ∈ P.CycleSpace) :
-    ∀ (l : List (PathStep P)), List.Chain' PathStep.Link l →
+    ∀ (l : List (PathStep P)), List.IsChain PathStep.Link l →
       ∀ s ∈ l, ∀ t ∈ l, y s.edge = y t.edge := by
   intro l
   induction l with
@@ -100,8 +100,8 @@ theorem chain_edges_eq (y : P.EdgeWord) (hy : y ∈ P.CycleSpace) :
         · cases l with
           | nil => simp at ht
           | cons b tail =>
-              have hab := (List.chain'_cons.mp hc).1
-              have hcb := (List.chain'_cons.mp hc).2
+              have hab := (List.isChain_cons_cons.mp hc).1
+              have hcb := (List.isChain_cons_cons.mp hc).2
               calc
                 y a.edge = y b.edge := link_eq_of_cycle a b hab y hy
                 _ = y t.edge := ih hcb b (by simp) t ht
@@ -110,15 +110,15 @@ theorem chain_edges_eq (y : P.EdgeWord) (hy : y ∈ P.CycleSpace) :
           cases l with
           | nil => simp at hs
           | cons b tail =>
-              have hab := (List.chain'_cons.mp hc).1
-              have hcb := (List.chain'_cons.mp hc).2
+              have hab := (List.isChain_cons_cons.mp hc).1
+              have hcb := (List.isChain_cons_cons.mp hc).2
               calc
                 y s.edge = y b.edge := ih hcb s hs b (by simp)
                 _ = y a.edge := (link_eq_of_cycle a b hab y hy).symm
         · cases l with
           | nil => simp at hs
           | cons b tail =>
-              exact ih (List.chain'_cons.mp hc).2 s hs t ht
+              exact ih (List.isChain_cons_cons.mp hc).2 s hs t ht
 
 /-- Any physical cycle word is constant across the entire support of each
 path-bearing route. This is the `hconstant` premise accepted by

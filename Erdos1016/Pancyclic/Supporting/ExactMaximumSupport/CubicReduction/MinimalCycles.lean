@@ -79,7 +79,7 @@ theorem subcubic_isCycleWord_of_minimal (M : FiniteMultiGraph)
         intro e he <;> simp_all only [Finset.mem_filter, Finset.mem_univ,
           true_and, ne_eq, one_ne_zero, not_false_eq_true]
     have heven : 2 ∣ M.selectedDegree x.1 v := by
-      apply (ZMod.natCast_zmod_eq_zero_iff_dvd _ 2).mp
+      apply (ZMod.natCast_eq_zero_iff _ 2).mp
       rw [← M.boundary_apply_eq_selectedDegree]
       exact congrFun x.2 v
     have hupper := hmax v

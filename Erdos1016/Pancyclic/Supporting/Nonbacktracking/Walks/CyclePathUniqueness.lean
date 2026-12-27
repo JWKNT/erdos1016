@@ -17,8 +17,8 @@ private theorem path_tail_snd_eq {V : Type*} [Finite V] [DecidableEq V]
     (hup : u ∉ p.support) (huq : u ∉ q.support) : p.snd = q.snd := by
   by_cases hbv : b = v
   · subst v
-    have hpNil : p = Walk.nil := (Walk.isPath_iff_eq_nil p).mp hp
-    have hqNil : q = Walk.nil := (Walk.isPath_iff_eq_nil q).mp hq
+    have hpNil : p = Walk.nil := (Walk.isPath_iff_nil.mp hp).eq_nil
+    have hqNil : q = Walk.nil := (Walk.isPath_iff_nil.mp hq).eq_nil
     subst p
     subst q
     rfl
@@ -59,8 +59,8 @@ theorem path_eq_of_first_edge {V : Type*} [Finite V] [DecidableEq V]
       have hqt : qTail.IsPath := (Walk.cons_isPath_iff hab' qTail).mp hq |>.1
       by_cases hbv : b = v
       · subst v
-        have hpNil : pTail = Walk.nil := (Walk.isPath_iff_eq_nil pTail).mp hpt
-        have hqNil : qTail = Walk.nil := (Walk.isPath_iff_eq_nil qTail).mp hqt
+        have hpNil : pTail = Walk.nil := (Walk.isPath_iff_nil.mp hpt).eq_nil
+        have hqNil : qTail = Walk.nil := (Walk.isPath_iff_nil.mp hqt).eq_nil
         subst pTail
         subst qTail
         rfl

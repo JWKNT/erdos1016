@@ -97,8 +97,8 @@ private theorem recursiveCloseChord_mem (n k m : ℕ) (hn : shortcutSize k + 1 �
 
 lemma two_mem_recursiveClosureLevels_cons {k : ℕ} (hk : 2 ≤ k) :
     2 ∈ k :: recursiveClosureLevels k := by
-  induction k using Nat.strong_induction_on with
-  | h k ih =>
+  induction k using Nat.strongRecOn with
+  | ind k ih =>
       by_cases hsmall : k ≤ 2
       · have hk2 : k = 2 := by omega
         subst k
@@ -133,7 +133,7 @@ def closedShortcutGraphToRecursive (n k m : ℕ)
   have hne : v ≠ w := by
     intro hvw
     subst w
-    exact (closedShortcutGraph m).loopless v hadj
+    exact (closedShortcutGraph m).irrefl hadj
   rcases hadj with hadj | ⟨hm2, hclose⟩
   · rcases hadj with hstep | hstep | ⟨i, hi, hshortcut⟩
     · have hpath : (SimpleGraph.pathGraph n).Adj (f v) (f w) := by
@@ -371,7 +371,7 @@ theorem recursiveShortcutGraph_gap_cycle (n k : ℕ)
       omega
   have hstartNot : z ∉ p.support.tail := by
     have hnodup := hp.support_nodup
-    rw [Walk.support_eq_cons] at hnodup
+    rw [← Walk.cons_tail_support] at hnodup
     exact (List.nodup_cons.mp hnodup).1
   have hsupport : List.Disjoint p.support.tail q.support.tail := by
     intro x hx hy
@@ -515,7 +515,7 @@ theorem recursiveShortcutGraph_pancyclic (k : ℕ) (hk : 2 ≤ k) :
     let hom := closedShortcutGraphToRecursive (shortcutSize k + 1) k k
       (by omega) (by omega) (by simp)
     refine ⟨hom v, p.map hom, ?_, ?_⟩
-    · exact (SimpleGraph.Walk.map_isCycle_iff_of_injective
+    · exact (SimpleGraph.Walk.isCycle_map_iff_of_injective
         (shortcutEmbedding_injective (shortcutSize k + 1) k (by omega))).2 hp
     · simpa using hlen
   · obtain ⟨m, hmMem, hmlo, hmhi⟩ := recursiveClosureIntervals_cover k ℓ hk hlo htop
@@ -534,7 +534,7 @@ theorem recursiveShortcutGraph_pancyclic (k : ℕ) (hk : 2 ≤ k) :
     let hom := closedShortcutGraphToRecursive (shortcutSize k + 1) k m
       (by omega) hmk hmMem
     refine ⟨hom v, p.map hom, ?_, ?_⟩
-    · exact (SimpleGraph.Walk.map_isCycle_iff_of_injective
+    · exact (SimpleGraph.Walk.isCycle_map_iff_of_injective
         (shortcutEmbedding_injective (shortcutSize k + 1) m hnm)).2 hp
     · simpa using hlen
 
@@ -581,7 +581,7 @@ theorem recursiveShortcutGraph_pancyclic_of_maximal_fit (n k : ℕ)
     obtain ⟨v, p, hp, hcyclelen⟩ := closedShortcut_cycle_interval m ℓ hm2 hmlo hmhi
     let hom := closedShortcutGraphToRecursive n k m hn hmk hmMem
     refine ⟨hom v, p.map hom, ?_, ?_⟩
-    · exact (SimpleGraph.Walk.map_isCycle_iff_of_injective
+    · exact (SimpleGraph.Walk.isCycle_map_iff_of_injective
         (shortcutEmbedding_injective n m hnm)).2 hp
     · simpa using hcyclelen
   · by_cases hhigh : n - 2 ^ k + 1 ≤ ℓ
@@ -589,7 +589,7 @@ theorem recursiveShortcutGraph_pancyclic_of_maximal_fit (n k : ℕ)
         n k ℓ hnLong hk hhigh hlen
       let hom := shortcutCycleGraphToRecursive n k hn hn2
       refine ⟨hom v, p.map hom, ?_, ?_⟩
-      · exact (SimpleGraph.Walk.map_isCycle_iff_of_injective (by
+      · exact (SimpleGraph.Walk.isCycle_map_iff_of_injective (by
           intro a b hab
           exact hab)).2 hp
       · simpa using hcyclelen

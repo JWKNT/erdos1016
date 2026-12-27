@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 public import Erdos1016.Pancyclic.Supporting.Graph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
@@ -119,6 +120,7 @@ def EdgeAdj (a b : Vertex G W) : Prop :=
 def graph : SimpleGraph (Vertex G W) where
   Adj a b := PathAdj G W a b ∨ EdgeAdj G W a b
   symm := by
+    constructor
     intro a b h
     rcases h with ⟨hv, hi | hi⟩ | ⟨e, h | h⟩
     · exact Or.inl ⟨hv.symm, Or.inr hi⟩
@@ -126,6 +128,7 @@ def graph : SimpleGraph (Vertex G W) where
     · exact Or.inr ⟨e, Or.inr ⟨h.2, h.1⟩⟩
     · exact Or.inr ⟨e, Or.inl ⟨h.2, h.1⟩⟩
   loopless := by
+    constructor
     intro a h
     rcases h with ⟨_, h | h⟩ | ⟨e, h | h⟩
     · omega
@@ -280,7 +283,7 @@ theorem row_reachable {a b : Vertex G W} (h : a.1 = b.1) : (graph G W).Reachable
   rcases b with ⟨w, j⟩
   dsimp at h
   subst w
-  exact (SimpleGraph.pathGraph_preconnected _ i j).map (rowHom G W v)
+  exact (SimpleGraph.preconnected_pathGraph _ i j).map (rowHom G W v)
 
 lemma adj_representatives {u v : G.Vertex} (h : G.toSimpleGraph.Adj u v) :
     (graph G W).Reachable (representative G W u) (representative G W v) := by
@@ -324,7 +327,7 @@ theorem marked_row_reachable {a b : MarkedVertex G W} (h : a.1.1 = b.1.1) :
   rcases b with ⟨⟨w, j⟩, hj⟩
   dsimp at h
   subst w
-  exact (SimpleGraph.pathGraph_preconnected _ ⟨i.val, hi⟩ ⟨j.val, hj⟩).map (markedRowHom G W v)
+  exact (SimpleGraph.preconnected_pathGraph _ ⟨i.val, hi⟩ ⟨j.val, hj⟩).map (markedRowHom G W v)
 
 /-- The original witness-support graph, omitting vertices without witness
 incidences. In particular, ambient isolated vertices do not count as support

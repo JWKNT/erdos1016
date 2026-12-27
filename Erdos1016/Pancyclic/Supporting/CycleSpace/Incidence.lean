@@ -39,21 +39,21 @@ abbrev Demand (_N : Network V E) := V → Bit
 def graph (N : Network V E) : SimpleGraph V where
   Adj u v := ∃ e, (N.src e = u ∧ N.dst e = v) ∨
     (N.src e = v ∧ N.dst e = u)
-  symm := by
+  symm.symm := by
     rintro u v ⟨e, h | h⟩
     · exact ⟨e, Or.inr h⟩
     · exact ⟨e, Or.inl h⟩
-  loopless := by
+  loopless.irrefl := by
     rintro v ⟨e, h | h⟩ <;> exact N.noLoops e (h.1.trans h.2.symm)
 
 def selectedGraph (N : Network V E) (x : N.Word) : SimpleGraph V where
   Adj u v := ∃ e, x e ≠ 0 ∧
     ((N.src e = u ∧ N.dst e = v) ∨ (N.src e = v ∧ N.dst e = u))
-  symm := by
+  symm.symm := by
     rintro u v ⟨e, hx, h | h⟩
     · exact ⟨e, hx, Or.inr h⟩
     · exact ⟨e, hx, Or.inl h⟩
-  loopless := by
+  loopless.irrefl := by
     rintro v ⟨e, _, h | h⟩ <;> exact N.noLoops e (h.1.trans h.2.symm)
 
 def IsForest (N : Network V E) (x : N.Word) : Prop :=

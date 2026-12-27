@@ -25,8 +25,8 @@ abbrev DeletedVertex (G : PhysicalGraph) (u v : G.Vertex) :=
 def deletedGraph (G : PhysicalGraph) (u v : G.Vertex) :
     SimpleGraph (DeletedVertex G u v) where
   Adj x y := G.toSimpleGraph.Adj x.1 y.1
-  symm := fun x y h => G.toSimpleGraph.symm h
-  loopless := fun x h => G.toSimpleGraph.loopless x h
+  symm.symm _ _ h := h.symm
+  loopless.irrefl _ h := G.toSimpleGraph.irrefl h
 
 /-- A direct physical edge between the two marked vertices. -/
 def DirectLink (G : PhysicalGraph) (u v : G.Vertex) :=
@@ -133,7 +133,7 @@ private theorem component_mem_of_reverse_edge_neighbor (G : PhysicalGraph) (u v 
   let a : DeletedVertex G u v := ⟨G.src e, hs⟩
   let b : DeletedVertex G u v := ⟨G.dst e, hd'⟩
   have hadj : (deletedGraph G u v).Adj b a :=
-    G.toSimpleGraph.symm (physical_edge_adj G e)
+    (physical_edge_adj G e).symm
   have hsame := component_closed_under_deleted_adj G u v c b a hcomp hadj
   simp only [componentVertices, Finset.mem_filter, Finset.mem_univ, true_and]
   exact ⟨hs, hsame⟩

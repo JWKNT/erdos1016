@@ -40,7 +40,7 @@ private theorem physicalGraph_connected_of_community_pancyclic
   obtain ⟨v, p, hp, hlen⟩ := hpan n hn (by simp)
   let pH : H.toSimpleGraph.Walk v v := p.map (communityGraphToPhysicalGraphHom G)
   have hpH : pH.IsCycle := by
-    apply (SimpleGraph.Walk.map_isCycle_iff_of_injective
+    apply (SimpleGraph.Walk.isCycle_map_iff_of_injective
       (communityGraphToPhysicalGraphHom_injective G)).2
     exact hp
   have hlenH : pH.length = n := by
@@ -89,7 +89,7 @@ theorem final_isPancyclic_of_isPancyclic
     obtain ⟨v, p, hp, hlen⟩ := hpan ℓ hℓ3 (by simpa using hℓn)
     let pH : H.toSimpleGraph.Walk v v := p.map (communityGraphToPhysicalGraphHom G)
     have hpH : pH.IsCycle := by
-      apply (SimpleGraph.Walk.map_isCycle_iff_of_injective
+      apply (SimpleGraph.Walk.isCycle_map_iff_of_injective
         (communityGraphToPhysicalGraphHom_injective G)).2
       exact hp
     have hlenH : pH.length = ℓ := by

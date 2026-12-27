@@ -210,12 +210,12 @@ forgets edge orientation while retaining parallel-edge adjacency. -/
 def finiteMultiUnderlyingGraph (H : FiniteMultiGraph) : SimpleGraph H.Vertex where
   Adj u v := u ≠ v ∧ ∃ e,
     (H.src e = u ∧ H.dst e = v) ∨ (H.src e = v ∧ H.dst e = u)
-  symm := by
+  symm.symm := by
     intro u v h
     rcases h with ⟨hne, e, hsrc | hdst⟩
     · exact ⟨hne.symm, e, Or.inr hsrc⟩
     · exact ⟨hne.symm, e, Or.inl hdst⟩
-  loopless := by
+  loopless.irrefl := by
     intro u h
     exact h.1 rfl
 
