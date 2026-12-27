@@ -1,488 +1,824 @@
+% Compile with tectonic erdos1016.tex, or run pdfLaTeX twice.
 \documentclass[11pt,a4paper]{article}
-% Latin Modern with T1 encoding when available; otherwise Computer Modern.
-\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
-\usepackage[utf8]{inputenc}
-\usepackage[margin=27mm,headheight=14pt]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{microtype}
-\usepackage{array,booktabs,tabularx,xltabular,needspace,float}
-\usepackage{fancyhdr,extramarks}
-\usepackage[dvipsnames]{xcolor}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,microtype}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
-\usepackage{url}
-\usepackage[unicode]{hyperref}
-\hypersetup{colorlinks=true,
-  linkcolor=NavyBlue!75!black,citecolor=ForestGreen!70!black,urlcolor=NavyBlue!75!black}
-\usepackage{bookmark}
-% Lean identifiers: typewriter, breakable at dots, slashes and underscores.
-\DeclareUrlCommand\lean{\urlstyle{tt}}
-% A slightly more compact table of contents, with room for two-digit numbers.
-\makeatletter
-\renewcommand*\l@section[2]{%
-  \ifnum \c@tocdepth >\z@
-    \addpenalty\@secpenalty
-    \addvspace{0.4em \@plus\p@}%
-    \setlength\@tempdima{1.9em}%
-    \begingroup
-      \parindent \z@ \rightskip \@pnumwidth
-      \parfillskip -\@pnumwidth
-      \leavevmode \bfseries
-      \advance\leftskip\@tempdima
-      \hskip -\leftskip
-      #1\nobreak\hfil
-      \nobreak\hb@xt@\@pnumwidth{\hss #2}%
-      \kern-\p@\kern\p@
-      \par
-    \endgroup
-  \fi}
-\makeatother
-\numberwithin{equation}{section}
-\newtheorem{theorem}{Theorem}[section]
-\newtheorem{lemma}[theorem]{Lemma}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{pdftitle={The minimum number of edges in a pancyclic graph},
+  pdfauthor={KNT \& Astra 6.3},pdfsubject={Erdos problem 1016}}
+\newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
-\newcommand{\F}{\mathbb F_2}
-\newcommand{\Fav}{\mathsf F}
-\newcommand{\cZ}{\mathcal Z}
-\newcommand{\Om}{\Omega}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\ls}{\log_*}
+\newcommand{\Z}{\mathcal Z}
 \newcommand{\E}{\mathbb E}
-\newcommand{\Prob}{\mathbb P}
-\newcommand{\cc}{\operatorname{comp}}
-\newcommand{\supp}{\operatorname{supp}}
-\newcommand{\dist}{\operatorname{dist}}
-\newcommand{\tr}{\operatorname{tr}}
-\newcommand{\rank}{\operatorname{rank}}
-\newcommand{\lstar}{\log_*}
 \newcommand{\eps}{\varepsilon}
-\newcommand{\secsign}{\ensuremath{\S}}
-\renewcommand{\labelitemi}{$\bullet$}
-% Run-in headings for the steps of long proofs.
-\newcommand{\proofstep}[1]{\par\addvspace{\medskipamount}\noindent\textbf{#1}\enspace\ignorespaces}
-\newcommand{\ee}{\mathrm e}
-% Visible placeholder for material to be filled in before submission.
-\newcommand{\tbd}[1]{\textcolor{BrickRed}{[#1]}}
-\newcommand{\ind}{\mathbf 1}
-\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
-\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
-\DeclareMathOperator{\Var}{Var}
-\setlength{\emergencystretch}{2em}
-\widowpenalty=10000 \clubpenalty=10000 \displaywidowpenalty=10000
-\linespread{1.035}
-\allowdisplaybreaks[2]
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\footnotesize The minimum number of edges in a pancyclic graph}
-\fancyhead[R]{\footnotesize\itshape\nouppercase{\firstleftmark}}
-\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
-\fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.3pt}
-\hypersetup{pdftitle={The minimum number of edges in a pancyclic graph},pdfauthor={KNT},pdfsubject={Erdos Problem 1016: h(n) = log2 n + log* n + O(1)}}
-\title{\LARGE\bfseries The minimum number of edges\\[4pt] in a pancyclic graph}
-\newcommand{\paperauthors}{KNT}
-\author{\paperauthors}
-\date{September 2026}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\setlength{\emergencystretch}{1em}
+\setlength{\parskip}{1.5pt plus 1pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+\title{The minimum number of edges in a pancyclic graph}
+\author{KNT \& Astra 6.3}
+\date{}
+
 \begin{document}
 \maketitle
+
 \begin{abstract}
-For $n\ge3$, let $n+h(n)$ be the least number of edges in a graph on $n$ vertices that contains a cycle of every length from $3$ to $n$. Bondy stated in 1971 that $\log_2(n-1)-1\le h(n)\le\log_2n+\log_*n+O(1)$. Erd\H{o}s Problem \#1016 asks whether the lower bound can increase to match the upper bound. We prove that $h(n)=\log_2 n+\log_*n+O(1)$.
-
-The main estimate concerns a connected graph with large cycle rank. Remove a union of cycles with few edges and few components. Restrict a uniformly random even edge set to the remaining edges. The probability that this restriction is a forest is at most $1/2+o(1)$. This estimate gives a near-halving recurrence for the normalized cycle-length capacity. Iteration gives the $\log_*n$ term.
-
-A Lean~4 formalization verifies the proof.
-
-\medskip
-\noindent\textit{MSC 2020:} 05C38 (primary); 05C35, 05C50, 60C05 (secondary).\\
-\textit{Keywords:} pancyclic graphs, cycle space, nonbacktracking matrix, second moment method, Erd\H{o}s problems.
+We determine the minimum number of edges in a pancyclic graph to
+within four edges. In a construction with binary shortcuts, one extra
+chord extends the range of short cycle lengths from $j$ to at least $2^j$.
+For the converse we count even edge sets. We show that outside a small
+subgraph, at least half of these sets, up to a small error, already
+contain a cycle. This halves the bound on the proportion of attainable
+lengths at each step of a recursion.
 \end{abstract}
 
-{\linespread{1}\selectfont\setcounter{tocdepth}{2}\tableofcontents}
-\newpage
+\section{Introduction}
 
-%======================================================================
-\section{Introduction}\label{sec:intro}
-%======================================================================
-A graph on $n$ vertices is \emph{pancyclic} if it contains a cycle of every length $3,4,\ldots,n$. Let $n+h(n)$ be the least number of edges of a pancyclic simple graph on $n$ vertices, and let $\lstar x$ be the least $j\ge0$ such that $j$ applications of $\log_2$ take $x$ to a value at most one.
+A simple graph on $n$ vertices is \emph{pancyclic} if it contains a cycle of
+each length from $3$ to $n$. Write $n+h(n)$ for the minimum number of edges
+of such a graph. Since the graph contains an $n$-cycle, $h(n)$ is the
+fewest chords one must add to a cycle of length $n$.
+
+All logarithms have base two. Set
+\[
+ T_0=1,\qquad T_{j+1}=2^{T_j},\qquad \ls n=\min\{j:n\le T_j\}.
+\]
+Thus $\ls n$ counts the logarithms needed to reduce $n$ to at most one.
 
 \begin{theorem}\label{thm:main}
-There is an absolute constant $A$ such that, for every $n\ge3$,
+For every integer $n\ge3$,
 \[
- \log_2n+\lstar n-A\le h(n)\le\floor{\log_2n}+\lstar n+1.
+ \left\lceil\log\frac n{96}\right\rceil+\ls n
+ \ \le\ h(n)\ \le\
+ \left\lceil\log\frac n8\right\rceil+\ls n .
 \]
-In particular, $h(n)=\log_2n+\lstar n+O(1)$.
 \end{theorem}
 
-Bondy \cite{Bondy} stated without proof that $\log_2(n-1)-1\le h(n)\le\log_2n+\lstar n+O(1)$. A cycle count gives the lower bound. A connected graph with $n+h$ edges has at most $2^{h+1}-1$ cycles. A pancyclic graph needs $n-2$ of these cycles.
+The bounds differ by at most four since $96/8=12<2^4$.
+In particular, $h(n)=\log n+\ls n+O(1)$, answering
+\href{https://www.erdosproblems.com/1016}{Erd\H{o}s problem \#1016}.
+Counting the required cycles gives $n-1\le 2^{h(n)+1}$
+\cite{bondy,griffin}. The extra $\ls n$ comes from the requirement
+that their lengths be \emph{consecutive}.
 
-Griffin \cite{Griffin} gave a written proof and computed small values. Sridharan \cite{Sridharan} and George, Khodkar and Wallis \cite{GKW} give constructions. Alon and Krivelevich \cite{AK} give constructions for random graphs. Can the lower bound increase to $\log_2n+\lstar n-O(1)$? Does even $h(n)-\log_2n\to\infty$ hold? These are the questions in Erd\H{o}s Problem \#1016 \cite{ErdosProblems}.
+\paragraph{Outline of the proof.}
+The construction uses one chord per tower level to fill in the shortest
+lengths. To see why each level costs a binary choice, we proceed as follows.
+\begin{enumerate}
+\item \emph{Group cycles by their edges outside a subgraph $W$.}
+If the outside edges already contain a cycle, they determine the entire
+cycle. Only a forest leaves room for several lengths.
+\item \emph{Grow $W$ one cycle at a time.}
+Always add a cycle of the first missing length. An estimate for smaller
+graphs now controls the size of $W$. A bound on the fraction of forests
+lets us halve this estimate at the next tower level.
+\item \emph{Prove the forest bound.} Count cycles in a random even
+edge set. If short cycles are scarce, we find longer ones by pairing
+walks with the same endpoints. We control the dependence between
+cycles by studying the ways to join them.
+\end{enumerate}
 
-Theorem~\ref{thm:main} answers both questions.
+\section{The construction}\label{sec:upper}
 
-\subsection{The main estimate and an outline}\label{sec:outline}
-A cycle count does not use the requirement that the lengths fill an interval. The following estimate supplies the additional constraint. For a graph $G$, let $\cZ(G)$ be its binary cycle space, the even edge sets of $G$, of dimension $\beta(G)=|E(G)|-|V(G)|+\cc(G)$. Let $\xi$ be uniform on $\cZ(G)$, and for an edge set $M$ put
+For $n=3,4$ take a triangle or a square with a diagonal.
+For $n\ge5$ divide a path of $n-1$ edges into consecutive pieces of lengths
 \[
- P_G(M)=\Prob(\xi\cap M\text{ is a forest}).
+ 2,\ 3,\ 5,\ 9,\ \ldots,\ 1+2^{j-1},\ \ldots,
+\]
+shortening the last piece as necessary. Close the path by an edge.
+Add a shortcut across each piece longer than one edge.
+On the $j$th full piece this saves $2^{j-1}$ edges.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.55cm,y=1cm,line cap=round,line join=round]
+ \draw[black!48] (0,0)--(25,0);
+ \foreach \a/\b/\w in {0/2/1,2/5/2,5/10/4,10/19/8,19/25/5}{
+   \draw[black!55,semithick] (\a,0) .. controls (\a,.88) and (\b,.88) .. (\b,0);
+   \node[font=\small] at ({(\a+\b)/2},.94) {$\w$};}
+ \draw[densely dashed,semithick] (0,0) .. controls (0,-1.14) and (19,-1.14) .. (19,0);
+ \draw[line width=1.7pt] (0,0)--(2,0) .. controls (2,.88) and (5,.88) .. (5,0)
+ --(10,0) .. controls (10,.88) and (19,.88) .. (19,0)
+ --(25,0) .. controls (25,-2.1) and (0,-2.1) .. (0,0);
+ \foreach \i in {0,...,25}{\fill (\i,0) circle (1.28pt);}
+ \foreach \i in {0,2,5,10,19,25}{\draw[fill=white] (\i,0) circle (2.15pt);}
+\end{tikzpicture}
+\caption{Shortcut savings for $n=26$. The bold cycle has length $26-2-8=16$.
+Closing the full path gives lengths $6$ to $26$. The dashed chord and first four shortcuts give $5$.}
+\label{fig:construction}
+\end{figure}
+
+Let $k$ be the number of pieces. The first $j$ full pieces use $j+2^j-1$
+edges. Thus $2^{k-1}<n$ and $2\le k\le\ceil{\log n}$. Binary expansion gives
+every saving from $0$ to $2^{k-1}-1$ on the first $k-1$ pieces.
+The last offers a saving $w$ with $0\le w\le2^{k-1}$. The intervals
+\[
+ [0,2^{k-1}-1],\qquad [w,w+2^{k-1}-1]
+\]
+therefore overlap or are adjacent. Taking all shortcuts leaves one edge
+per piece. Closing the whole path gives every length from $k+1$ to $n$.
+
+For $k=2$ this suffices. For $k\ge3$ the first two pieces with their
+shortcuts give $3$ and~$4$. For each $j=T_s$ with $4\le j<k$, add a
+chord closing the first $j$ pieces. This gives
+$[j+1,j+2^j]\supseteq[T_s+1,T_{s+1}]$, covering the remaining lengths
+through $k$.
+
+As $k\le\ceil{\log n}\le T_{\ls n-1}$, we have $2\le s\le\ls n-2$.
+The chord count is at most
+\[
+ k+\ls n-3\le \left\lceil\log\frac n8\right\rceil+\ls n.
 \]
 
-\begin{theorem}[Forest estimate]\label{thm:forest}
-There is $r_0$ such that the following holds for all $r\ge r_0$. Let $G$ be a connected simple graph with $\beta(G)=r$, and let $W\subseteq G$ be a nonempty union of cycles with $m=|E(W)|\le\sqrt r$ edges and $c=\cc(W)\le(\log_2r)/100$ components. Then
-\begin{equation}\label{eq:forest-main}
- P_G\bigl(E(G)\setminus E(W)\bigr)\le\frac12+\frac{20}{\log^{(3)}r}.
+\section{Counting lengths by parity}\label{sec:parity}
+
+An edge set is \emph{even} if every vertex has even degree in it.
+The even sets of $G$ form a vector space $\Z(G)$ over $\mathbb F_2$ under
+symmetric difference. Its dimension, or \emph{rank}, is
+\[
+ r(G)=|E(G)|-|V(G)|+c(G),
+\]
+where $c(G)$ counts components, including isolated vertices.
+Indeed, fix a spanning forest. Choose the edges outside it arbitrarily.
+At each leaf, parity forces the choice on the last incident forest edge.
+Remove the leaf and continue. The degree sum settles the last vertex
+of each tree. This gives a unique completion for each of the $2^{r(G)}$
+choices.
+
+\subsection{What can change inside a subgraph?}
+
+Write $r=r(G)$ and let $\lambda(G)$ be the first integer at least three
+that is missing as a cycle length. Each length below it, starting at three,
+requires a distinct nonempty even set. Hence
+\begin{equation}\label{eq:trivial}
+ \lambda(G)-3\le 2^r-1, \qquad
+ n-1\le 2^r \quad\text{if $G$ is pancyclic on $n$ vertices.}
 \end{equation}
-\end{theorem}
 
-Many parts of a graph can share one parity bit. That bit can make all these parts acyclic with probability $1/2$. This explains the threshold. Section~\ref{sec:cuts} gives the zero-cut correlation ratio for two regions: $2^{\ell-1}$. Here $\ell$ counts the links between the regions. The section also shows that many disjoint small cyclic regions reduce the forest probability to approximately $1/2$.
+Fix a subgraph $W$ of rank $t$ with $m\ge1$ edges.
+Call the edges of an even set outside $W$ its \emph{pattern}.
+Each attainable pattern has $2^t$ completions. Starting with one
+completion, we obtain all the others by toggling even sets in $W$.
+Thus there are $2^{r-t}$ patterns, all equally likely for a uniform even set.
 
-Section~\ref{sec:forest} proves Theorem~\ref{thm:forest}. We reduce the maximum degree to three and keep $W$ as a marked set with few components. We then delete short cycles. The nonbacktracking spectrum supplies many moderately long cycles. We apply the second moment method to the events that such a cycle is a component of $\xi$.
+Let $p$ be the fraction of patterns that are forests. We can count
+the lengths that each pattern allows.
+\begin{itemize}
+\item A forest needs at least one edge of $W$ to complete a cycle.
+The number of added edges belongs to $[1,m]$, so at most $m$ lengths occur.
+\item A pattern containing a cycle can occur in a simple cycle only
+when the pattern is that entire cycle. This gives at most one length.
+\end{itemize}
+Consequently,
+\begin{equation}\label{eq:pattern}
+ \lambda(G)\le 3+2^{r-t}\bigl(pm+1-p\bigr).
+\end{equation}
+Divide by $2^r$. The term $m/2^t$ now has coefficient $p$.
 
-Equation \eqref{eq:links} gives the main link bound. At most $c+o(\log r)$ components link two short cycles. Thus the witness components control all correlations. The proof needs no expansion assumption.
+\subsection{A saving from a triangle and a square}
 
-Section~\ref{sec:recurrence} uses Theorem~\ref{thm:forest} to prove the recurrence
+\begin{lemma}\label{lem:square}
+If $\lambda(G)>4$, then $\lambda(G)\le(3/4-2^{-7})2^r+4$.
+\end{lemma}
+\begin{proof}
+Fix a square $F$ and a triangle $A$. Pair each even set $X$ with
+$X\triangle F$. The parity of $|X\cap F|$ is constant on each pair.
+At least half the pairs have even parity. Indeed, if an odd intersection
+occurs, toggling a fixed such set exchanges the two classes.
+
+An even pair gives at most one length. If $|X\cap F|=2$, the sizes
+agree. Otherwise one member contains $F$ and can be a cycle only if
+the other is empty. The odd pairs give at most two lengths each.
+This counts at most $(3/4)2^r$ lengths.
+
+We can discard some pairs altogether. At least $2^{r-7}$ even sets
+agree with $A$ on $A\cup F$, since the attainable restrictions to these
+at most seven edges have equal numbers of completions. They belong
+to distinct pairs. Except for $A$ itself, each has the form $A\cup B$
+with $B$ nonempty, even and disjoint from $A\cup F$.
+
+Both members contain $B$ as a proper subset, since $A\triangle F$
+is nonempty. Every proper edge subset of a simple cycle is a forest,
+and a nonempty forest of edges has a leaf. Neither member can therefore
+be a cycle. Subtracting at least $2^{r-7}-1$ from the count proves the bound.
+\end{proof}
+
+\section{One binary choice per tower level}\label{sec:tower}
+
+The next lemma supplies the factor of one half in the recursion.
+We prove it in Sections~\ref{sec:cubic}--\ref{sec:walks}.
+
+\begin{lemma}[Forest estimate]\label{lem:forest}
+Let $G$ be a simple graph of rank $r\ge1$, and set
 \[
- \Phi\bigl(2^{256R}\bigr)\le\Bigl(\frac12+\frac{20}{\log^{(2)}R}\Bigr)\Phi(R)+2^{2-R}
+ s=2\left\lfloor\frac{\log r}{5}\right\rfloor .
 \]
-for the normalized cycle-length capacity $\Phi$. Each step increases the rank by one exponential level and reduces $\Phi$ by approximately one half. The errors are summable. Thus $\Phi(r)=O(2^{-\lstar r})$, which gives the lower bound. Section~\ref{sec:upper} gives the construction.
+Suppose $s\ge26000$ and $W\subseteq G$ has $1\le m\le 2^{s/8}$ edges.
+For a uniform even set in $G$, the probability that its edges outside
+$W$ form a forest satisfies
+\[
+ p\le \tfrac12+2^{-s/8}.
+\]
+\end{lemma}
 
-\subsection{Formal verification}\label{sec:lean}
-The repository \url{https://github.com/JWKNT/erdos1016} contains the proof formalization in Lean~4 \cite{Lean4} with Mathlib \cite{Mathlib}. This paper describes commit \texttt{a38913e}. It has $40{,}923$ lines in $247$ active modules, including the entry point. The build uses Lean v4.19.0 and a pinned Mathlib revision.
+The restriction on $m$ lets us replace $pm+1-p$ in
+\eqref{eq:pattern} by $m/2+2$. To make this useful, we must find a
+subgraph with many binary choices and relatively few edges. We will
+build it using the very lengths that we want to count.
 
-This commit passed fresh verification in the repository's continuous integration. The check rebuilds every active project module from source. It also audits the statements and axioms. GitHub Actions run \href{https://github.com/JWKNT/erdos1016/actions/runs/36197260250}{36197260250} records the result.
+To see the scale of the argument, suppose the first missing length at
+rank $i$ is at most $c2^i$. Adding cycles of these lengths up to rank
+$t$ would cost at most $c(1+2+\cdots+2^{t-1})<c2^t$ edges.
+Then \eqref{eq:pattern} would give roughly $(c/2)2^r$ lengths at rank
+$r$. The next proposition makes this calculation precise.
 
-In the \lean{Erdos1016} namespace, \lean{mainTheorem} proves the two-sided asymptotic assertion in Theorem~\ref{thm:main}. Its additive constants are unspecified. The declaration \lean{Problem1016.upper_bound_integer} proves the explicit upper bound. Here $h(n)$ is the minimum of $|E(G)|-n$ over pancyclic simple graphs $G$ on the vertex type \texttt{Fin n}, and $\lstar n$ is the least $k$ with $n\le T(k)$, where $T(0)=1$ and $T(k+1)=2^{T(k)}$.
+\begin{proposition}\label{prop:rec}
+For $j\ge4$ put
+\[
+ R_j=T_j/128,\qquad c_j=\tfrac34\,2^{4-j}.
+\]
+Every simple graph $G$ of rank $r\ge R_j$ satisfies
+\begin{equation}\label{eq:rec}
+ \lambda(G)\le c_j2^r-2^{r/2}.
+\end{equation}
+\end{proposition}
 
-Theorem~\ref{thm:forest} corresponds to \lean{ShortProof.fewComponentForestEstimate}, with the same hypotheses and bound. These theorems depend only on the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. Appendix~\ref{app:lean} lists the Lean declarations for the main steps.
+The last term gives us room to absorb the errors without changing the
+rule $c_{j+1}=c_j/2$. Before proving the proposition, we check the
+constant that this rule gives.
 
-\subsection{Conventions}\label{sec:notation}
-All graphs are finite. Every feasible prescribed-boundary class of edge sets has $2^{\beta(G)}$ members. Regions are induced, $P_G(H)=P_G(E(H))$, and a region is \emph{cyclic} if it contains a cycle. For a region $A$, $\delta A$ is its cut, and ``$\delta A=0$'' is the event that $\xi$ avoids it. Auxiliary graphs may have loops and parallel edges, with loops counted twice in degrees. All logs are binary except $\ln$; $\log^{(j)}t$ means $j$ successive binary logarithms, and $\lstar$ stops at one.
+\begin{proof}[Lower bound in Theorem~\ref{thm:main}, given Proposition~\ref{prop:rec}]
+Take a pancyclic minimizer on $n$ vertices. It is connected and has
+\[
+ r=h(n)+1,\qquad \lambda(G)=n+1 .
+\]
+Write $u=\ls n$. If $u\ge6$, put $j=u-2$. By \eqref{eq:trivial},
+$2^r\ge n-1\ge T_{j+1}$. Hence $r\ge T_j\ge R_j$, and
+\[
+ n<c_j2^r=\tfrac34\,2^{4-(u-2)}2^{h(n)+1}
+   =96\cdot 2^{h(n)-u}.
+\]
+If $u\le5$, use $n\le 2^{h(n)+1}+1\le 3\cdot 2^{h(n)}$ and
+$3\cdot 2^u\le96$. In both cases taking logarithms and rounding up
+gives the lower bound.
+\end{proof}
 
-%======================================================================
-\section{Cut correlations}\label{sec:cuts}
-%======================================================================
-For a nonnegative random variable $Z$ with $\mu=\E Z>0$ and a constant $K\ge0$, Cauchy--Schwarz gives
-\begin{equation}\label{eq:second-moment}
- \E Z^2\le2\mu^2+K\mu\quad\Longrightarrow\quad\Prob(Z=0)\le1-\frac{\mu^2}{\E Z^2}\le\frac12+\frac K{4\mu+2K}.
+\begin{proof}[Proof of Proposition~\ref{prop:rec}]
+We induct on $j$. At $j=4$ we have $r\ge R_4=512$ and $c_4=3/4$.
+Lemma~\ref{lem:square} suffices since $2^{r-7}>2^{r/2}+4$.
+If $\lambda(G)\le4$, the conclusion holds directly.
+
+\paragraph{The two ranks.}
+Assume \eqref{eq:rec} at level $j$ and abbreviate $R=R_j$.
+The large gap between the rank thresholds lets us work inside a
+small part of $G$. Indeed,
+\[
+ r\ge R_{j+1}=2^{128R-7},\qquad R\ge512.
+\]
+Thus $s\ge26000$, $s/8\ge3R$ and $2^{3R}<r/4$. Also $R_j\ge2j$
+by induction, and $c_{j+1}\ge2^{-j}$. It follows that
+\[
+ c_{j+1}2^r\ge2^{r-R}>2^{r/2}+2^{3R}.
+\]
+We may therefore assume $\lambda(G)>2^{3R}$.
+
+\paragraph{Grow the subgraph.}
+Start with the empty graph on $V(G)$. At each step add a cycle of $G$
+of the first length missing from the current graph. Stop as soon as
+the rank reaches or passes $3R$. Denote the resulting graph by $W$,
+its rank by $t$ and its number of edges by $m$.
+
+At rank $i<3R$ the required length is at most $2^i+2\le 2^{3R}$,
+by \eqref{eq:trivial}. Such a cycle exists in $G$. It introduces a new edge,
+so its even set is independent of all earlier ones. The rank increases,
+possibly by more than one.
+
+\paragraph{Count the edges.}
+Each starting rank occurs at most once. Below $R$ use \eqref{eq:trivial}.
+From $R$ onwards use the induction hypothesis. Since $R\ge2j$ and
+$c_j>2^{-j}$, every term is positive, even at skipped ranks. Hence
+\begin{align*}
+ m&\le \sum_{i=0}^{R-1}(2^i+2)+
+       \sum_{i=R}^{3R-1}\bigl(c_j2^i-2^{i/2}\bigr)\\
+ &\le 2^R-1+2R+c_j2^{3R}-2^{(3R-1)/2}
+ \le c_j2^{3R}-8 .
+\end{align*}
+The last subtraction alone exceeds $2^{R+1}$.
+
+\paragraph{Use the forest estimate.}
+We have $3R\le t\le m<2^{3R}\le 2^{s/8}$.
+By Lemma~\ref{lem:forest}, $pm+1-p\le m/2+2$. Thus \eqref{eq:pattern} gives
+\begin{align*}
+ \lambda(G)&\le 3+2^{r-t}\bigl(c_j2^{3R-1}-2\bigr)\\
+ &\le c_{j+1}2^r-\bigl(2^{r-t+1}-3\bigr)
+ \le c_{j+1}2^r-2^{r/2}.
+\end{align*}
+The first term uses $t\ge3R$. The final inequality uses $t<r/4$.
+\end{proof}
+
+\section{The forest estimate}\label{sec:cubic}
+
+We now prove Lemma~\ref{lem:forest}. We want a cycle to occur outside
+$W$ with probability at least $1/2-2^{-s/8}$. The proof has two cases.
+Many disjoint short cycles suffice on their own. If there are few,
+we can remove them at little cost. In the remaining graph, the absence
+of short cycles will help us count longer ones.
+
+\subsection{Reduction to degree three}
+
+We first turn $G$ into a connected cubic multigraph $\Gamma$.
+Each operation gives a bijection on even sets.
+\begin{enumerate}
+\item Join the components by bridges and prune leaves. An even set
+crosses every cut evenly, by summing the degrees on one side.
+It therefore avoids every bridge.
+\item Split each vertex of degree $d>3$ into a path on $d-2$ vertices.
+Attach two old edges at each end and one at each interior vertex.
+Parity determines the path edges successively from one end. The
+condition at the other end follows from even degree at the old vertex.
+Contraction reverses the operation.
+\item Suppress vertices of degree two. Both incident edges have the
+same indicator in every even set. The graph cannot reduce to a single
+cycle since the rank is unchanged and exceeds one.
+\end{enumerate}
+A loop counts twice in the degree. Loops and parallel pairs now give
+cycles of lengths one and two. By the degree sum, $\Gamma$ has
+$2r-2$ vertices.
+
+Mark one endpoint of each edge whose expansion uses an edge of $W$.
+There are at most $m$ marks. A cycle avoiding the marks expands and
+then contracts to an even set outside $W$. The set is nonempty since
+the splitting paths form a forest. It therefore contains a cycle.
+
+For a uniform even set $X$ of $\Gamma$, put
+\[
+ q=\Pr(X\text{ contains no cycle avoiding the marks}).
+\]
+The correspondence gives $p\le q$. Suppose, towards a contradiction, that
+\begin{equation}\label{eq:q}
+ q>\tfrac12+2^{-s/8}.
 \end{equation}
 
-\begin{lemma}[Exceptional cuts]\label{lem:exceptional}
-In a connected graph, let $A$ be a connected region with cut size $d$. Among connected regions $B$ disjoint from $A$ whose zero-cut events satisfy
+\paragraph{Two numerical bounds.}
+Throughout the proof we use
+\begin{equation}\label{eq:numbers}
+ 2^{5s/2}\le r<32\cdot2^{5s/2},\qquad
+ 7000s\le 2^{(s-1)/800}.
+\end{equation}
+The first bounds follow from the definition of $s$. For the second,
+$7000s<2^{28}<2^{(s-1)/800}$ on $[26000,26800)$.
+Increasing $s$ by $800$ doubles the right side and less than doubles the left.
+
+\subsection{How two cycles interact}\label{sec:links}
+
+Take any family of distinct cycles avoiding the marks. Write $p_C$
+for $\Pr(C\subseteq X)$ and $p_{CD}$ for $\Pr(C\cup D\subseteq X)$.
+Each $p_C$ is at least $2^{-|C|}$ since the all-ones pattern on $C$
+is attainable and all attainable patterns have equal probability.
+
+It is convenient to give each cycle a weight $0\le w_C\le p_C$.
+Define
 \[
- \Prob(\delta A=\delta B=0)>2\,\Prob(\delta A=0)\,\Prob(\delta B=0),
+ Z=\sum_C\frac{w_C}{p_C}\,\mathbf 1_{\{C\subseteq X\}},
+ \qquad M=\E Z=\sum_C w_C.
 \]
-no vertex-disjoint subfamily has more than $d$ members.
+We will use $w_C=p_C$ for the short cycles and $w_C=2^{-|C|}$ for
+the longer ones. Since $Z$ vanishes with probability at least $q$,
+Cauchy--Schwarz applied to $Z\mathbf 1_{\{Z>0\}}$ gives
+\begin{equation}\label{eq:cs}
+ M^2\le(1-q)\E Z^2,\qquad
+ \E Z^2\le M+\sum_{C\ne D}w_Cw_D\frac{p_{CD}}{p_Cp_D}.
+\end{equation}
+The sum counts ordered pairs. The diagonal contributes at most $M$
+because $w_C/p_C\le1$.
+
+Every nonisolated vertex of $X$ has degree two, so its components
+with edges are cycles. Distinct intersecting cycles therefore have
+$p_{CD}=0$. For disjoint cycles the relevant parameter is the number
+of ways in which the rest of the graph joins them.
+
+\begin{lemma}\label{lem:links}
+For disjoint cycles $C,D$, count as one \emph{link} each edge between
+them and each component of $\Gamma-C-D$ adjacent to both.
+If there are $\ell$ links, then
+\[
+ p_{CD}=2^{\ell-1}p_Cp_D.
+\]
+In particular, cycles with just one link occur independently.
 \end{lemma}
 
 \begin{proof}
-Contract $A$ and a disjoint subfamily of the $B$'s to vertices. The cycle-space projection is onto. Thus it preserves their joint cut law. For two vertices $v,w$, count as \emph{links} the $vw$ edges and the components of $G-\{v,w\}$ attached to both. If there are $\ell$ links, rank subtraction gives
-\begin{equation}\label{eq:ratio}
- \Prob(\delta v=\delta w=0)=2^{\ell-1}\,\Prob(\delta v=0)\,\Prob(\delta w=0).
-\end{equation}
+Here subtraction deletes vertices. If $C\subseteq X$, then $C$ is
+a whole component of $X$. The rest is an arbitrary even set of
+$\Gamma-C$. Thus $p_C=2^{r(\Gamma-C)-r}$. The same argument for the
+pair gives
+\[
+ \log\frac{p_{CD}}{p_Cp_D}
+ =r(\Gamma-C-D)+r-r(\Gamma-C)-r(\Gamma-D).
+\]
+Expand the ranks. The vertex terms cancel. The edge terms count
+exactly the edges between $C$ and $D$.
 
-Fix $v$. Append its $d$ incidences as terminal leaves to a spanning forest of $G-v$. Prune nonterminal leaves. Each link to $w$ gives a branch at $w$ that contains a terminal. Thus each vertex with at least three links is a branch vertex of the pruned forest. This forest has at most $d$ branch vertices.
+Let $u,v,w$ count the components of $\Gamma-C-D$ touching only $C$,
+only $D$, or both. These exhaust the components since $\Gamma$ is
+connected. Restoring $D$ joins the last two classes to $D$.
+Restoring $C$ instead joins the first and last classes to $C$.
+The component terms thus contribute
+\[
+ (u+v+w)+1-(u+1)-(v+1)=w-1.\qedhere
+\]
 \end{proof}
 
-\begin{corollary}[Small cuts]\label{cor:small-cuts}
-For $k\ge1$ vertex-disjoint connected cyclic regions $H_1,\ldots,H_k$ with cuts at most $d$ in a connected graph $G$,
-\begin{equation}\label{eq:small-cuts}
- P_G\Bigl(\,\bigcup_iE(H_i)\Bigr)\le\frac12+\frac{(d+1)2^d}{2k}.
-\end{equation}
-\end{corollary}
+\subsection{Removing the short cycles}\label{sec:short}
+
+Take a maximal family of vertex-disjoint cycles of length at most $2s$
+avoiding the marks. We first bound the size $k$ of this family.
+For the choice $w_C=p_C$, the variable $Z$ simply counts family members
+contained in $X$.
+
+\begin{lemma}\label{lem:partners}
+For any fixed family member $C$, at most $|C|$ other members have
+three or more links to $C$.
+\end{lemma}
 
 \begin{proof}
-Let $E_i$ say that the $i$th cut is zero and its inner even set is nonempty. Its probability $p_i$ is at least $2^{-d-1}$. Given zero cuts, the inner even sets are independent. Thus the pairwise correlation ratio equals the zero-cut ratio. By Lemma~\ref{lem:exceptional}, each event has at most $d$ exceptional partners in this disjoint family.
+Contract every other family member to a vertex. This preserves the
+links from $C$ to each member $D$. Indeed, any third cycle lies in
+one component after deleting $C$ and $D$.
 
-For the other pairs, use $\Prob(E_iE_j)\le2p_ip_j$. For exceptional partners, use $\Prob(E_iE_j)\le p_i$. Thus $Z=\sum_i\ind_{E_i}$ satisfies
-\[
- \mu\ge k2^{-d-1},\qquad\E Z^2\le2\mu^2+(d+1)\mu.
-\]
-Each $E_i$ excludes a forest. Thus \eqref{eq:second-moment} proves the claim.
+Remove $C$. At the remaining end of each edge that left $C$, attach
+a new leaf in place of that edge. There are at most $|C|$ such leaves,
+since each vertex of $C$ has only one spare incidence.
+
+Take a spanning forest and retain only the paths joining pairs of new
+leaves. Consider the vertex representing $D$. A direct link gives a
+leaf at $D$. For an indirect link, the tree path from $D$ to a leaf
+in that component must enter the component immediately. Two distinct
+components give distinct branches at $D$.
+
+Thus every $D$ with at least three links survives as a branch vertex
+in the same pruned forest. All leaves of this forest are new leaves.
+By the degree sum the number of branch vertices is at most the number
+of leaves.
 \end{proof}
 
-%======================================================================
-\section{Proof of the forest estimate}\label{sec:forest}
-%======================================================================
-Let $G$ and $W$ satisfy the hypotheses of Theorem~\ref{thm:forest}, with $r$ large. Set
+Use $p_{CD}\le p_C$ for these exceptional partners. All other pairs
+satisfy $p_{CD}\le2p_Cp_D$ by Lemma~\ref{lem:links}. Including the
+diagonal gives
 \[
- x=\log r,\qquad y=\log x,\qquad z=\log y,\qquad D=\floor{x/10},\qquad L=\floor{x\sqrt y},
+ \E Z^2\le 2M^2+(2s+1)M.
 \]
-and suppose the probability in \eqref{eq:forest-main} exceeds $\frac12+\eps$, where $\eps=20/z$. We obtain a contradiction. All estimates below are uniform under the two witness bounds.
-
-\subsection{Preserve witness components during degree reduction}\label{sec:cubic}
-Replace each vertex of degree $d>3$ by a path of $d-2$ cubic vertices. Put two old incidences at each end. Put one old incidence at each internal vertex. If $k\ge2$ incidences belong to $W$, put these incidences first along the path. Mark the initial segment that meets them. This segment is connected and has at most $k$ vertices.
-
-Also mark unchanged witness vertices. In the expanded graph $G'$, the witness lifts to a subgraph on a marked set $P$ with
+If $k>0$, then $M\ge k2^{-2s}>0$. By \eqref{eq:cs} and \eqref{eq:q},
 \[
- |P|\le2m,\qquad\cc(G'[P])\le c.
+ 2^{-s/8}<q-\tfrac12\le \frac{2s+1}{4M}.
 \]
+It follows from \eqref{eq:numbers} that
+$k<(2s+1)2^{2s+s/8}\le 2^{9s/4}$. This also holds when $k=0$.
 
-Contraction of the splitting trees gives a cycle-space bijection. Lift an original forest to the expanded graph. Add all tree edges to this lift. The result is still a forest. Thus restriction to the complement of $P$ can only increase the forest probability.
+\paragraph{The remaining graph.}
+Delete the marks and the vertices of the family to obtain $J$.
+By maximality, $J$ has girth greater than $2s$. In particular, it is
+simple. For any subgraph of $\Gamma$ write
+\[
+ v=|V|,\qquad d=3v-2|E|=\sum_x(3-\deg x).
+\]
+We call $d$ the \emph{deficit}. Deleting a vertex increases it by
+at most three. Put $\eta=2^{-s/5}$. By \eqref{eq:numbers},
+\[
+ 3(m+2s\,2^{9s/4})\le 7000s\,2^{9s/4}\le\eta r.
+\]
+Since we started with $2r-2$ vertices, $v(J)\ge r$ and $d(J)\le\eta v(J)$.
 
-Prune unmarked leaves. Suppress unmarked degree-two vertices. Their even coordinates are zero at leaves and equal along suppressed paths, respectively. These operations preserve the cycle-space law and the forest event outside $P$. They remove no marked vertex. Suppression can join marked components, but cannot split them.
+\section{Finding cycles with weak dependence}\label{sec:geometry}
 
-Call the resulting connected multigraph $\Gamma$. It has rank $r$ and maximum degree three. Every unmarked vertex is cubic. The following bounds hold:
-\begin{equation}\label{eq:cubic}
- |P|\le2\sqrt r,\qquad\cc(\Gamma[P])\le c,\qquad|\Gamma|=2r+O(\sqrt r),\qquad P_\Gamma(\Gamma-P)>\tfrac12+\eps.
+The next goal is to find a region where distant cycles have just one
+link. We need two consequences of large girth. A graph that branches
+often must be large. Conversely, a small subgraph can have few places
+to attach additional links.
+
+\begin{lemma}\label{lem:branch}
+In a nonempty subgraph of $J$ with minimum degree at least two,
+let $b$ count the vertices of degree three. Then
+\[
+ (s-1)b\le v\log v.
+\]
+\end{lemma}
+
+\begin{proof}
+Start with a uniform directed edge. Take $s-1$ more steps, each chosen
+uniformly without immediately reversing direction. Every directed edge
+is again uniform at the next step. Indeed, an edge with tail of degree
+$h$ has $h-1$ possible predecessors, each choosing it with probability
+$1/(h-1)$.
+
+Let $B$ count the steps at which we have two choices. The $b$ cubic
+vertices receive $3b$ of the $2v+b$ directed edges. Hence
+\[
+ \E B=(s-1)\frac{3b}{2v+b}\ge(s-1)\frac bv.
+\]
+Each walk has probability $2^{-B}/(2v+b)$. The expected reciprocal
+of this probability counts the walks, since each walk contributes one.
+A walk of length $s$ is a simple path, unique for its ordered endpoints.
+A repetition or a second path would give a cycle of length at most $2s$.
+
+By the weighted arithmetic--geometric mean inequality,
+\[
+ v^2\ge(2v+b)\E(2^B)\ge(2v+b)2^{\E B}.
+\]
+Taking logarithms gives the result.
+\end{proof}
+
+\subsection{A region with no small separating cut}
+
+We will count cycles of length at most $L=384s$. Choose an induced
+subgraph $H$ of $J$ with the fewest vertices subject to
+\begin{equation}\label{eq:H}
+ v(H)\ge16L,\qquad d(H)\le4L+\eta v(H).
 \end{equation}
-The order identity follows from $|\Gamma|=2r-2+\sum_v(3-\deg_\Gamma v)$. Only marked vertices contribute to this sum.
+The graph $J$ qualifies. The allowance $4L$ lets us cut off a part
+of $H$ if too few edges join it to the rest.
 
-\subsection{Delete short cycles without connections between them}\label{sec:short}
-Suppose $\Gamma-P$ contains $\ceil{\sqrt r}$ disjoint cycles of length at most $D$, including loops and digons. Their induced regions have cuts at most $D$. Then \eqref{eq:small-cuts} gives $P_\Gamma(\Gamma-P)\le\frac12+O(xr^{-2/5})$. This is a contradiction.
-
-Otherwise, choose a maximal such packing. Let $S$ be the union of its vertex sets. Then $|S|\le D\sqrt r$, and
+First, $d(H)/v(H)\le1/4+\eta$, so the average degree exceeds $5/2$.
+Prune vertices of degree at most one. The average stays above $5/2$,
+so a nonempty graph remains and more than half its vertices are cubic.
+Lemma~\ref{lem:branch} and \eqref{eq:numbers} give
 \[
- J=\Gamma-(P\cup S)
+ v(H)>2^{(s-1)/2}>50L,\qquad 4L<\eta v(H),\qquad d(H)\le2\eta v(H).
 \]
-is simple with girth greater than $D$, order $v=(2+o(1))r$, and deficit
-\begin{equation}\label{eq:deficit}
- d_J:=\sum_{u\in J}(3-\deg_Ju)\le3(|P|+|S|)=O(\sqrt r\log r).
+
+No cut of at most $2L$ edges splits $H$ into two parts of order at least
+$16L$. Otherwise the two induced deficits sum to at most
+$d(H)+4L\le8L+\eta v(H)$. One side would satisfy \eqref{eq:H},
+contrary to minimality.
+
+\subsection{Keeping cycles away from the boundary}
+
+Set $a=\lfloor s/32\rfloor$. Delete from $H$ all vertices at distance
+at most $2a$ from any vertex of degree below three in $H$. Call the
+induced graph that remains $K$.
+
+A ball of radius $i$ has at most $1+3(2^i-1)$ vertices by successive
+doubling. We delete at most
+\[
+ 3\cdot2^{2a}d(H)\le6\cdot2^{-11s/80}v(H)
+\]
+vertices. Each costs at most three incidences, so \eqref{eq:numbers} gives
+\begin{equation}\label{eq:K}
+ v(K)>v(H)/2,\qquad
+ d(K)\le20\cdot2^{-11s/80}v(H)\le 2^{-s/10}v(K).
 \end{equation}
-The proof does not require $P$ or $P\cup S$ to be connected.
 
-\subsection{Supply cycle weight}\label{sec:supply}
-Let $B$, $A_0$ and $\Delta$ be the directed-edge nonbacktracking, adjacency and degree matrices of $J$, respectively. Set $M(t)=t^2I-tA_0+\Delta-I$. Compare this with the Ihara--Bass identity \cite{Bass,KS}. Then
+\begin{lemma}\label{lem:near}
+Let $C,D$ be disjoint cycles of length at most $L$ in $K$.
+If they have at least two links in $\Gamma$, then
 \[
- M(2)=2(\Delta-A_0)+3I-\Delta\succeq0,\qquad\mathbf 1^TM(2-d_J/v)\,\mathbf 1=0.
+ \operatorname{dist}_H(C,D)\le2a,\qquad \ell-1\le s/2 .
+\]
+\end{lemma}
+
+\begin{proof}
+Put $A=V(C)\cup V(D)$. At most $2L$ edges of $H$ leave $A$, since
+each vertex has only one spare incidence. Consider the components of
+$\Gamma-A$, measuring their sizes by the number of vertices in $H$.
+
+\paragraph{One large component.}
+Any union of these components cuts off a part of $H$ with at most
+$2L$ edges to the rest. If all sizes were below $16L$, take components
+until their total size first reaches $16L$. This is possible since
+$v(H)>50L$ and $|A|\le2L$. The total is below $32L$, leaving more
+than $16L$ vertices on the other side. This contradicts the cut property.
+
+Thus one component has size at least $16L$. Applying the cut property
+to it shows that fewer than $16L$ vertices of $H$ lie outside it.
+Let $U$ be the union of all other components of $\Gamma-A$.
+
+\paragraph{The small components stay inside $H$.}
+Every component touches $A$ since $\Gamma$ is connected. We claim that
+every vertex of $U$ has distance less than $a$ from $A$ in $\Gamma$.
+
+Otherwise a shortest path gives a vertex $x$ of $U$ at distance exactly
+$a$. Its ball of radius $a-1$ avoids $A$, so lies in $U$. It also lies
+in $H$. Indeed, every path of length at most $2a$ from $A$ stays in
+$H$, since $A\subseteq V(K)$ and only vertices of degree below three
+in $H$ can lead out of $H$.
+
+The ball has full cubic branching and girth prevents any two branches
+from meeting. It contains at least $2^{a-1}>16L$ vertices by
+\eqref{eq:numbers}, a contradiction. This proves the claim. In particular,
+$U\subseteq V(H)$ and all vertices of $A\cup U$ have degree three in $H$.
+
+\paragraph{Distance.}
+At most one link uses the large component. A second link is either
+a direct edge or a path from $C$ to $D$ with interior in $U$.
+In the latter case label each vertex on this path by the nearer cycle,
+breaking ties arbitrarily. Across an edge where the label changes,
+we obtain a path in $H$ of length at most
+\[
+ (a-1)+1+(a-1)<2a.
 \]
 
-The least eigenvalue of the real symmetric matrix $M(t)$ is continuous. It is nonpositive at $2-d_J/v$ and nonnegative at $2$. Thus $M(t)$ is singular for some $t\in[2-d_J/v,2]$, with $t>1$. A null vector $u$ gives the nonzero $B$-eigenvector $f(i,j)=tu_j-u_i$.
-
-Conversely, a nonreal eigenvalue $t$ of $B$ gives $M(t)u=0$ with $u\ne0$. Multiplication by $u^*$ gives a real quadratic with constant-to-leading ratio at most two. Thus $|t|\le\sqrt2$. Even powers of real eigenvalues are nonnegative. Therefore
+\paragraph{Number of links.}
+Let $Y=H[A\cup U]$. The vertices of $U$ retain all three neighbors
+in $Y$. The vertices of $A$ retain at least their two cycle edges.
+Write $b$ for the number of cubic vertices of $Y$. Since
+$v(Y)<18L\le7000s$, Lemma~\ref{lem:branch} and \eqref{eq:numbers} give
 \[
- 2^{-\ell}\tr B^\ell\ge\bigl(1-d_J/(2v)\bigr)^\ell-3v\,2^{-\ell/2}\qquad(\ell\text{ even}).
+ 800b\le v(Y)\le 2L+b,\qquad b\le\frac{768s}{799}<s .
 \]
-By \eqref{eq:deficit}, the sum over even $6x\le\ell\le L$ gives
-\[
- T:=\sum_{\ell\le L}\frac{\tr B^\ell}{2\ell\,2^\ell}\ge\bigl(\tfrac14+o(1)\bigr)\ln\frac L{6x}=\bigl(\tfrac18+o(1)\bigr)\ln y.
-\]
+Each link other than the possible one through the large component
+uses a spare incidence on each cycle in $Y$. Different links use
+different incidences. Thus $2(\ell-1)\le b<s$.
+\end{proof}
 
-Set $s=\floor{(D-1)/2}$. The girth bound makes an $s$-step nonbacktracking path between fixed endpoints unique. Let $N_t(u,w)$ count ordinary nonbacktracking walks of length $t$ from $u$ to $w$. Then
+\subsection{The weight of nearby cycles}
+
+From now on use all cycles in $K$ of length at most $L$, with
+$w_C=2^{-|C|}$. We will bound their total weight
+\[
+ \mu=\sum_C 2^{-|C|}.
+\]
+Through any fixed vertex, the sum of these weights is at most
+$2L\,2^{-s}$. To see this, count walks of length $t>s$ between fixed
+vertices without immediate reversals. There are at most
+$3\cdot2^{t-s-1}$ choices for the first $t-s$ steps. Girth determines
+the last $s$ steps. Apply this to returns to the fixed vertex and
+sum over $t\le L$.
+
+For fixed $C$, the number of vertices within distance $2a$ in $H$
+is at most $3L\,2^{2a}$. By Lemmas~\ref{lem:links} and~\ref{lem:near},
+\[
+ \sum_{\substack{D\text{ disjoint from }C\\\ell(C,D)\ge2}}
+   w_D\frac{p_{CD}}{p_Cp_D}
+ \le 2^{s/2}\cdot 3L\,2^{2a}\cdot 2L\,2^{-s}<\frac1{1000}.
+\]
+The last inequality follows from \eqref{eq:numbers}. Intersecting pairs
+contribute zero, and one-link pairs contribute at most $\mu^2$ in total.
+With $M=\mu$, inequality \eqref{eq:cs} yields
+\[
+ \mu^2\le (1-q)(\mu^2+1.001\mu).
+\]
+Since $q>1/2$, this forces $\mu\le1.001$. We finish by counting
+the same cycles from below.
+
+\section{Counting walks with the same endpoints}\label{sec:walks}
+
+All walks in this section lie in $K$ and never immediately reverse an
+edge. For long walks, there are many more walks than pairs of endpoints.
+Two walks with the same endpoints give a closed walk after we remove
+their common ends. We will count these closed walks and show that
+simple cycles account for almost all their weight.
+
+\subsection{How many pairs are there?}
+
+Put $v=v(K)$ and $d=d(K)$. The number $N_k$ of walks of length $k\ge1$
+satisfies
 \begin{equation}\label{eq:walks}
- 2^{-t}N_t(u,w)\le\tfrac32\,2^{-s}\qquad(t>s).
+ (3v-kd)2^{k-1}\le N_k\le3v2^{k-1}.
+\end{equation}
+Indeed, $N_1=3v-d$. Each walk has at most two extensions. For a walk
+ending at $x$, the shortfall is $3-\deg(x)$. If $\deg(x)<3$, at most
+$2^k$ walks of length $k$ end there, as we see by reversing them.
+Thus $N_{k+1}\ge2N_k-2^kd$, which proves \eqref{eq:walks} by induction.
+
+Let $P_k$ count ordered pairs of different walks of length $k$ with the
+same ordered endpoints. If $N_k(x,y)$ counts walks from $x$ to $y$,
+Cauchy--Schwarz gives
+\[
+ P_k=\sum_{x,y}N_k(x,y)^2-N_k\ge \frac{N_k^2}{v^2}-N_k.
+\]
+We use the range
+\[
+ 3s\le k<192s.
+\]
+At the lower end, there are already enough walks for the subtraction
+of identical pairs to cost very little. At the upper end, the two walks
+still have total length at most $L=384s$. More precisely, by
+\eqref{eq:walks},
+\[
+ P_k\ge \frac94\,4^k
+   \left(1-\frac{2kd}{3v}-\frac{2v}{3\cdot2^k}\right)
+ \ge 0.999\cdot\frac94\,4^k.
+\]
+Here \eqref{eq:K} gives $kd/v\le192s\,2^{-s/10}$, while
+$v\le 2r-2$ and \eqref{eq:numbers} give $v2^{-k}\le64\cdot2^{-s/2}$.
+
+\subsection{Closing a pair of walks}
+
+Let $B_t$ count rooted oriented closed walks of length $t$ in which
+the last edge also does not reverse the first. Our aim is to bound
+\[
+ S=\sum_{t=1}^L\frac{B_t}{2t\,2^t}
+\]
+from below. A simple cycle has $t$ possible roots and two directions.
+The denominator therefore gives each simple cycle exactly its weight
+in $\mu$.
+
+Strip the maximal common beginning and end of a pair counted by $P_k$.
+Call their lengths $i$ and $h$. The remaining walks have length
+$j=k-i-h>0$. Follow the first and return along the second. The two
+walks differ at both joins, so this gives a walk counted by $B_{2j}$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,line cap=round]
+ \draw[black!65,dashed,thick] (0,0)--(3,0) (9,0)--(12,0);
+ \draw[very thick] (3,0) .. controls (4.4,1.42) and (7.6,1.42) .. (9,0);
+ \draw[very thick] (3,0) .. controls (4.4,-1.42) and (7.6,-1.42) .. (9,0);
+ \draw[->,very thick] (5.84,1.065)--(6.16,1.065);
+ \draw[->,very thick] (6.16,-1.065)--(5.84,-1.065);
+ \foreach \x in {0,3,9,12}{\fill (\x,0) circle (2.2pt);}
+ \node[above] at (1.5,.04) {$i$}; \node[above] at (10.5,.04) {$h$};
+ \node[above] at (6,1.09) {$j$}; \node[below] at (6,-1.09) {$j$};
+ \node[below,font=\small] at (2.75,-.17) {root};
+ \node[below,font=\small] at (9.52,-.17) {halfway};
+\end{tikzpicture}
+\caption{Read the solid walks in opposite directions. Each dashed
+part, if present, must leave its join by the third edge. The solid
+walks may meet again between the joins.}
+\label{fig:pair}
+\end{figure}
+
+The root and halfway point recover both middle walks. At either join
+a nonempty common part, read outwards, must avoid the two edges used
+by the middle walks. There is at most one first step, then at most two
+choices per step. Thus, writing $g_0=1$ and $g_i=2^{i-1}$ for $i>0$,
+\[
+ P_k\le\sum_{\substack{i+h+j=k\\j>0}}g_i g_h B_{2j}.
+\]
+
+Divide by $4k\,4^k$ and sum over the chosen range of $k$. Replace
+$1/k$ by $1/j$ on the right and extend both sums over the common
+parts to infinity. Each contributes a factor
+$\sum_{i\ge0}g_i/4^i=3/2$. Since $4j\,4^j=2t\,2^t$ for $t=2j$,
+\[
+ 0.999\cdot\frac94\sum_{k=3s}^{192s-1}\frac1{4k}
+ \le\left(\frac32\right)^2 S .
+\]
+
+The factor $192/3=64$ gives six blocks $[u,2u)$ with $u$ even.
+On their two halves, the means of $k$ are below $5u/4$ and $7u/4$.
+The mean of $1/k$ is at least the reciprocal of the mean of $k$.
+Thus each block contributes more than $2/5+2/7$ to the sum of $1/k$.
+Cancelling $9/4$ gives
+\begin{equation}\label{eq:S}
+ S>0.999\cdot\frac64\left(\frac25+\frac27\right)>1.02 .
 \end{equation}
 
-Let $V=\sum_{C\subset J,\,|C|\le L}2^{-|C|}$, over simple cycles. A nonsimple cyclically nonbacktracking walk contains a proper simple cycle. Its complementary ordinary closed nonbacktracking walk has length greater than $D$. Encode the walk by the cycle, an oriented start, the complement and the original root. The factor $1/(2\ell)$ cancels orientations and root positions. The start vertex and complementary length contribute at most $L^2$.
+\subsection{Removing repetitions}
 
-Thus
-\begin{equation}\label{eq:collisions}
- 0\le T-V\le\tfrac32L^22^{-s}V,\qquad V\ge\bigl(\tfrac18+o(1)\bigr)\ln y.
-\end{equation}
+It remains to compare $S$ with $\mu$. In a closed walk counted by $B_t$
+that is not a simple cycle, the first repetition of a vertex completes
+a proper simple cycle $C$. Remove that segment and read the rest
+starting at the repeated vertex.
 
-\subsection{Normalize cycle indicators}\label{sec:indicators}
-Consider each cycle $C\subset J$ of length at most $L$. Let $I_C$ be the event that $C$ is a component of the random even set. Set
+The remaining walk is closed and has positive length $h=t-|C|$.
+It may reverse at its new closure. It cannot reverse anywhere else,
+even at the old root, by the condition in the definition of $B_t$.
+Its first repeated vertex therefore gives a simple cycle. In particular
+$h>2s$.
+
+Fix $C$ and $h$. To recover the original rooted walk it suffices to choose
+\begin{itemize}
+\item one of $2|C|$ oriented starts on $C$,
+\item a return of length $h$ to that starting vertex, with at most
+$2\cdot2^{h-s}$ possibilities since the last $s$ steps are forced,
+\item one of $t$ rotations to restore the original root.
+\end{itemize}
+These choices may overcount. After division by $2t\,2^t$, they
+contribute at most
 \[
- a_C=2^{-|C|},\qquad p_C=\Prob(I_C),\qquad X_C=(a_C/p_C)\ind_{I_C},\qquad Z=\sum_CX_C.
+ \frac{2|C|\cdot 2\cdot2^{h-s}\cdot t}{2t\,2^{|C|+h}}
+ =2|C|\,2^{-s}2^{-|C|}.
 \]
-Cubic ambient degree makes $I_C$ exactly the event that the even set contains all cycle edges. These binary linear conditions are feasible. Thus $p_C\ge a_C$, $0\le X_C\le1$ and $\E X_C=a_C$.
-
-For disjoint cycles $C,C'$, let $\ell(C,C')$ count their direct joining edges and the components of $\Gamma-(V(C)\cup V(C'))$ attached to both. Prescribed inner cycle words multiply zero-cut probabilities by separate inner factors. These factors cancel in the ratio \eqref{eq:ratio}. Thus
-\begin{equation}\label{eq:pair}
- \E(X_CX_{C'})=a_Ca_{C'}\,2^{\ell(C,C')-1}.
-\end{equation}
-
-\subsection{The deleted cycles count as cyclic components}\label{sec:links}
-By \eqref{eq:cubic}, at most $c$ components of $\Gamma-(V(C)\cup V(C'))$ meet $P$. Every other component $F_i$ lies in $\Gamma-P$. Its cut $d_i$ ends on the two cycles, and $\sum_id_i\le2L$. Set $t_0=\floor{y/2}$. At most $2L/t_0$ components have $d_i>t_0$. Among the remaining components, at most $O(t_02^{t_0}/\eps)$ are cyclic, by \eqref{eq:small-cuts} and \eqref{eq:cubic}.
-
-If $F_i$ is a tree, it cannot meet $S$. Every packed cycle that meets $F_i$ lies wholly in it, because the packed cycle is disjoint from $C,C'$. Thus each such tree lies in the high-girth graph $J$. Cubic ambient degree gives $|F_i|=d_i-2$.
-
-If the tree meets both cycles and $d_i\le t_0$, choose a path through it that joins the cycles. Choose this path with length at most $t_0$. Include direct joining edges as paths of length one. These paths have disjoint interiors and distinct endpoints. Partition each cycle into consecutive vertex blocks of size at most $\floor{D/4}$.
-
-Two paths between the same block pair would form a cycle of length at most $2t_0+D/2<D$. Thus there are only $O((L/D)^2)$ such paths. Uniformly in the pair,
-\begin{equation}\label{eq:links}
- \ell(C,C')\le c+O\Bigl(\bigl(L/D\bigr)^2+L/t_0+t_02^{t_0}/\eps\Bigr)=c+o(x).
-\end{equation}
-
-\subsection{Complete the second moment bound}\label{sec:second}
-Call a disjoint pair exceptional when $\ell(C,C')\ge3$. By Lemma~\ref{lem:exceptional}, a disjoint packing of exceptional partners of $C$ has at most $|\delta C|\le L$ members. A maximal packing has union $U_C$ of size at most $L^2$. This union meets every exceptional partner. Equation \eqref{eq:walks} bounds the cycle weight through a fixed vertex by $O(L2^{-s})$. Thus \eqref{eq:pair} and \eqref{eq:links} give
-\begin{equation}\label{eq:exceptional-sum}
- \sum_{C'\text{ exceptional to }C}\E(X_CX_{C'})\le a_C\,2^{c+o(x)}\,O\bigl(L^32^{-s}\bigr)=o(1)\,a_C,
-\end{equation}
-because $c\le x/100$ and $s=x/20+O(1)$.
-
-Intersecting distinct cycles are incompatible. Nonexceptional disjoint pairs contribute at most $2a_Ca_{C'}$. Also, $\E X_C^2\le a_C$. Thus, with $\mu=\E Z=V$,
+There are at most $L$ choices of $h$ and $|C|\le L$. Summing over
+cycles and using \eqref{eq:numbers} yields
 \[
- \E Z^2\le2\mu^2+(1+o(1))\mu.
+ S-\mu\le 2L^2\,2^{-s}\mu<0.001\mu,
 \]
-
-Since every $C$ lies in $\Gamma-P$, equations \eqref{eq:second-moment} and \eqref{eq:collisions} give
+where $\mu>0$ follows already from the first inequality and \eqref{eq:S}.
+Consequently
 \[
- P_\Gamma(\Gamma-P)\le\Prob(Z=0)\le\frac12+\frac{2+o(1)}{\ln y}<\frac12+\frac{20}z,
+ 1.02<S\le 1.001\mu,\qquad \mu>1.001.
 \]
-which contradicts \eqref{eq:cubic}. This proves Theorem~\ref{thm:forest}.\qed
+This contradicts the upper bound from Section~\ref{sec:geometry}.
+Thus \eqref{eq:q} is impossible. The forest estimate follows, completing
+the proof of Theorem~\ref{thm:main}.\hfill\qedsymbol
 
-%======================================================================
-\section{Cycle lengths and the lower bound}\label{sec:recurrence}
-%======================================================================
-Let $\Phi(R)$ be the supremum of $(L-2)2^{-\beta(G)}$ over simple graphs of rank at least $R$ containing every cycle length $3,\ldots,L$. A cycle count gives $\Phi\le1$. Vertex identifications make realizers connected.
+\begin{thebibliography}{9}
 
-\begin{theorem}[Near-halving]\label{thm:recurrence}
-For every sufficiently large integer $R$,
-\begin{equation}\label{eq:recurrence}
- \Phi\bigl(2^{256R}\bigr)\le\Bigl(\frac12+\frac{20}{\log^{(2)}R}\Bigr)\Phi(R)+2^{2-R}.
-\end{equation}
-\end{theorem}
+\bibitem{bondy}
+J.~A.~Bondy, Pancyclic graphs~I, \emph{J. Combin. Theory Ser. B}
+\textbf{11} (1971), 80--84.
 
-\begin{proof}
-Consider a connected graph of rank $r\ge2^{256R}$ with every cycle length $3,\ldots,L$. If $L<2^{2R}+1$, then $(L-2)2^{-r}$ is below the error term. Otherwise, repeatedly add a cycle of the least missing length. Stop when the union $W$ first has rank $t\ge2R$.
-
-At preceding rank $s<2R$, the added length is at most $2^s+2$. The improved bound is $\phi2^s+3$ when $s\ge R$, where $\phi=\Phi(R)$. Each step increases rank. Thus the process uses at most $2R$ cycles, and $\cc(W)\le2R$. With $m=|E(W)|$, we obtain
-\[
- m\le2^{2R}+4R-1\le2^{3R},\qquad m+1\le\phi2^{2R}+2^R+5R,\qquad(m+1)2^{-t}\le\phi+2^{1-R}.
-\]
-
-Restriction to $M=E\setminus W$ has $2^{r-t}$ equally likely words. A mixed cycle requires an outside word that is a forest. Mixed cycles have at most $m+1$ lengths per outside word. Pure outside cycles contribute at most one length per word. Inside cycles contribute at most $m$ lengths. Thus
-\[
- (L-2)2^{-r}\le(m+1)2^{-t}P_G(M)+2^{-t}+m2^{-r}.
-\]
-
-Theorem~\ref{thm:forest} applies because $m\le\sqrt r$ and $\cc(W)\le2R\le(\log r)/100$. Since $\log^{(3)}r\ge\log^{(2)}R$, the coefficient of $\phi$ is at most the coefficient in \eqref{eq:recurrence}. Also use $P_G(M)\le1$. The remaining terms satisfy
-\[
- 2^{1-R}+2^{-2R}+2^{3R-r}\le2^{2-R}
-\]
-for large $R$. This proves \eqref{eq:recurrence}.
-\end{proof}
-
-\Needspace{8\baselineskip}
-\begin{corollary}[Lower bound]\label{cor:lower}
-Every pancyclic graph on $n$ vertices has at least $n+\log n+\lstar n-O(1)$ edges.
-\end{corollary}
-
-\begin{proof}
-Choose an integer $R_0$ large enough for Theorem~\ref{thm:recurrence}. Iterate $R_{j+1}=2^{256R_j}$. For $j\ge2$, the identity $\log^{(2)}R_j=8+256R_{j-2}$ gives
-\[
- \sum_j\frac1{\log^{(2)}R_j}<\infty\qquad\text{and}\qquad\sum_j2^{j-R_j}<\infty,
-\]
-and \eqref{eq:recurrence} gives $\Phi(R_j)=O(2^{-j})$.
-
-Also, $\lstar R_j=j+O(1)$. For the upper bound, compare with $U_{j+1}=2^{U_j}$. Prove $R_j\le\sqrt{U_j}$ by induction, with a large fixed $U_0$ as the initial value. The reverse bound follows from $R_{j+1}\ge2^{R_j}$. Monotonicity then gives
-\[
- \Phi(r)=O\bigl(2^{-\lstar r}\bigr).
-\]
-
-A pancyclic $n$-vertex graph with $n+h$ edges has rank $r=h+1$. Thus $n-2=O(2^{r-\lstar r})$ and $n\le2^{r+1}$. These bounds give $\lstar n\le\lstar r+2$. Therefore $h\ge\log n+\lstar n-O(1)$.
-\end{proof}
-
-%======================================================================
-\Needspace{12\baselineskip}
-\section{The matching construction}\label{sec:upper}
-%======================================================================
-\begin{proposition}\label{prop:upper}
-For every $n\ge3$ there is a pancyclic graph on $n$ vertices with at most $n+\floor{\log n}+\lstar n+1$ edges.
-\end{proposition}
-
-\begin{proof}
-For $3\le n\le6$, start with an $n$-cycle $v_0\cdots v_{n-1}$. The construction includes the chord $v_0v_2$ when $n\ge4$. It also includes $v_0v_3$ when $n=6$. These graphs satisfy the proposition.
-
-For $n\ge7$, choose the largest $k$ with $2^k+k+1\le n$. On an $n$-cycle, choose an arc with successive segment lengths $2^i+1$, $0\le i<k$. Its segment endpoints are $v_0,\ldots,v_k$. Add the $k$ segment shortcuts and $v_0v_k$. Binary subset sums give the cycle lengths
-\[
- [k+1,\,2^k+k]\qquad\text{and}\qquad[n-2^k+1,\,n].
-\]
-
-Maximality of $k$ gives $n\le2^{k+1}+k+1$. Thus at most one intermediate length is missing. If this length is missing, one additional chord supplies it.
-
-Start at $t=k$. While $t>2$, add $v_0v_j$ for $j=\ceil{\log t}<t$. Its shortcuts give $[j+1,2^j+j]$. Since $2^j\ge t$, this extends the interval of available lengths down to $j+1$. Replace $t$ by $j$.
-
-This process uses $\lstar k-1$ further chords. The construction adds at most
-\[
- k+\lstar k+1\le\floor{\log n}+\lstar n+1
-\]
-edges in total.
-\end{proof}
-
-Corollary~\ref{cor:lower} and Proposition~\ref{prop:upper} prove Theorem~\ref{thm:main}.
-
-%======================================================================
-\appendix
-\section{Lean correspondence}\label{app:lean}
-%======================================================================
-Module paths are relative to \lean{Erdos1016/} at commit \texttt{a38913e}. Declaration names below omit namespace prefixes. The formal proof uses the same argument. Explicit constants replace some $O$-terms. Auxiliary rounding and intermediate estimates have minor differences. The stated forest bound and final upper bound agree exactly.
-
-{\small
-\renewcommand{\arraystretch}{1.12}
-\begin{xltabular}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-Paper & Module & Declaration \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-Thm~\ref{thm:main} & \lean{Main.lean} & \lean{mainTheorem} \\
-Lemma~\ref{lem:exceptional} & \lean{CycleSpace/Graphical/MultigraphCutCorrelation.lean}, \lean{CycleSpace/Graphical/DisjointRegionCuts.lean} & \lean{multigraph_zeroCut_pair}, \lean{exceptional_partner_card_le} \\
-Cor.~\ref{cor:small-cuts} & \lean{Probability/Moments/SmallCutRegionBound.lean} & \lean{smallCut_forest_bound} \\
-\secsign\ref{sec:cubic} & \lean{Graph/Cubicization/MarkedReduction.lean} & \lean{exists_marked_subcubic_reduction} \\
-\secsign\ref{sec:short} & \lean{Cycles/Selection/ShortRegionPacking.lean}, \lean{Cycles/Selection/RetainedHighGirth.lean} & \lean{retained_girth} \\
-\secsign\ref{sec:supply} & \lean{Nonbacktracking/Spectrum/DeficitTrace.lean}, \lean{Cycles/Counting/LowDegreeTraceCycles.lean} & \lean{normalized_even_trace_lower}, \lean{cycleWordMass_ge_log_ratio} \\
-\secsign\ref{sec:indicators} & \lean{Probability/Moments/SeedPairCorrelation.lean} & \lean{normalizedSelectedSeed_pair} \\
-\secsign\ref{sec:links} & \lean{Cycles/Geometry/ActualCycleLinkBound.lean} & \lean{actual_cycle_links_le} \\
-\secsign\ref{sec:second} & \lean{Probability/Moments/SeedFamilyAvoidance.lean}, \lean{Probability/Moments/InducedCycleAvoidance.lean} & \lean{second_moment_le}, \lean{forest_le_half_add_twenty} \\
-Thm~\ref{thm:forest} & \lean{Probability/Avoidance/FewComponentForest.lean} & \lean{fewComponentForestEstimate} \\
-Thm~\ref{thm:recurrence} & \lean{Extremal/Witness/CapacityBudget.lean}, \lean{Extremal/Recurrence/WitnessReduction.lean} & \lean{exists_budgeted_witness}, \lean{recurrence_of_few_component_forest_estimate} \\
-Cor.~\ref{cor:lower} & \lean{Extremal/Recurrence/LinearExponentialDecay.lean} & \lean{recurrence_logStar_bound} \\
-Prop.~\ref{prop:upper} & \lean{Extremal/UpperBound.lean} & \lean{upper_bound_integer} \\
-\end{xltabular}}
-
-\Needspace{14\baselineskip}
-\begin{thebibliography}{99}
-\addcontentsline{toc}{section}{References}
-\small
-
-\bibitem{AK}
-Y. Alon and M. Krivelevich,
-\emph{Sparse pancyclic subgraphs of random graphs},
-SIAM J. Discrete Math. \textbf{39} (2025), 562--574.
-\href{https://arxiv.org/abs/2308.01564}{arXiv:2308.01564}.
-
-\bibitem{Bass}
-H. Bass,
-\emph{The Ihara--Selberg zeta function of a tree lattice},
-Internat. J. Math. \textbf{3} (1992), 717--797.
-\href{https://doi.org/10.1142/S0129167X92000357}{doi:10.1142/S0129167X92000357}.
-
-\bibitem{ErdosProblems}
-T. F. Bloom,
-\emph{Erd\H{o}s Problems}, Problem \#1016,
-\url{https://www.erdosproblems.com/1016}, accessed September 2026.
-
-\bibitem{Bondy}
-J. A. Bondy,
-\emph{Pancyclic graphs I},
-J. Combin. Theory Ser. B \textbf{11} (1971), 80--84.
-\href{https://doi.org/10.1016/0095-8956(71)90016-5}{doi:10.1016/0095-8956(71)90016-5}.
-
-\bibitem{Lean4}
-L. de Moura and S. Ullrich,
-\emph{The Lean~4 theorem prover and programming language},
-in: CADE 28, Lecture Notes in Comput. Sci. \textbf{12699}, Springer, 2021, 625--635.
-\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
-
-\bibitem{GKW}
-J. C. George, A. Khodkar and W. D. Wallis,
-\emph{Pancyclic and Bipancyclic Graphs},
-SpringerBriefs in Mathematics, Springer, 2016.
-\href{https://doi.org/10.1007/978-3-319-31951-3}{doi:10.1007/978-3-319-31951-3}.
-
-\bibitem{Griffin}
-S. Griffin,
-\emph{Minimal pancyclicity},
+\bibitem{griffin}
+S.~Griffin, Minimal pancyclicity,
 \href{https://arxiv.org/abs/1312.0274}{arXiv:1312.0274} (2013).
-
-\bibitem{KS}
-M. Kotani and T. Sunada,
-\emph{Zeta functions of finite graphs},
-J. Math. Sci. Univ. Tokyo \textbf{7} (2000), 7--25.
-
-\bibitem{Mathlib}
-The mathlib Community,
-\emph{The Lean mathematical library},
-in: CPP 2020, ACM, 2020, 367--381.
-\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
-
-\bibitem{Sridharan}
-M. R. Sridharan,
-\emph{On an extremal problem concerning pancyclic graphs},
-J. Math. Phys. Sci. \textbf{12} (1978), 297--306.
 
 \end{thebibliography}
 \end{document}

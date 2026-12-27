@@ -1,5 +1,5 @@
 import Erdos1016.Pancyclic.Core.Interior
-import Erdos1016.Graph.Multigraph.RegionBoundaryUnion
+import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.RegionBoundaryUnion
 
 /-! # Cycles with several links lie near one another -/
 

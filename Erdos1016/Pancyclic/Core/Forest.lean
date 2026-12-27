@@ -1,9 +1,9 @@
 import Erdos1016.Pancyclic.Core.Links
 import Erdos1016.Pancyclic.Core.Moment
 import Erdos1016.Pancyclic.Core.Pairs
-import Erdos1016.Cycles.Selection.ShortRegionObstructions
+import Erdos1016.Pancyclic.Supporting.Cycles.Selection.ShortRegionObstructions
 import Erdos1016.Pancyclic.Supporting.Reduction
-import Erdos1016.Extremal.Capacity.WitnessOutsideBound
+import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.WitnessOutsideBound
 
 /-! # The finite forest estimate for arbitrary marked edges -/
 

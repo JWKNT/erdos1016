@@ -1,5 +1,5 @@
 import Erdos1016.Pancyclic.Core.Walks
-import Erdos1016.Cycles.Counting.TraceCycleMass
+import Erdos1016.Pancyclic.Supporting.Cycles.Counting.TraceCycleMass
 
 /-! # Removing common ends and counting simple cycles -/
 

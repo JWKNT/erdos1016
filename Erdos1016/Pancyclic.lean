@@ -1,22 +1,16 @@
 import Erdos1016.Pancyclic.Core.Bounds
-import Erdos1016.Pancyclic.Supporting.Contradiction
-import Erdos1016.Extremal.MinimumEdgesStatement
+import Erdos1016.Pancyclic.Supporting.Extremal.MinimumEdgesStatement
 
 /-! # Pancyclic bounds and their consequences
 
 `Erdos1016.Pancyclic.Core.Bounds` proves Theorem 1 of
-`paper/elementary/simplified/stronger/pancyclic.tex`.
-This entry module also gives the asymptotic statement and the direct lower bound.
+`paper/erdos1016.tex`.
+The two asymptotic statements below follow from these bounds.
 -/
 
 set_option autoImplicit false
 namespace Erdos1016
 open Extremal Problem1016
-
-/-- The explicit lower bound from the direct recursion. -/
-theorem Direct.lower (n : ℕ) (hn : 3 ≤ n) :
-    Nat.clog 2 n + logStar n ≤ h n + 8 :=
-  Direct.lower_of_loss n hn Direct.loss
 
 /-- The five-edge interval follows from Theorem 1. -/
 theorem pancyclic_bounds (n : ℕ) (hn : 3 ≤ n) :

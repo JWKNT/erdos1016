@@ -1,5 +1,5 @@
-import Erdos1016.ExactMaximumSupport.CubicReduction.MinimalCycles
-import Erdos1016.Extremal.Capacity.CycleLengths
+import Erdos1016.Pancyclic.Supporting.ExactMaximumSupport.CubicReduction.MinimalCycles
+import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengths
 
 /-! # The first saving from a triangle and a square -/
 

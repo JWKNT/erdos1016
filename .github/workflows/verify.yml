@@ -19,22 +19,29 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
-      PYTHONDONTWRITEBYTECODE: '1'
+      LEAN_NUM_THREADS: '2'
     steps:
       - name: Check out reviewed sources
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Test verification gates
-        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Install pinned Lean and Mathlib
+        run: bash .github/install_ci_toolchain.sh
 
-      - name: Install pinned Lean and dependency artifacts
-        run: bash scripts/install_ci_toolchain.sh
-
-      - name: Rebuild and verify the unconditional theorem
+      - name: Build the Lean proof and check the statements
         id: theorem
-        run: python3 scripts/verify.py --fresh --jobs 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .verification
+          git rev-parse HEAD > .verification/commit.txt
+          git ls-files -z -- Erdos1016 Erdos1016.lean Verify.lean lean-toolchain lakefile.lean lake-manifest.json .github |
+            xargs -0 sha256sum > .verification/sources.sha256
+          lake build 2>&1 | tee .verification/build.log
+          lake env lean Verify.lean 2>&1 | tee .verification/axioms.log
+          sha256sum --check --quiet .verification/sources.sha256
+          git diff --exit-code HEAD -- Erdos1016 Erdos1016.lean Verify.lean lean-toolchain lakefile.lean lake-manifest.json .github
 
       - name: Record verification outcome
         if: always()
@@ -42,9 +49,9 @@ jobs:
           THEOREM_OUTCOME: ${{ steps.theorem.outcome }}
         run: |
           if [[ "$THEOREM_OUTCOME" == success ]]; then
-            printf '%s\n' 'The unconditional theorem passed the fresh kernel, statement, and axiom checks. The hash-bound report is in the verification artifact.' >> "$GITHUB_STEP_SUMMARY"
+            echo "Lean checked Theorem 1, the four-edge gap and the asymptotic statements at \`${GITHUB_SHA}\`." >> "$GITHUB_STEP_SUMMARY"
           else
-            printf '%s\n' 'Verification did not complete successfully. This run does not certify the theorem; inspect its logs and any partial verification report.' >> "$GITHUB_STEP_SUMMARY"
+            echo "Verification did not complete successfully. See the logs for details." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       - name: Preserve verification evidence

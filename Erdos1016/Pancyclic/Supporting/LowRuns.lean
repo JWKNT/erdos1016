@@ -1,5 +1,5 @@
 import Erdos1016.Pancyclic.Supporting.Walks
-import Erdos1016.Graph.Multigraph.ForestCharacterization
+import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.ForestCharacterization
 
 /-! # Extracting a circuit with few possible restrictions -/
 
