@@ -20,9 +20,13 @@ namespace Erdos1016.FiniteMultiGraph
 
 local instance subcubicSeedDecidable (p : Prop) : Decidable p := Classical.propDecidable p
 
+private theorem binary (a : F₂) : a = 0 ∨ a = 1 := by
+  fin_cases a
+  · exact Or.inl rfl
+  · exact Or.inr rfl
+
 theorem boundary_eq_selectedDegree_cast (G : FiniteMultiGraph) (x : G.EdgeWord) (v : G.Vertex) :
     G.boundary x v = (G.selectedDegree x v : F₂) := by
-  have binary (a : F₂) : a = 0 ∨ a = 1 := by fin_cases a <;> simp
   change (∑ e, ((if G.src e = v then x e else 0) +
     (if G.dst e = v then x e else 0))) = _
   unfold selectedDegree
@@ -78,7 +82,6 @@ theorem incident_coordinate_eq_of_degree_eq (G : FiniteMultiGraph) {x y : G.Edge
       · have hm : e ∈ B y := by simp [B, hy, he]
         rw [← heqB] at hm
         exact (Finset.mem_filter.mp (Finset.mem_filter.mp hm).1).2
-  have binary (a : F₂) : a = 0 ∨ a = 1 := by fin_cases a <;> simp
   rcases binary (x e) with hx | hx <;> rcases binary (y e) with hy | hy <;> simp_all
 
 /-- In degree at most three, the parity constraint leaves no spare selected

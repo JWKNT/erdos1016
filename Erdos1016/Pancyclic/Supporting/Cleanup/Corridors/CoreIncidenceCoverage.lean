@@ -42,27 +42,9 @@ theorem attached_core_corridor_incident_edge_mem_support
   have hdegreeQ : ∀ v, v ∉ protectedOrBranch G P → G.degree v = 2 := by
     intro v hv
     exact degree_eq_two_outside_protectedOrBranch G P hdegree hv
-  have hsupport' : p.support.toFinset =
-      Finset.map (Function.Embedding.subtype
-        {v | v ∉ protectedOrBranch G P})
-        (@Set.toFinset _ c.supp (Subtype.fintype (Membership.mem c.supp))) := by
-    ext v
-    have h := congrArg (fun S : Finset G.Vertex => v ∈ S) hsupport
-    simpa [componentVertices] using h
-  have he' : G.src e ∈
-        Finset.map (Function.Embedding.subtype
-          {v | v ∉ protectedOrBranch G P})
-          (@Set.toFinset _ c.supp (Subtype.fintype (Membership.mem c.supp))) ∨
-      G.dst e ∈
-        Finset.map (Function.Embedding.subtype
-          {v | v ∉ protectedOrBranch G P})
-          (@Set.toFinset _ c.supp (Subtype.fintype (Membership.mem c.supp))) := by
-    rcases he with hs | ht
-    · exact Or.inl (by simpa [componentVertices] using hs)
-    · exact Or.inr (by simpa [componentVertices] using ht)
   exact component_incident_edge_mem_support G (protectedOrBranch G P)
     hdegreeQ c a b u w p Ccorr
-    hsupport' hverts e he'
+    hsupport hverts e he
 
 end Erdos1016.Proof.CoreIncidenceCoverage
 

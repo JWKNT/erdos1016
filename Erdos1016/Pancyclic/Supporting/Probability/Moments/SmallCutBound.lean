@@ -76,9 +76,9 @@ theorem small_cut_event_bound (s : Finset ι) (hs : s.Nonempty)
         Finset.sum_eq_zero (fun i hi => by simp [indicator, hforest x hx i hi])
       change (if forest x then (1 : ℝ) else 0) ≤
         if (∑ i ∈ s, indicator (P i) x) = 0 then 1 else 0
-      rw [if_pos hx, if_pos hz]
+      rw [ite_eq_left hx, ite_eq_left hz]
     · simp only [indicator, hx, ↓reduceIte]
-      split_ifs <;> norm_num
+      positivity
   have hquot : ((d : ℝ) + 1) / (4 * μ + 2 * ((d : ℝ) + 1)) ≤
       ((d : ℝ) + 1) * (2 : ℝ) ^ d / (2 * (s.card : ℝ)) := by
     have hfirst : ((d : ℝ) + 1) / (4 * μ + 2 * ((d : ℝ) + 1)) ≤

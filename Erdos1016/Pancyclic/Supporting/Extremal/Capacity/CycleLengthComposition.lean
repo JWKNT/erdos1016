@@ -25,7 +25,9 @@ open Erdos1016.Extremal
 open Erdos1016.BoundaryDecay
 
 private theorem nonzero_F₂_eq_one (a : F₂) (ha : a ≠ 0) : a = 1 := by
-  fin_cases a <;> simp_all
+  fin_cases a
+  · exact (ha rfl).elim
+  · rfl
 
 private theorem boundaryZero_subword_eq_cycle (G : PhysicalGraph)
     (C : G.CycleWord) (y : G.Word)
@@ -245,6 +247,7 @@ theorem restrictCycle_isLinearForest (G : PhysicalGraph) (C : G.CycleWord)
     (E : Finset G.Edge)
     (hout : ∃ e, e ∉ E ∧ C.1 e ≠ 0) :
     G.IsRestrictedLinearForest E (G.restrictWord E C.1) := by
+  classical
   refine ⟨G.restrictedCycle_isAcyclic C E hout, ?_⟩
   intro v
   have hcard : G.restrictedSelectedDegree E (G.restrictWord E C.1) v ≤
@@ -252,10 +255,7 @@ theorem restrictCycle_isLinearForest (G : PhysicalGraph) (C : G.CycleWord)
     unfold restrictedSelectedDegree PhysicalGraph.selectedDegree
     apply Finset.card_le_card_of_injOn (fun e : G.RestrictedEdge E => e.1)
     · intro e he
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
-      rcases he with ⟨he, hi⟩
-      refine ⟨?_, hi⟩
-      simpa [restrictWord] using he
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp he).2⟩
     · intro e he f hf hef
       exact Subtype.ext hef
   by_cases hv : v ∈ G.usedVertices C.1

@@ -1,6 +1,7 @@
 module
 
-public import Erdos1016
+public import Solution
+import Lean.Util.CollectAxioms
 
 @[expose] public section
 
@@ -52,12 +53,15 @@ def asymptotic (h : ℕ → ℝ) : Prop :=
 example : asymptotic (fun n => Problem1016.h n) := @mainTheorem
 example : asymptotic (fun n => ((minEdges n : ℤ) - n : ℤ)) := @mainTheorem_integer_excess
 
-#print axioms Erdos1016.pancyclic_bounds_strong
-#print axioms Erdos1016.Strong.gap
-#print axioms Verify.integerBounds
-#print axioms Erdos1016.Strong.forest
-#print axioms Erdos1016.pancyclic_bounds
-#print axioms Erdos1016.mainTheorem
-#print axioms Erdos1016.mainTheorem_integer_excess
+open Lean Elab Command in
+run_cmd do
+  for name in [``pancyclic_bounds_strong, ``Strong.gap, ``integerBounds, ``Strong.forest,
+               ``pancyclic_bounds, ``mainTheorem, ``mainTheorem_integer_excess,
+               ``Palomar.four_edge_bounds, ``Palomar.asymptotic] do
+    let axioms ← collectAxioms name
+    for ax in axioms do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError "{name} depends on the unexpected axiom {ax}"
+    logInfo m!"'{name}' depends on axioms: {axioms}"
 
 end Verify

@@ -32,7 +32,6 @@ theorem density_and_eq_density_subtype {X : Type*} [Fintype X]
   have hx : (Fintype.card X : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero (α := X)
   simp only [density, hc, hp]
   field_simp [hn, hx]
-  ring
 
 /-- Two independent uniform coordinates have the product event law. -/
 theorem density_prod_and {X Y : Type*} [Fintype X] [Fintype Y]

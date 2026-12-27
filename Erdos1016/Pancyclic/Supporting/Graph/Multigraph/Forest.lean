@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Erdos1016.Pancyclic.Supporting.Graph.Multigraph.Components
 

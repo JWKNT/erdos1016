@@ -234,7 +234,7 @@ theorem ownerCut_nonempty (hG : G.IsConnected) {S : Finset G.Vertex}
           exact (InReach.edge (Finset.mem_univ _) (Finset.mem_univ _) huv).trans
             (ih (Finset.mem_univ _) (Finset.mem_univ _))
   have h := (connectedRegion_iff_cuts G _).1 hu
-  have hproper' : (Finset.univ \ S).Nonempty := by simpa using hproper
-  simpa [ownerCut] using h.2 S (Finset.subset_univ _) hne hproper'
+  have hproper' : (Finset.univ \ S).Nonempty := hproper
+  exact h.2 S (Finset.subset_univ _) hne hproper'
 
 end Erdos1016.SafeCore

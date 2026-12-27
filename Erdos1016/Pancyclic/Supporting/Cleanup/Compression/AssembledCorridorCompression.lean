@@ -92,7 +92,7 @@ theorem chosenCorridor_start_retained (S : CoreCorridorChoices G P)
   obtain ⟨u, w, hu, hw, huQ, hwQ⟩ := S.endpoints_protected c
   have h : corridorStart (S.corridor c) = u := by
     exact Option.some.inj ((corridorStart_head? (S.corridor c)).symm.trans hu)
-  simpa [h] using huQ
+  simpa [h, retainedVertices] using huQ
 
 theorem chosenCorridor_finish_retained (S : CoreCorridorChoices G P)
     (c : CoreComponent G P) :
@@ -100,7 +100,7 @@ theorem chosenCorridor_finish_retained (S : CoreCorridorChoices G P)
   obtain ⟨u, w, hu, hw, huQ, hwQ⟩ := S.endpoints_protected c
   have h : corridorFinish (S.corridor c) = w := by
     exact Option.some.inj ((corridorFinish_getLast? (S.corridor c)).symm.trans hw)
-  simpa [h] using hwQ
+  simpa [h, retainedVertices] using hwQ
 
 def coreComponentOf (G : PhysicalGraph) (P : Finset G.Vertex)
     (v : G.Vertex) (hv : v ∉ retainedVertices G P) : CoreComponent G P :=
@@ -162,6 +162,7 @@ theorem canonicalCorridorFiber_surjective
   let q := (Finset.equivFin Q).symm x
   refine ⟨q.1, ?_⟩
   simp [canonicalCorridorFiber, Q, q, retainedIndex]
+  exact (Finset.equivFin Q).apply_symm_apply x
 
 theorem retainedIndex_eq_iff {Q : Finset G.Vertex}
     {u v : G.Vertex} (hu : u ∈ Q) (hv : v ∈ Q) :
@@ -185,6 +186,7 @@ theorem canonicalCorridorFiber_eq_of_adj_outside
       canonicalCorridorFiber G P W hW hconn hP hdegree v := by
   have hc := coreComponentOf_eq_of_adj (G := G) (P := P) hu hv hadj
   simp [canonicalCorridorFiber, hu, hv, hc]
+  rfl
 
 private theorem physical_adj_has_edge (G : PhysicalGraph) {u v : G.Vertex}
     (h : G.toSimpleGraph.Adj u v) :
@@ -340,9 +342,7 @@ private theorem canonical_fiber_step_retained_core
   let endpoint : ∀ C, C ∈ D.corridors →
       corridorStart C ∈ Q ∧ corridorFinish C ∈ Q := by
     intro C hC
-    simpa [D, assembledPartition] using
-      (canonical_assembled_partition_endpoints_retained
-        G P W hconn hP hdegree hW C (by simpa [D, assembledPartition] using hC))
+    exact canonical_assembled_partition_endpoints_retained G P W hconn hP hdegree hW C hC
   let c := coreComponentOf G P u hu
   let C := S.corridor c
   have huC : u ∈ componentVertices G P c := mem_coreComponentOf u hu
@@ -364,9 +364,11 @@ private theorem canonical_fiber_step_retained_core
   have hstartFiber : canonicalCorridorFiber G P W hW hconn hP hdegree u =
       retainedIndex Q hstartQ := by
     simp [canonicalCorridorFiber, hu, coreComponentOf, C, S, Q]
+    rfl
   have hqFiber : canonicalCorridorFiber G P W hW hconn hP hdegree q =
       retainedIndex Q hq := by
     simp [canonicalCorridorFiber, hq, Q]
+    rfl
   have hsrcFiber : (canonicalCompressedCorridorGraph G P W hW hconn hP hdegree).src i =
       retainedIndex Q hstartQ := by
     change (compressedCorridorGraph D Q endpoint).src i = _
@@ -431,9 +433,7 @@ theorem canonicalCorridorFiber_respects_adjacency
   let endpoint : ∀ C, C ∈ D.corridors →
       corridorStart C ∈ Q ∧ corridorFinish C ∈ Q := by
     intro C hC
-    simpa [D, assembledPartition] using
-      (canonical_assembled_partition_endpoints_retained
-        G P W hconn hP hdegree hW C (by simpa [D, assembledPartition] using hC))
+    exact canonical_assembled_partition_endpoints_retained G P W hconn hP hdegree hW C hC
   by_cases hu : u ∈ Q <;> by_cases hv : v ∈ Q
   · obtain ⟨e, hlabels⟩ := physical_adj_has_edge G hadj
     have hC : singletonCorridor G e ∈

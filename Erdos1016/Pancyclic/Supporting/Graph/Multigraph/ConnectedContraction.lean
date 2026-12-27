@@ -95,6 +95,7 @@ theorem boundary_projectWord (x : G.EdgeWord) (q : Q) :
       apply Fintype.sum_equiv (edgeEquiv G fiber).symm
       intro e
       simp [quotient, projectWord, term]
+      rfl
     _ = _ := hsum
 
 /-- Restrict an even word to the crossing physical edge labels. -/
@@ -105,7 +106,8 @@ def project : G.CycleSpace →ₗ[F₂] (quotient G fiber).CycleSpace where
     obtain ⟨q, rfl⟩ := vertexEquiv.surjective q
     rw [boundary_projectWord]
     have hx : G.boundary x.1 = 0 := x.2
-    simp [hx, fiberSum]⟩
+    simp [hx, fiberSum]
+    rfl⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -153,6 +155,7 @@ def extendWord (y : (quotient G fiber).EdgeWord) : G.EdgeWord :=
     projectWord G fiber (extendWord G fiber y) = y := by
   funext e
   simp [projectWord, extendWord, ((edgeEquiv G fiber).symm e).2]
+  exact congrArg y ((edgeEquiv G fiber).apply_symm_apply e)
 
 /-- Repair a fiber-even demand using root-to-vertex paths within the fibers. -/
 def repairWord (h : ConnectedFibers G fiber) (b : G.Demand) : G.EdgeWord :=
@@ -231,6 +234,7 @@ theorem reachable_of_walk {u v : G.Vertex} (p : G.toSimpleGraph.Walk u v) :
           (vertexEquiv (fiber a)) (vertexEquiv (fiber b)) := by
         by_cases hsame : fiber a = fiber b
         · rw [hsame]
+          exact .refl _
         · obtain ⟨e, he⟩ := hab.2
           have hcross : fiber (G.src e) ≠ fiber (G.dst e) := by
             rcases he with h | h

@@ -34,10 +34,11 @@ variable (G : FiniteMultiGraph) (R : Finset G.Vertex)
   simp only [mem_region, Finset.mem_singleton]
   constructor
   · intro h
-    apply vertex_injective G R hloop hsimple
-    simpa only [vertex_vertexEquiv] using h
-  · rintro rfl
-    exact vertex_vertexEquiv G R hloop hsimple v
+    exact Finset.mem_singleton.mpr (vertex_injective G R hloop hsimple
+      (h.trans (vertex_vertexEquiv G R hloop hsimple v).symm))
+  · intro h
+    exact (congrArg (vertex G R hloop hsimple) (Finset.mem_singleton.mp h)).trans
+      (vertex_vertexEquiv G R hloop hsimple v)
 
 /-- Incidence degree is exactly preserved at any retained vertex whose
  incident physical labels are all retained. -/
@@ -83,7 +84,8 @@ theorem degree_le (v : RetainedVertex G R) :
       exact Subtype.ext (edge_injective G R hloop hsimple he)
     simpa only [Fintype.card_coe] using Fintype.card_le_of_injective f hf
   rw [region_singleton] at hcut
-  rw [physical_degree_eq_singleton_cut]
+  refine (physical_degree_eq_singleton_cut (graph G R hloop hsimple)
+    (vertexEquiv G R v)).le.trans (hcut.trans ?_)
   have hs := G.sum_region_degree {v.1}
   simp only [Finset.sum_singleton] at hs
   omega

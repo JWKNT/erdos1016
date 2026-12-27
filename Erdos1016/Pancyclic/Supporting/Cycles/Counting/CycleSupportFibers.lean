@@ -36,21 +36,16 @@ private theorem transfer_mapLe_id {V : Type*} {G H : SimpleGraph V}
     (hHG : H ≤ G) {u v : V} (p : G.Walk u v)
     (hedges : ∀ e, e ∈ p.edges → e ∈ H.edgeSet) :
     (p.transfer H hedges).mapLe hHG = p := by
-  induction p with
-  | nil => rfl
-  | cons hadj p ih =>
-    simp only [Walk.transfer, Walk.mapLe, Walk.map_cons]
-    congr 1
-    exact ih (fun e he => hedges e (by simp [he]))
+  rw [← Walk.transfer_eq_mapLe, Walk.transfer_transfer, Walk.transfer_self]
+  rw [Walk.edges_transfer]
+  exact p.edges_subset_edgeSet
 
+set_option backward.isDefEq.respectTransparency.types false in
 private theorem transfer_snd {V : Type*} {G H : SimpleGraph V}
     {u v : V} (p : G.Walk u v)
     (hedges : ∀ e, e ∈ p.edges → e ∈ H.edgeSet) :
     (p.transfer H hedges).snd = p.snd := by
-  induction p with
-  | nil => rfl
-  | cons hadj p ih =>
-    simp only [Walk.transfer, Walk.snd_cons]
+  cases p <;> simp
 
 private theorem first_edge_mem' {V : Type*} {G : SimpleGraph V}
     {u v : V} (p : G.Walk u v) (hpos : 0 < p.length) :
@@ -165,7 +160,7 @@ theorem cycle_eq_rotate_or_reverse_of_edges_eq {u v : G.Vertex}
     (p : G.toSimpleGraph.Walk u u) (q : G.toSimpleGraph.Walk v v)
     (hp : p.IsCycle) (hq : q.IsCycle)
     (hedges : p.edges.toFinset = q.edges.toFinset) :
-    ∃ h : v ∈ p.support, q = p.rotate h ∨ q = (p.rotate h).reverse := by
+    ∃ h : v ∈ p.support, q = p.rotate v h ∨ q = (p.rotate v h).reverse := by
   have hqpos : 0 < q.length := by
     have hh := hq.three_le_length
     omega
@@ -175,14 +170,14 @@ theorem cycle_eq_rotate_or_reverse_of_edges_eq {u v : G.Vertex}
     rw [hedges]
     exact List.mem_toFinset.mpr hqfirst
   have hroot : v ∈ p.support := p.fst_mem_support_of_mem_edges hfirstP
-  let p' := p.rotate hroot
+  let p' := p.rotate v hroot
   have hp' : p'.IsCycle := hp.rotate hroot
   have hp'pos : 0 < p'.length := by
     have hh := hp'.three_le_length
     omega
   have hrotEdges : p'.edges.toFinset = p.edges.toFinset := by
     ext e
-    have hpPerm := (p.rotate_edges hroot).perm
+    have hpPerm := (p.rotate_edges v hroot).perm
     simp only [List.mem_toFinset]
     exact hpPerm.mem_iff
   have hedge' : p'.edges.toFinset = q.edges.toFinset := hrotEdges.trans hedges
@@ -294,7 +289,7 @@ abbrev SimpleRunFiber (ell : ℕ) (C : CycleWordsAtLength G ell) :=
 
 /-- Any simple closed walk rooted at a vertex on a fixed simple cycle is its
 forward or reverse traversal, selected by its first step. -/
-private theorem exists_root_orientation_for_equalCycleWord (ell : ℕ)
+theorem exists_root_orientation_for_equalCycleWord (ell : ℕ)
     (C : CycleWordsAtLength G ell) (r : simpleCyclicRuns G ell) :
     simpleRunCycleWord ell r = C.1 →
       ∃ z : RootChoices (chosenRootedSimpleCycle C).1.2 × Bool,
@@ -324,25 +319,21 @@ private theorem exists_root_orientation_for_equalCycleWord (ell : ℕ)
 
 noncomputable def simpleRunFiberCode (ell : ℕ) (C : CycleWordsAtLength G ell)
     (r : SimpleRunFiber ell C) : RootChoices ((chosenRootedSimpleCycle C).1.2) × Bool := by
-  let z := Classical.choose (exists_root_orientation_for_equalCycleWord ell C r.1 r.2)
-  exact z
+  exact Classical.choose (exists_root_orientation_for_equalCycleWord ell C r.1 r.2)
 
 theorem simpleRunFiberCode_spec (ell : ℕ) (C : CycleWordsAtLength G ell)
     (r : SimpleRunFiber ell C) :
     walkDarts G (cyclicRunWalk G ell r.1.1) = walkDarts G (rootedOrientedWalk
       (chosenRootedSimpleCycle C).1.2 (simpleRunFiberCode ell C r).1
         (simpleRunFiberCode ell C r).2) := by
-  let z := Classical.choose (exists_root_orientation_for_equalCycleWord ell C r.1 r.2)
-  have hz := Classical.choose_spec
-    (exists_root_orientation_for_equalCycleWord ell C r.1 r.2)
-  simpa [simpleRunFiberCode, z] using hz
+  exact Classical.choose_spec (exists_root_orientation_for_equalCycleWord ell C r.1 r.2)
 
 noncomputable instance simpleRunFiberFintype (ell : ℕ) (C : CycleWordsAtLength G ell) :
     Fintype (SimpleRunFiber ell C) := by
   classical
   exact Fintype.subtype
     (Finset.univ.filter fun r : simpleCyclicRuns G ell => simpleRunCycleWord ell r = C.1)
-    (by intro r; simp [SimpleRunFiber])
+    (by intro r; simp)
 
 /-- Each physical cycle word of length `ell` has at most `2 ell` simple
 cyclic-run representatives. -/

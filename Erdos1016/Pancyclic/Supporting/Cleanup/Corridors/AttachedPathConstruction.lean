@@ -92,7 +92,7 @@ theorem corridor_from_path_and_two_attachments
       liftedEdges G (p.append (.cons hright .nil)) = _
     rw [liftedEdges_append_adj]
   have hbody : (liftedEdges G p ++ [e₁]).Nodup := by
-    apply List.nodup_append.mpr
+    apply List.nodup_append'.mpr
     refine ⟨liftedEdges_nodup_of_isPath G p hp, by simp, ?_⟩
     apply List.disjoint_left.mpr
     intro e heP he1

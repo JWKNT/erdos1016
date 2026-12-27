@@ -24,7 +24,7 @@ private theorem cast_sigma_snd {α : Type u} (F : ℕ → α → Type v)
   cases h
   rfl
 
-private def reconstructedLongLength (ell s : ℕ) (a : SplitLength ell s) :
+def reconstructedLongLength (ell s : ℕ) (a : SplitLength ell s) :
     {b : Fin ell // a.val.val + b.val = ell ∧ s < b.val} := by
   have hapos : 0 < a.val.val := by omega
   refine ⟨⟨ell - a.val.val, ?_⟩, ?_⟩

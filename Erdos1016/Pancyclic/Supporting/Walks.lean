@@ -71,7 +71,8 @@ theorem leaving_card (v : J.Vertex) :
         (Finset.mem_filter.mp e.property).2⟩)
   have h : Function.Bijective g := by
     constructor
-    · rintro (a|a) (b|b) h <;> simp [g] at h ⊢ <;> exact Subtype.ext h
+    · rintro (a|a) (b|b) h <;> replace h := congrArg (fun d => d.1.1) h <;>
+        simp [g] at h ⊢ <;> exact h
     · rintro ⟨⟨⟨e, _ | _⟩, he⟩, h⟩
       · exact ⟨.inr ⟨e, Finset.mem_filter.mpr ⟨he,h⟩⟩, rfl⟩
       · exact ⟨.inl ⟨e, Finset.mem_filter.mpr ⟨he,h⟩⟩, rfl⟩
@@ -217,7 +218,7 @@ private lemma local_turns {A : Type} [Fintype A] (c : A → Bool)
       simpa using congrArg e he
     · intro b
       rw [← Equiv.sum_comp e.symm]
-      simpa only [Equiv.trans_apply, Equiv.apply_symm_apply] using h3 b (c ∘ e.symm)
+      simpa only [Equiv.trans_apply, Equiv.apply_symm_apply] using! h3 b (c ∘ e.symm)
   rcases h with h | h
   · exact aux 2 h (by decide) (by decide) (by decide)
   · exact aux 3 h (by decide) (by decide) (by decide)

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.LinearForestCapacity
 
 @[expose] public section
@@ -181,12 +182,12 @@ def restrictedSelectedGraph (G : PhysicalGraph) (E : Finset G.Edge)
     (x : G.RestrictedWord E) : SimpleGraph G.Vertex where
   Adj u v := ∃ e : G.RestrictedEdge E, x e ≠ 0 ∧
     ((G.src e.1 = u ∧ G.dst e.1 = v) ∨ (G.src e.1 = v ∧ G.dst e.1 = u))
-  symm := by
+  symm.symm := by
     intro u v h
     rcases h with ⟨e, hx, h | h⟩
     · exact ⟨e, hx, Or.inr h⟩
     · exact ⟨e, hx, Or.inl h⟩
-  loopless := by
+  loopless.irrefl := by
     intro v h
     rcases h with ⟨e, _, h | h⟩
     · exact G.noLoops e.1 (h.1.trans h.2.symm)
@@ -373,10 +374,7 @@ theorem restrictWord_linearForest (G : PhysicalGraph) (E : Finset G.Edge)
       unfold restrictedSelectedDegree PhysicalGraph.selectedDegree
       apply Finset.card_le_card_of_injOn (fun e : G.RestrictedEdge E => e.1)
       · intro e he
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
-        rcases he with ⟨he, hi⟩
-        refine ⟨?_, hi⟩
-        simpa [restrictWord] using he
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp he).2⟩
       · intro e he f hf hef
         exact Subtype.ext hef
     exact hcard.trans (hx.2 v)

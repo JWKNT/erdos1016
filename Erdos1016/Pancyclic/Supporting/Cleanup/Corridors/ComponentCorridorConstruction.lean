@@ -57,23 +57,23 @@ theorem exists_physical_corridor_for_nontrivial_component
     (hdegree : ∀ v, v ∉ P → G.degree v = 2)
     (c : (G.toSimpleGraph.induce {v | v ∉ P}).ConnectedComponent)
     (hcard : 1 < ((c.supp.toFinset).map
-      (Function.Embedding.subtype {v | v ∉ P})).card) :
+      (Function.Embedding.subtype (fun v => v ∉ P))).card) :
     ∃ (a b u w : G.Vertex) (p : G.toSimpleGraph.Walk a b)
       (hleft : G.toSimpleGraph.Adj u a) (hright : G.toSimpleGraph.Adj b w)
       (Ccorr : PhysicalCorridor G),
       p.IsPath ∧
       p.support.toFinset = (c.supp.toFinset).map
-        (Function.Embedding.subtype {v | v ∉ P}) ∧
-      u ∉ (c.supp.toFinset).map (Function.Embedding.subtype {v | v ∉ P}) ∧
+        (Function.Embedding.subtype (fun v => v ∉ P)) ∧
+      u ∉ (c.supp.toFinset).map (Function.Embedding.subtype (fun v => v ∉ P)) ∧
       u ∈ P ∧
-      w ∉ (c.supp.toFinset).map (Function.Embedding.subtype {v | v ∉ P}) ∧
+      w ∉ (c.supp.toFinset).map (Function.Embedding.subtype (fun v => v ∉ P)) ∧
       w ∈ P ∧
       Ccorr.vertices = u :: p.support ++ [w] ∧
       Ccorr.edges = physicalEdgeOfAdj G hleft ::
         (liftedEdges G p ++ [physicalEdgeOfAdj G hright]) := by
   classical
   let U : Set G.Vertex := {v | v ∉ P}
-  let C : Finset G.Vertex := c.supp.toFinset.map (Function.Embedding.subtype U)
+  let C : Finset G.Vertex := c.supp.toFinset.map (Function.Embedding.subtype (· ∈ U))
   have hCcard : 1 < C.card := by simpa [C, U] using hcard
   have hdegreeC : ∀ v ∈ C,
       (G.toSimpleGraph.neighborFinset v).card = 2 := by
@@ -253,16 +253,16 @@ theorem exists_physical_corridor_for_singleton_component
     (hdegree : ∀ v, v ∉ P → G.degree v = 2)
     (c : (G.toSimpleGraph.induce {v | v ∉ P}).ConnectedComponent)
     (hcard : ((c.supp.toFinset).map
-      (Function.Embedding.subtype {v | v ∉ P})).card = 1) :
+      (Function.Embedding.subtype (fun v => v ∉ P))).card = 1) :
     ∃ (x u w : G.Vertex) (hleft : G.toSimpleGraph.Adj u x)
       (hright : G.toSimpleGraph.Adj x w) (Ccorr : PhysicalCorridor G),
-      (c.supp.toFinset).map (Function.Embedding.subtype {v | v ∉ P}) = {x} ∧
+      (c.supp.toFinset).map (Function.Embedding.subtype (fun v => v ∉ P)) = {x} ∧
       u ∈ P ∧ w ∈ P ∧ u ≠ w ∧
       Ccorr.vertices = [u, x, w] ∧
       Ccorr.edges = [physicalEdgeOfAdj G hleft, physicalEdgeOfAdj G hright] := by
   classical
   let U : Set G.Vertex := {v | v ∉ P}
-  let C : Finset G.Vertex := c.supp.toFinset.map (Function.Embedding.subtype U)
+  let C : Finset G.Vertex := c.supp.toFinset.map (Function.Embedding.subtype (· ∈ U))
   have hCcard : C.card = 1 := by simpa [C, U] using hcard
   obtain ⟨x, hCeq⟩ := Finset.card_eq_one.mp hCcard
   have hxC : x ∈ C := by rw [hCeq]; simp
@@ -378,10 +378,10 @@ theorem exists_physical_corridor_for_component
       (Ccorr : PhysicalCorridor G),
       p.IsPath ∧
       p.support.toFinset = (c.supp.toFinset).map
-        (Function.Embedding.subtype {v | v ∉ P}) ∧
-      u ∉ (c.supp.toFinset).map (Function.Embedding.subtype {v | v ∉ P}) ∧
+        (Function.Embedding.subtype (fun v => v ∉ P)) ∧
+      u ∉ (c.supp.toFinset).map (Function.Embedding.subtype (fun v => v ∉ P)) ∧
       u ∈ P ∧
-      w ∉ (c.supp.toFinset).map (Function.Embedding.subtype {v | v ∉ P}) ∧
+      w ∉ (c.supp.toFinset).map (Function.Embedding.subtype (fun v => v ∉ P)) ∧
       w ∈ P ∧
       Ccorr.vertices = u :: p.support ++ [w] ∧
       Ccorr.edges = physicalEdgeOfAdj G hleft ::
@@ -389,7 +389,7 @@ theorem exists_physical_corridor_for_component
   classical
   let U : Set G.Vertex := {v | v ∉ P}
   let C : Finset G.Vertex := c.supp.toFinset.map
-    (Function.Embedding.subtype U)
+    (Function.Embedding.subtype (· ∈ U))
   have hCne : C.Nonempty := by
     obtain ⟨z, hz⟩ := c.nonempty_supp
     exact ⟨z.1, Finset.mem_map.mpr ⟨z, Set.mem_toFinset.mpr hz, rfl⟩⟩

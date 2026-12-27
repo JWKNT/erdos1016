@@ -17,10 +17,10 @@ open Erdos1016.Proof.GraphicalCommonInformation
 
 local instance graphPropDecidable (p : Prop) : Decidable p := Classical.propDecidable p
 
-private def vertexUnit (G : PhysicalGraph) (v : G.Vertex) : G.Demand :=
+def vertexUnit (G : PhysicalGraph) (v : G.Vertex) : G.Demand :=
   fun w => if w = v then 1 else 0
 
-private def edgeUnit (G : PhysicalGraph) (e : G.Edge) : G.Word :=
+def edgeUnit (G : PhysicalGraph) (e : G.Edge) : G.Word :=
   fun f => if f = e then 1 else 0
 
 private theorem double_zero (x : F₂) : x + x = 0 := by
@@ -31,16 +31,13 @@ private theorem double_zero (x : F₂) : x + x = 0 := by
 
 noncomputable def physicalEdgeOfAdj (G : PhysicalGraph) {u v : G.Vertex}
     (h : G.toSimpleGraph.Adj u v) : G.Edge :=
-  Classical.choose (by
-    simpa [PhysicalGraph.toSimpleGraph, PhysicalGraph.selectedGraph] using h)
+  h.choose
 
 theorem physicalEdgeOfAdj_spec (G : PhysicalGraph) {u v : G.Vertex}
     (h : G.toSimpleGraph.Adj u v) :
     (G.src (physicalEdgeOfAdj G h) = u ∧ G.dst (physicalEdgeOfAdj G h) = v) ∨
       (G.src (physicalEdgeOfAdj G h) = v ∧ G.dst (physicalEdgeOfAdj G h) = u) := by
-  have hspec := Classical.choose_spec (by
-    simpa [PhysicalGraph.toSimpleGraph, PhysicalGraph.selectedGraph] using h)
-  simpa [physicalEdgeOfAdj] using hspec
+  exact h.choose_spec.2
 
 noncomputable def walkChain (G : PhysicalGraph) {u v : G.Vertex} :
     G.toSimpleGraph.Walk u v → G.Word
@@ -80,7 +77,7 @@ theorem walkChain_zero_on_incident_of_walkAvoidsVertex (G : PhysicalGraph)
         · subst e
           exact (hnot he).elim
         · have hEq' : e ≠ physicalEdgeOfAdj G hac := Ne.symm hEq
-          simp [edgeUnit, hEq']
+          simp [hEq']
       change edgeUnit G (physicalEdgeOfAdj G hac) e + walkChain G p e = 0
       rw [hunit, ih hp]
       simp
@@ -140,8 +137,8 @@ private theorem boundary_walkChain (G : PhysicalGraph) {u v : G.Vertex}
         · subst x
           have hba : b ≠ a := Ne.symm hab.ne
           dsimp [vertexUnit]
-          simp only [if_neg hba, if_pos]
-          simp only [zero_add, add_zero]
+          simp only [ite_eq_right hba, ite_eq_left]
+          simp only [zero_add]
           rw [← add_assoc, double_zero 1, zero_add]
         · simp [vertexUnit, hx]
       · rw [h.1, h.2]
@@ -150,7 +147,7 @@ private theorem boundary_walkChain (G : PhysicalGraph) {u v : G.Vertex}
         · subst x
           have hba : b ≠ a := Ne.symm hab.ne
           dsimp [vertexUnit]
-          simp only [if_neg hba, if_pos]
+          simp only [ite_eq_right hba, ite_eq_left]
           simp only [zero_add, add_zero]
           rw [← add_assoc, double_zero 1, zero_add]
         · simp [vertexUnit, hx]
@@ -398,20 +395,22 @@ private theorem rawLinkCoordinate_uAttachment (G : PhysicalGraph)
     rawLinkCoordinate G u v (edgeUnit G e) = componentLinkUnit G u v c := by
   classical
   ext i
+  rw [rawLinkCoordinate_edgeUnit]
   cases i with
   | inl d =>
       have hne' : d.1 ≠ e := fun h =>
         not_direct_of_u_attachment G u v hne d e x he h.symm
-      simp [rawLinkCoordinate_edgeUnit, componentLinkUnit, hne']
+      simp [componentLinkUnit, hne']
   | inr d =>
-      simp only [rawLinkCoordinate_edgeUnit, componentLinkUnit]
+      simp only [componentLinkUnit]
       rw [componentCutCondition_attachment_iff G u v c d e x he hx]
       by_cases hdc : d = c
-      · simp [hdc]
+      · simp [hdc]; rfl
       · have hsum : (Sum.inr d : LinkIndex G u v) ≠ Sum.inr c := by
           intro heq
           exact hdc (Sum.inr.inj heq)
-        simp [hdc, hsum]
+        simp [hdc]
+        exact hsum
 
 private theorem rawLinkCoordinate_vAttachment_zero (G : PhysicalGraph)
     (u v : G.Vertex) (hne : u ≠ v) (e : G.Edge) (y : DeletedVertex G u v)
@@ -420,14 +419,14 @@ private theorem rawLinkCoordinate_vAttachment_zero (G : PhysicalGraph)
     rawLinkCoordinate G u v (edgeUnit G e) = 0 := by
   classical
   ext i
+  rw [rawLinkCoordinate_edgeUnit]
   cases i with
   | inl d =>
       have hne' : d.1 ≠ e := fun h =>
         not_direct_of_v_attachment G u v hne d e y he h.symm
-      simp [rawLinkCoordinate_edgeUnit, hne']
+      exact ite_eq_right hne'
   | inr c =>
-      simp only [rawLinkCoordinate_edgeUnit]
-      exact if_neg (not_componentCut_of_v_attachment G u v hne c.1 e y he)
+      exact ite_eq_right (not_componentCut_of_v_attachment G u v hne c.1 e y he)
 
 def deletedGraphInc (G : PhysicalGraph) (u v : G.Vertex) :
     deletedGraph G u v →g G.toSimpleGraph where
@@ -480,14 +479,14 @@ private theorem rawLinkCoordinate_deletedEdge_zero (G : PhysicalGraph)
     rawLinkCoordinate G u v (edgeUnit G e) = 0 := by
   classical
   ext i
+  rw [rawLinkCoordinate_edgeUnit]
   cases i with
   | inl d =>
       have hne : d.1 ≠ e := fun h =>
         not_direct_of_deleted_endpoints G u v d e a b he h.symm
-      simp [rawLinkCoordinate_edgeUnit, hne]
+      exact ite_eq_right hne
   | inr c =>
-      simp only [rawLinkCoordinate_edgeUnit]
-      exact if_neg (not_componentCut_of_deleted_endpoints G u v c.1 e a b he)
+      exact ite_eq_right (not_componentCut_of_deleted_endpoints G u v c.1 e a b he)
 
 private theorem rawLinkCoordinate_walkChain_deleted (G : PhysicalGraph)
     (u v : G.Vertex) {a b : DeletedVertex G u v}
@@ -495,8 +494,7 @@ private theorem rawLinkCoordinate_walkChain_deleted (G : PhysicalGraph)
     rawLinkCoordinate G u v (walkChain G (p.map (deletedGraphInc G u v))) = 0 := by
   induction p with
   | nil =>
-      ext i
-      cases i <;> simp [walkChain, rawLinkCoordinate]
+      simp [walkChain]
   | @cons a b c hab p ih =>
       simp only [SimpleGraph.Walk.map, walkChain]
       rw [map_add (rawLinkCoordinate G u v), ih]
@@ -554,15 +552,15 @@ theorem componentLink_pathWord_exists (G : PhysicalGraph) (u v : G.Vertex)
   have hchain : walkChain G q =
       edgeUnit G first + walkChain G (p.map (deletedGraphInc G u v)) + edgeUnit G last := by
     dsimp [q, first, last]
-    simp only [walkChain, walkChain_append, add_zero]
-    abel
+    erw [walkChain, walkChain_append, walkChain, walkChain, add_zero, add_assoc]
+    rfl
   refine ⟨walkChain G q, boundary_walkChain G q, ?_⟩
   rw [hchain, map_add (rawLinkCoordinate G u v),
     map_add (rawLinkCoordinate G u v)]
   rw [rawLinkCoordinate_walkChain_deleted G u v p]
   rw [rawLinkCoordinate_uAttachment G u v hne c first x hfirst hx]
   rw [rawLinkCoordinate_vAttachment_zero G u v hne last y hlast]
-  simp [componentLinkUnit]
+  simp
 
 /-- The component-link path witness can be chosen to avoid any vertex outside
 its deleted component and distinct from its two endpoints. -/
@@ -610,8 +608,8 @@ theorem componentLink_pathWord_exists_avoiding (G : PhysicalGraph)
   have hchain : walkChain G q =
       edgeUnit G first + walkChain G (p.map (deletedGraphInc G u v)) + edgeUnit G last := by
     dsimp [q, first, last]
-    simp only [walkChain, walkChain_append, add_zero]
-    abel
+    erw [walkChain, walkChain_append, walkChain, walkChain, add_zero, add_assoc]
+    rfl
   have hxmem : x.1 ∈ componentVertices G u v c.1 := by
     simp only [componentVertices, Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨x.2, hx⟩
@@ -640,7 +638,7 @@ theorem componentLink_pathWord_exists_avoiding (G : PhysicalGraph)
     rw [rawLinkCoordinate_walkChain_deleted G u v p]
     rw [rawLinkCoordinate_uAttachment G u v hne c first x hfirst hx]
     rw [rawLinkCoordinate_vAttachment_zero G u v hne last y hlast]
-    simp [componentLinkUnit]
+    simp
   · intro e he
     exact walkChain_zero_on_incident_of_walkAvoidsVertex G w q hqAvoid e he
 
@@ -660,13 +658,11 @@ private theorem not_componentCut_of_directLink (G : PhysicalGraph)
         simpa [h.1, h.2] using hc.2
       simp [linkComponentVertices] at hv
 
-/-- The single-edge word for a direct link has exactly its direct-link bit. -/
-theorem directLink_pathWord_exists (G : PhysicalGraph) (u v : G.Vertex)
+private theorem directLink_edgeUnit (G : PhysicalGraph) (u v : G.Vertex)
     (hne : u ≠ v) (d : DirectLink G u v) :
-    ∃ w : G.Word,
-      G.boundary w = vertexUnit G u + vertexUnit G v ∧
-      rawLinkCoordinate G u v w = directLinkUnit G u v d := by
-  refine ⟨edgeUnit G d.1, ?_, ?_⟩
+    G.boundary (edgeUnit G d.1) = vertexUnit G u + vertexUnit G v ∧
+      rawLinkCoordinate G u v (edgeUnit G d.1) = directLinkUnit G u v d := by
+  constructor
   · rcases d.2 with h | h
     · simpa [vertexUnit, h.1, h.2] using boundary_edgeUnit G d.1
     · calc
@@ -675,22 +671,32 @@ theorem directLink_pathWord_exists (G : PhysicalGraph) (u v : G.Vertex)
         _ = vertexUnit G u + vertexUnit G v := add_comm _ _
   · classical
     ext i
+    rw [rawLinkCoordinate_edgeUnit]
     cases i with
     | inl d' =>
-        simp only [rawLinkCoordinate_edgeUnit, directLinkUnit]
         by_cases hd : d' = d
         · subst d'
-          simp
+          simp [directLinkUnit]
+          rfl
         · have hval : d'.1 ≠ d.1 := by
             intro hval
             exact hd (Subtype.ext hval)
           have hsum : (Sum.inl d' : LinkIndex G u v) ≠ Sum.inl d := by
             intro h
             exact hd (Sum.inl.inj h)
-          simp [hval, hsum, hd]
+          simp [directLinkUnit, hval]
+          exact hsum
     | inr c =>
-        simp [rawLinkCoordinate_edgeUnit, directLinkUnit,
+        simp [directLinkUnit,
           not_componentCut_of_directLink G u v hne c.1 d]
+
+/-- The single-edge word for a direct link has exactly its direct-link bit. -/
+theorem directLink_pathWord_exists (G : PhysicalGraph) (u v : G.Vertex)
+    (hne : u ≠ v) (d : DirectLink G u v) :
+    ∃ w : G.Word,
+      G.boundary w = vertexUnit G u + vertexUnit G v ∧
+      rawLinkCoordinate G u v w = directLinkUnit G u v d := by
+  exact ⟨edgeUnit G d.1, directLink_edgeUnit G u v hne d⟩
 
 /-- Every actual link has a physical path word with exactly its own bit. -/
 def linkUnitAssignment (G : PhysicalGraph) (u v : G.Vertex)
@@ -698,43 +704,14 @@ def linkUnitAssignment (G : PhysicalGraph) (u v : G.Vertex)
   fun j => if j = i then 1 else 0
 
 private theorem directLink_pathWord_exists_avoiding (G : PhysicalGraph)
-    (u v w : G.Vertex) (hwu : w ≠ u) (hwv : w ≠ v)
+    (u v w : G.Vertex) (hne : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
     (d : DirectLink G u v) :
     ∃ z : G.Word,
       G.boundary z = vertexUnit G u + vertexUnit G v ∧
       rawLinkCoordinate G u v z = directLinkUnit G u v d ∧
       ∀ e, G.incident e w → z e = 0 := by
-  refine ⟨edgeUnit G d.1, ?_, ?_, ?_⟩
-  · rcases d.2 with h | h
-    · simpa [vertexUnit, h.1, h.2] using boundary_edgeUnit G d.1
-    · calc
-        G.boundary (edgeUnit G d.1) = vertexUnit G v + vertexUnit G u := by
-          simpa [vertexUnit, h.1, h.2] using boundary_edgeUnit G d.1
-        _ = vertexUnit G u + vertexUnit G v := add_comm _ _
-  · classical
-    ext i
-    cases i with
-    | inl d' =>
-        simp only [rawLinkCoordinate_edgeUnit, directLinkUnit]
-        by_cases hd : d' = d
-        · subst d'
-          simp
-        · have hval : d'.1 ≠ d.1 := by
-            intro hval
-            exact hd (Subtype.ext hval)
-          have hsum : (Sum.inl d' : LinkIndex G u v) ≠ Sum.inl d := by
-            intro h
-            exact hd (Sum.inl.inj h)
-          simp [hval, hsum, hd]
-    | inr c =>
-        have hne : u ≠ v := by
-          intro h
-          subst v
-          rcases d.2 with h' | h'
-          · exact G.noLoops d.1 (h'.1.trans h'.2.symm)
-          · exact G.noLoops d.1 (h'.1.trans h'.2.symm)
-        simp [rawLinkCoordinate_edgeUnit, directLinkUnit,
-          not_componentCut_of_directLink G u v hne c.1 d]
+  obtain ⟨hb, hc⟩ := directLink_edgeUnit G u v hne d
+  refine ⟨edgeUnit G d.1, hb, hc, ?_⟩
   · intro e he
     have hnot : ¬ G.incident d.1 w := by
       intro h
@@ -759,10 +736,10 @@ theorem link_pathWord_exists (G : PhysicalGraph) (u v : G.Vertex)
   cases i with
   | inl d =>
       obtain ⟨w, hb, hc⟩ := directLink_pathWord_exists G u v hne d
-      exact ⟨w, hb, by simpa [linkUnitAssignment, directLinkUnit] using hc⟩
+      exact ⟨w, hb, hc⟩
   | inr c =>
       obtain ⟨w, hb, hc⟩ := componentLink_pathWord_exists G u v hne c
-      exact ⟨w, hb, by simpa [linkUnitAssignment, componentLinkUnit] using hc⟩
+      exact ⟨w, hb, hc⟩
 
 /-- Every link other than the component containing `w` has a unit path
 witness avoiding `w`. -/
@@ -779,21 +756,21 @@ theorem link_pathWord_exists_avoiding (G : PhysicalGraph) (u v w : G.Vertex)
   cases i with
   | inl d =>
       obtain ⟨z, hb, hc, hz⟩ :=
-        directLink_pathWord_exists_avoiding G u v w hwu hwv d
-      exact ⟨z, hb, by simpa [linkUnitAssignment, directLinkUnit] using hc, hz⟩
+        directLink_pathWord_exists_avoiding G u v w hne hwu hwv d
+      exact ⟨z, hb, hc, hz⟩
   | inr c =>
       have hck : (Sum.inr c : LinkIndex G u v) ≠ k := by
         intro h
-        exact hik (by simpa using h)
+        exact hik h
       obtain ⟨z, hb, hc, hz⟩ :=
         componentLink_pathWord_exists_avoiding G u v w hne hwu hwv c (hcomp c hck)
-      exact ⟨z, hb, by simpa [linkUnitAssignment, componentLinkUnit] using hc, hz⟩
+      exact ⟨z, hb, hc, hz⟩
 
 /-- Pair-link path witnesses away from the component containing `w` give a
 cycle with the desired pair coordinates that avoids `w`. -/
 theorem pairLink_cycleWord_exists_avoiding (G : PhysicalGraph)
     (u v w : G.Vertex) (hne : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
-    (k i j : LinkIndex G u v) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
+    (k i j : LinkIndex G u v) (_hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
     (hcomp : ∀ c : ComponentLink G u v,
       (Sum.inr c : LinkIndex G u v) ≠ k →
         w ∉ componentVertices G u v c.1) :

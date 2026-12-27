@@ -34,7 +34,9 @@ theorem asMultigraph_selectedDegree (x : G.Word) (v : G.Vertex) :
     exact G.noLoops e
       ((Finset.mem_filter.mp hs).2.2.trans (Finset.mem_filter.mp ht).2.2.symm)
   have hs : (asMultigraph G).selectedDegree x v = S.card + T.card := by
-    simp only [FiniteMultiGraph.selectedDegree, asMultigraph, Finset.filter_filter]
+    unfold FiniteMultiGraph.selectedDegree
+    dsimp only
+    erw [Finset.filter_filter, Finset.filter_filter]
     rfl
   rw [hs, ← Finset.card_union_of_disjoint hd]
   unfold PhysicalGraph.selectedDegree
@@ -100,19 +102,19 @@ theorem asMultigraph_isCycleWord_iff (x : G.Word) :
   · intro hx
     refine ⟨hx.1, ?_, ?_⟩
     · intro v
-      rw [asMultigraph_selectedDegree G]
+      erw [asMultigraph_selectedDegree G]
       by_cases hv : v ∈ G.usedVertices x
       · exact Or.inr (hx.2.2.2 v hv)
       · exact Or.inl (selectedDegree_zero_of_not_used x v hv)
     · intro u v hu hv
-      rw [asMultigraph_selectedDegree G] at hu hv
+      erw [asMultigraph_selectedDegree G] at hu hv
       have hu' := (usedVertices_iff_selectedDegree_pos G x u).2 hu
       have hv' := (usedVertices_iff_selectedDegree_pos G x v).2 hv
       have hp := hx.2.2.1.preconnected ⟨u, hu'⟩ ⟨v, hv'⟩
       let incl : (G.selectedGraph x).induce (↑(G.usedVertices x) : Set G.Vertex) →g
           G.selectedGraph x :=
         { toFun := Subtype.val, map_rel' := fun h => h }
-      rw [asMultigraph_selectedGraph G]
+      erw [asMultigraph_selectedGraph G]
       exact hp.map incl
 
 def physicalCycleEquiv : G.CycleWord ≃

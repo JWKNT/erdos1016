@@ -38,7 +38,7 @@ theorem induced_unprotected_isAcyclic
   let f : D ↪g G.toSimpleGraph := @SimpleGraph.Embedding.induce G.Vertex G.toSimpleGraph U
   let c := p.map f.toHom
   have hc : c.IsCycle :=
-    (SimpleGraph.Walk.map_isCycle_iff_of_injective f.injective).2 hp
+    (SimpleGraph.Walk.isCycle_map_iff_of_injective f.injective).2 hp
   let C : Finset G.Vertex := c.support.toFinset
   have hC : C.Nonempty := ⟨f.toHom u, by
     exact List.mem_toFinset.mpr c.start_mem_support⟩
@@ -90,7 +90,7 @@ theorem induced_unprotected_isAcyclic
   have hbC : b ∈ C := by
     have hraw : c.toSubgraph.Adj a b := by
       simpa [K, SimpleGraph.Subgraph.spanningCoe_adj] using hadjK
-    have hvert := c.toSubgraph.edge_vert (v := b) (w := a) (c.toSubgraph.symm hraw)
+    have hvert := c.toSubgraph.edge_vert (v := b) (w := a) hraw.symm
     exact List.mem_toFinset.mpr ((SimpleGraph.Walk.mem_verts_toSubgraph c).1 hvert)
   exact hb hbC
 

@@ -51,8 +51,8 @@ private theorem n_le_edgeCount_of_pancyclic {n : ℕ}
     simp
   obtain ⟨_, p, hp, hlen⟩ := hcycle
   have hcard : p.length ≤ Fintype.card G.edgeSet := by
-    have h := hp.isTrail.length_le_card_edgeFinset
-    simpa using h
+    rw [← SimpleGraph.edgeFinset_card]
+    exact hp.isTrail.length_le_card_edgeFinset
   rw [hlen] at hcard
   rw [← edgeCount_eq_ncard G]
   exact hcard
@@ -60,8 +60,8 @@ private theorem n_le_edgeCount_of_pancyclic {n : ℕ}
 private theorem pancyclicEdgeCounts_nonempty (n : ℕ) :
     (CommunityStatement.pancyclicEdgeCounts n).Nonempty := by
   classical
-  refine ⟨(completeGraph (Fin n)).edgeSet.ncard, ?_⟩
-  exact ⟨completeGraph (Fin n),
+  refine ⟨(SimpleGraph.completeGraph (Fin n)).edgeSet.ncard, ?_⟩
+  exact ⟨SimpleGraph.completeGraph (Fin n),
     (completeGraph_isPancyclic n), rfl⟩
 
 /-- For `n ≥ 3`, the two natural-valued extremal minima differ only by the

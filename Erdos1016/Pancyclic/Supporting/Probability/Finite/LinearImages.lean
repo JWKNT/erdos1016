@@ -1,5 +1,9 @@
 module
 
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.FieldTheory.Finiteness
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Erdos1016.Pancyclic.Supporting.Probability.Finite.Counting
 
 @[expose] public section

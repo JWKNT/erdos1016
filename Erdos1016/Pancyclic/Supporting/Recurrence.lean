@@ -342,7 +342,7 @@ private theorem near_of_density (T : Trace G n) {t k : ℕ} (htk : t ≤ k)
       rw [Trace.q, pow_sub₀ _ (by norm_num) htk, div_eq_mul_inv]; ring
     _ ≤ (2 * T.q (k+1) - T.q k) * 2 ^ k := mul_le_mul_of_nonneg_right h (by positivity)
     _ = _ := by
-      rw [Trace.P, Finset.card_sdiff hm, Nat.cast_sub (Finset.card_le_card hm)]
+      rw [Trace.P, Finset.card_sdiff_of_subset hm, Nat.cast_sub (Finset.card_le_card hm)]
       simp only [Trace.q, Trace.M, Nat.cast_add, Nat.cast_one, pow_succ]
       field_simp
       ring
@@ -489,7 +489,7 @@ private theorem rank_bound (T : Trace G n) (hn : 3 ≤ n)
     gcongr
     linarith
   rw [Trace.q, div_le_div_iff₀ (by positivity) (by positivity), mul_comm _ (2 ^ j)] at hq
-  have hpred := Nat.pow_pred_clog_lt_self (by decide : 1 < 2) (show 1 < n by omega)
+  have hpred := Nat.pow_pred_clog_lt_self 2 (show 1 < n by omega)
   have hpow : 2 ^ (j + (Nat.clog 2 n - 1)) < 2 ^ (T.f + 5) := by
     rw [pow_add, pow_add, mul_comm (2 ^ T.f)]
     apply lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_left (hpred.trans_le hnM) (by positivity))

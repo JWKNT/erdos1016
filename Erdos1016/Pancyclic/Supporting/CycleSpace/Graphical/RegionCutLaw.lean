@@ -48,12 +48,15 @@ def cutIncidenceEquiv (q : Q) :
     simp
   right_inv e := by
     apply Subtype.ext
-    simp
+    exact (edgeEquiv G fiber).apply_symm_apply e.1
 
 theorem cutSizeAt_quotient (q : Q) :
     cutSizeAt (quotient G fiber) (vertexEquiv q) = fiberCutSize G fiber q := by
-  rw [← cutIncidence_card, ← Nat.card_eq_fintype_card]
-  exact (Nat.card_congr (cutIncidenceEquiv G fiber q)).symm
+  have hc (M : FiniteMultiGraph) (v : M.Vertex) :
+      Nat.card (CutIncidence M v) = cutSizeAt M v := by
+    rw [Nat.card_eq_fintype_card, cutIncidence_card]
+  exact (hc (quotient G fiber) (vertexEquiv q)).symm.trans
+    (Nat.card_congr (cutIncidenceEquiv G fiber q)).symm
 
 def FiberZeroCut (q : Q) (x : G.CycleSpace) : Prop :=
   ∀ e : FiberCutIncidence G fiber q, x.1 e.1 = 0
@@ -66,8 +69,8 @@ theorem fiberZeroCut_iff (q : Q) (x : G.CycleSpace) :
   · intro h e
     exact h ((cutIncidenceEquiv G fiber q).symm e)
   · intro h e
-    have he := h (cutIncidenceEquiv G fiber q e)
-    simpa [cutIncidenceEquiv, project, projectWord] using he
+    obtain ⟨d, rfl⟩ := (cutIncidenceEquiv G fiber q).symm.surjective e
+    exact h d
 
 /-- Uniform contraction preserves the full joint law of any collection of
 region-cut indicators. -/

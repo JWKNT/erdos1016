@@ -37,8 +37,10 @@ theorem vertex_mem (v : (graph G R hloop hsimple).Vertex) :
 def regionEquiv (A : Finset G.Vertex) (hAR : A ⊆ R) :
     region G R hloop hsimple A ≃ A where
   toFun v := ⟨vertex G R hloop hsimple v.1, (mem_region G R hloop hsimple A v).mp v.2⟩
-  invFun v := ⟨vertexEquiv G R ⟨v.1, hAR v.2⟩, by simp [v.2]⟩
-  left_inv v := by apply Subtype.ext; simp [vertex]
+  invFun v := ⟨vertexEquiv G R ⟨v.1, hAR v.2⟩, by
+    apply (mem_region G R hloop hsimple A _).mpr
+    simpa [vertex] using v.2⟩
+  left_inv v := Subtype.ext ((vertexEquiv G R).apply_symm_apply v.1)
   right_inv v := by apply Subtype.ext; simp
 
 theorem region_card (A : Finset G.Vertex) (hAR : A ⊆ R) :
@@ -59,9 +61,9 @@ def cutEquiv (A : Finset G.Vertex) (hcut : G.cutEdges A ⊆ G.internalEdges R) :
     (graph G R hloop hsimple).cutEdges (region G R hloop hsimple A) ≃ G.cutEdges A where
   toFun e := ⟨edge G R hloop hsimple e.1, (mem_cut_iff G R hloop hsimple A e).mp e.2⟩
   invFun e := ⟨edgeEquiv G R ⟨e.1, hcut e.2⟩, by
-    rw [mem_cut_iff]
+    apply (mem_cut_iff G R hloop hsimple A _).mpr
     simpa [edge] using e.2⟩
-  left_inv e := by apply Subtype.ext; simp [edge]
+  left_inv e := Subtype.ext ((edgeEquiv G R).apply_symm_apply e.1)
   right_inv e := by apply Subtype.ext; simp [edge]
 
 theorem cut_card_eq (A : Finset G.Vertex) (hcut : G.cutEdges A ⊆ G.internalEdges R) :

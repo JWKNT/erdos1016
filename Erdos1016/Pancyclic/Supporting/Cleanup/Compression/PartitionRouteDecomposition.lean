@@ -66,6 +66,7 @@ def corridorRouteSystem (D : CorridorPartition G P₀ W)
     rw [hboundary]
     ext v
     simp [C, corridorAuxGraph, endpointDemand, oneEdgeGraph]
+    congr 2
   · intro e f hef
     have hget : Function.Injective (corridorFamily D).get :=
       (List.nodup_iff_injective_get).mp (Finset.nodup_toList D.corridors.toFinset)
@@ -83,7 +84,9 @@ def corridorRouteSystem (D : CorridorPartition G P₀ W)
     | cons p ps =>
       refine ⟨p, ?_⟩
       rw [PhysicalCorridor.support]
-      exact List.mem_toFinset.mpr (by simp [he])
+      apply List.mem_toFinset.mpr
+      rw [he]
+      exact .head _
 
 
 

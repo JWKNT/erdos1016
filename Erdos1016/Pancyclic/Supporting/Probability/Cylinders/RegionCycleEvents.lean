@@ -153,8 +153,10 @@ theorem regionCycleEvent_density (G : FiniteMultiGraph) (U : Finset G.Vertex) :
       fun x => G.restrictInternal U x ≠ 0 := by
     funext x
     exact propext (G.restrictInternal_ne_zero_iff U x).symm
-  rw [he, density_surjective_linear (G.restrictInternal U)
-    (G.restrictInternal_surjective U) (fun y => y ≠ 0), Finite.density_ne_zero]
+  have hpush := density_surjective_linear (K := F₂)
+    (M := G.zeroCutSpace U) (N := G.internalCycleSpace U) (G.restrictInternal U)
+    (G.restrictInternal_surjective U) (fun y => y ≠ 0)
+  rw [he, hpush, Finite.density_ne_zero]
   exact mul_comm _ _
 
 theorem internal_vanish_on_disjoint (G : FiniteMultiGraph) (U V : Finset G.Vertex)
@@ -230,8 +232,11 @@ theorem regionCycleEvent_pair_density (G : FiniteMultiGraph) (U V : Finset G.Ver
     funext x
     exact propext (and_congr (G.restrictInternal_ne_zero_iff U ⟨x.1, x.2.1⟩).symm
       (G.restrictInternal_ne_zero_iff V ⟨x.1, x.2.2⟩).symm)
-  rw [hrestr, density_surjective_linear (G.restrictInternalPair U V)
-    (G.restrictInternalPair_surjective U V hUV) (fun y => y.1 ≠ 0 ∧ y.2 ≠ 0),
+  have hpush := density_surjective_linear (K := F₂)
+    (M := ↥(G.zeroCutSpace U ⊓ G.zeroCutSpace V))
+    (N := G.internalCycleSpace U × G.internalCycleSpace V) (G.restrictInternalPair U V)
+    (G.restrictInternalPair_surjective U V hUV) (fun y => y.1 ≠ 0 ∧ y.2 ≠ 0)
+  rw [hrestr, hpush,
     Finite.density_prod_and (fun a : G.internalCycleSpace U => a ≠ 0)
       (fun b : G.internalCycleSpace V => b ≠ 0),
     Finite.density_ne_zero, Finite.density_ne_zero]

@@ -188,7 +188,7 @@ theorem nonreal_quadratic_normSq_le_two
   have hn : α * Complex.normSq z = γ := by
     change α * (z.re * z.re + z.im * z.im) = γ
     nlinarith only [hr]
-  apply (mul_le_mul_left hα).1
+  apply (mul_le_mul_iff_right₀ hα).1
   rw [hn]
   nlinarith [hγ]
 

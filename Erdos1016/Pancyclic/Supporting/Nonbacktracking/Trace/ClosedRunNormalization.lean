@@ -134,7 +134,6 @@ theorem reducedClosedRunMass_prefix_le_two_L_traceMass (L : ℕ) :
                 ((2 * (ell : ℝ)) * (2 : ℝ) ^ ell)) =
             (closedRunCount G ell : ℝ) / (2 : ℝ) ^ ell := by
         field_simp [ne_of_gt hellpos]
-        ring
       rw [← heq]
       exact mul_le_mul_of_nonneg_right hfactor htracepos
     exact hnorm.trans hscale

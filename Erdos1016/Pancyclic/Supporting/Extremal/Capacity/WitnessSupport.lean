@@ -11,9 +11,9 @@ noncomputable section
 open scoped BigOperators
 namespace Erdos1016
 
-private theorem boundary_eq_selectedDegree_cast (G : PhysicalGraph) (x : G.Word)
+theorem boundary_eq_selectedDegree_cast (G : PhysicalGraph) (x : G.Word)
     (v : G.Vertex) : G.boundary x v = (G.selectedDegree x v : F₂) := by
-  have binary (a : F₂) : a = 0 ∨ a = 1 := by fin_cases a <;> simp
+  have binary (a : F₂) : a = 0 ∨ a = 1 := by fin_cases a <;> first | left; rfl | right; rfl
   change (∑ e, ((if G.src e = v then x e else 0) +
     (if G.dst e = v then x e else 0))) = _
   unfold PhysicalGraph.selectedDegree
@@ -25,8 +25,8 @@ private theorem boundary_eq_selectedDegree_cast (G : PhysicalGraph) (x : G.Word)
   rcases binary (x e) with hx | hx
   · simp [hx]
   · by_cases hs : G.src e = v <;> by_cases hd : G.dst e = v
-    all_goals try simp [hx, hs, hd, PhysicalGraph.incident]
-    all_goals exact False.elim (G.noLoops e (hs.trans hd.symm))
+    all_goals simp [hx, hs, hd, PhysicalGraph.incident]
+    exact False.elim (G.noLoops e (hs.trans hd.symm))
 
 /-- Edge set in the union of a finite family of cycle supports. -/
 def witnessSupportEdges (G : PhysicalGraph) (F : Finset G.CycleWord) : Finset G.Edge :=
@@ -81,6 +81,12 @@ def restrictWitness (G : PhysicalGraph) (F : Finset G.CycleWord)
     restrictWitness G F C e =
       C.1 (((Finset.equivFin (witnessSupportEdges G F)).symm e).1) := rfl
 
+theorem restrictWitness_on_support (G : PhysicalGraph) (F : Finset G.CycleWord)
+    (C : G.CycleWord) (e : G.Edge) (hm : e ∈ witnessSupportEdges G F) :
+    restrictWitness G F C ((witnessSupportEdges G F).equivFin ⟨e, hm⟩) = C.1 e := by
+  rw [restrictWitness_edge G F C ((witnessSupportEdges G F).equivFin ⟨e, hm⟩)]
+  simp
+
 /-- The restricted word remains nonzero: every nonzero host edge of a witness
 is included in the support graph. -/
 theorem restrictWitness_ne_zero (G : PhysicalGraph) (F : Finset G.CycleWord)
@@ -97,8 +103,7 @@ theorem restrictWitness_ne_zero (G : PhysicalGraph) (F : Finset G.CycleWord)
   have hm := witnessSupport_edge_mem G F hC
     (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
   let ew : (witnessSupportGraph G F).Edge := (Finset.equivFin (witnessSupportEdges G F)) ⟨e, hm⟩
-  have hval : restrictWitness G F C ew = C.1 e := by
-    simp [restrictWitness, ActualSubgraph.restrict, witnessSupportSubgraph, ew]
+  have hval : restrictWitness G F C ew = C.1 e := restrictWitness_on_support G F C e hm
   rw [hz] at hval
   exact he (hval.symm.trans (by simp))
 
@@ -123,8 +128,7 @@ theorem restrictWitness_selectedGraph (G : PhysicalGraph) (F : Finset G.CycleWor
           (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
       let q : (witnessSupportGraph G F).Edge :=
         (Finset.equivFin (witnessSupportEdges G F)) ⟨e, hes⟩
-      exact ⟨q, by simpa [restrictWitness, ActualSubgraph.restrict,
-        witnessSupportSubgraph, q] using he,
+      exact ⟨q, by rw [restrictWitness_on_support G F C e hes]; exact he,
         Or.inl ⟨by simpa [witnessSupportGraph, q] using h.1,
           by simpa [witnessSupportGraph, q] using h.2⟩⟩
     · have hes : e ∈ witnessSupportEdges G F :=
@@ -132,8 +136,7 @@ theorem restrictWitness_selectedGraph (G : PhysicalGraph) (F : Finset G.CycleWor
           (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
       let q : (witnessSupportGraph G F).Edge :=
         (Finset.equivFin (witnessSupportEdges G F)) ⟨e, hes⟩
-      exact ⟨q, by simpa [restrictWitness, ActualSubgraph.restrict,
-        witnessSupportSubgraph, q] using he,
+      exact ⟨q, by rw [restrictWitness_on_support G F C e hes]; exact he,
         Or.inr ⟨by simpa [witnessSupportGraph, q] using h.1,
           by simpa [witnessSupportGraph, q] using h.2⟩⟩
 
@@ -143,13 +146,13 @@ theorem restrictWitness_usedVertices (G : PhysicalGraph) (F : Finset G.CycleWord
     (witnessSupportGraph G F).usedVertices (restrictWitness G F C) =
       G.usedVertices C.1 := by
   classical
-  ext v
-  change v ∈ Finset.univ.filter
-      (fun v => ∃ e : (witnessSupportGraph G F).Edge,
-        restrictWitness G F C e ≠ 0 ∧ (witnessSupportGraph G F).incident e v) ↔
-    v ∈ Finset.univ.filter
-      (fun v => ∃ e : G.Edge, C.1 e ≠ 0 ∧ G.incident e v)
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  apply Finset.ext
+  intro v
+  have hu (H : PhysicalGraph) (x : H.Word) (v : H.Vertex) :
+      v ∈ H.usedVertices x ↔ ∃ e, x e ≠ 0 ∧ H.incident e v := by
+    unfold PhysicalGraph.usedVertices
+    rw [Finset.mem_filter, and_iff_right (Finset.mem_univ _)]
+  erw [hu _ _ v, hu G _ v]
   constructor
   · rintro ⟨e, he, h | h⟩
     · let q := ((Finset.equivFin (witnessSupportEdges G F)).symm e).1
@@ -164,16 +167,14 @@ theorem restrictWitness_usedVertices (G : PhysicalGraph) (F : Finset G.CycleWord
           (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
       let q : (witnessSupportGraph G F).Edge :=
         (Finset.equivFin (witnessSupportEdges G F)) ⟨e, hes⟩
-      exact ⟨q, by simpa [restrictWitness, ActualSubgraph.restrict,
-        witnessSupportSubgraph, q] using he,
+      exact ⟨q, by rw [restrictWitness_on_support G F C e hes]; exact he,
         Or.inl (by simpa [witnessSupportGraph, q] using h)⟩
     · have hes : e ∈ witnessSupportEdges G F :=
         witnessSupport_edge_mem G F hC
           (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
       let q : (witnessSupportGraph G F).Edge :=
         (Finset.equivFin (witnessSupportEdges G F)) ⟨e, hes⟩
-      exact ⟨q, by simpa [restrictWitness, ActualSubgraph.restrict,
-        witnessSupportSubgraph, q] using he,
+      exact ⟨q, by rw [restrictWitness_on_support G F C e hes]; exact he,
         Or.inr (by simpa [witnessSupportGraph, q] using h)⟩
 
 /-- The edge-degree of the restricted word agrees with the host degree. -/
@@ -189,8 +190,7 @@ theorem restrictWitness_selectedDegree (G : PhysicalGraph) (F : Finset G.CycleWo
       {e : G.Edge // C.1 e ≠ 0 ∧ G.incident e v} := fun e =>
     ⟨D.edgeMap e.1, by
       constructor
-      · simpa [y, restrictWitness, D, ActualSubgraph.restrict,
-          witnessSupportSubgraph] using e.2.1
+      · exact e.2.1
       · rcases e.2.2 with h | h
         · exact Or.inl (D.src_commutes e.1 |>.symm.trans h)
         · exact Or.inr (D.dst_commutes e.1 |>.symm.trans h)⟩
@@ -198,18 +198,15 @@ theorem restrictWitness_selectedDegree (G : PhysicalGraph) (F : Finset G.CycleWo
     constructor
     · intro a b hab
       apply Subtype.ext
-      apply (Finset.equivFin (witnessSupportEdges G F)).symm.injective
-      apply Subtype.ext
-      have hmap := congrArg Subtype.val hab
-      simpa [D, witnessSupportSubgraph] using hmap
+      have eq := congrArg Subtype.val hab
+      exact D.edgeMap.injective eq
     · intro e
       have hes : e.1 ∈ witnessSupportEdges G F :=
         witnessSupport_edge_mem G F hC
           (Finset.mem_filter.mpr ⟨Finset.mem_univ _, e.2.1⟩)
       let q : W.Edge := (Finset.equivFin (witnessSupportEdges G F)) ⟨e.1, hes⟩
       refine ⟨⟨q, ?_, ?_⟩, ?_⟩
-      · simpa [y, restrictWitness, D, ActualSubgraph.restrict,
-          witnessSupportSubgraph, q] using e.2.1
+      · exact fun h => e.2.1 ((restrictWitness_on_support G F C e.1 hes).symm.trans h)
       · rcases e.2.2 with h | h
         · exact Or.inl (by simpa [W, witnessSupportGraph, q] using h)
         · exact Or.inr (by simpa [W, witnessSupportGraph, q] using h)
@@ -238,25 +235,20 @@ theorem restrictWitness_wordLength (G : PhysicalGraph) (F : Finset G.CycleWord)
   let D := witnessSupportSubgraph G F
   let y := restrictWitness G F C
   let f : {e : W.Edge // y e ≠ 0} → {e : G.Edge // C.1 e ≠ 0} := fun e =>
-    ⟨D.edgeMap e.1, by
-      simpa [y, restrictWitness, D, ActualSubgraph.restrict,
-        witnessSupportSubgraph] using e.2⟩
+    ⟨D.edgeMap e.1, e.2⟩
   have hf : Function.Bijective f := by
     constructor
     · intro a b hab
       apply Subtype.ext
-      apply (Finset.equivFin (witnessSupportEdges G F)).symm.injective
-      apply Subtype.ext
-      have hmap := congrArg Subtype.val hab
-      simpa [D, witnessSupportSubgraph] using hmap
+      have eq := congrArg Subtype.val hab
+      exact D.edgeMap.injective eq
     · intro e
       have hes : e.1 ∈ witnessSupportEdges G F :=
         witnessSupport_edge_mem G F hC
           (Finset.mem_filter.mpr ⟨Finset.mem_univ _, e.2⟩)
       let q : W.Edge := (Finset.equivFin (witnessSupportEdges G F)) ⟨e.1, hes⟩
       refine ⟨⟨q, ?_⟩, ?_⟩
-      · simpa [y, restrictWitness, D, ActualSubgraph.restrict,
-          witnessSupportSubgraph, q] using e.2
+      · exact fun h => e.2 ((restrictWitness_on_support G F C e.1 hes).symm.trans h)
       · apply Subtype.ext
         change ((Finset.equivFin (witnessSupportEdges G F)).symm q).1 = e.1
         simp [q]
@@ -273,19 +265,17 @@ theorem restrictWitness_wordLength (G : PhysicalGraph) (F : Finset G.CycleWord)
 /-- A selected witness cycle transports to a cycle word on its support graph. -/
 def restrictWitnessCycle (G : PhysicalGraph) (F : Finset G.CycleWord)
     {C : G.CycleWord} (hC : C ∈ F) : (witnessSupportGraph G F).CycleWord := by
-  let W := witnessSupportGraph G F
-  let y := restrictWitness G F C
-  refine ⟨y, ?_⟩
+  refine ⟨restrictWitness G F C, ?_⟩
   refine ⟨restrictWitness_ne_zero G F hC, ?_, ?_, ?_⟩
   · funext v
-    rw [boundary_eq_selectedDegree_cast, restrictWitness_selectedDegree G F hC,
+    erw [boundary_eq_selectedDegree_cast, restrictWitness_selectedDegree G F hC v,
       ← boundary_eq_selectedDegree_cast]
     exact congrArg (fun b : G.Demand => b v) C.2.2.1
   · rw [restrictWitness_selectedGraph G F hC,
       restrictWitness_usedVertices G F hC]
     exact C.2.2.2.1
   · intro v hv
-    rw [restrictWitness_selectedDegree G F hC]
+    rw [restrictWitness_selectedDegree G F hC v]
     have hv' : v ∈ G.usedVertices C.1 := by
       rw [← restrictWitness_usedVertices G F hC]
       exact hv

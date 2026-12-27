@@ -56,11 +56,14 @@ theorem cubicVertices_nonempty (hconn : G.IsConnected)
     omega
   have hdegree (v : (asMultigraph G).Vertex) : (asMultigraph G).degree v = 2 := by
     change (asMultigraph G).selectedDegree (fun _ => 1) v = 2
-    rw [asMultigraph_selectedDegree]
+    erw [asMultigraph_selectedDegree]
     exact htwo v
   have hsum : 2 * G.vertexCount = 2 * G.edgeCount := by
     calc
-      _ = ∑ _v : (asMultigraph G).Vertex, (2 : ℕ) := by simp [asMultigraph, Nat.mul_comm]
+      _ = ∑ _v : (asMultigraph G).Vertex, (2 : ℕ) := by
+        rw [Finset.sum_const, smul_eq_mul, Finset.card_univ, Nat.mul_comm]
+        change G.vertexCount * 2 = Fintype.card (Fin G.vertexCount) * 2
+        rw [Fintype.card_fin]
       _ = ∑ v : (asMultigraph G).Vertex, (asMultigraph G).degree v := by simp [hdegree]
       _ = _ := (asMultigraph G).sum_degree
   have hc : (asMultigraph G).toSimpleGraph.Connected := by

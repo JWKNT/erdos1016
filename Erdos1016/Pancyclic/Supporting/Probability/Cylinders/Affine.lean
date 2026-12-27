@@ -1,5 +1,9 @@
 module
 
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.FieldTheory.Finiteness
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Erdos1016.Pancyclic.Supporting.Probability.Finite.Counting
 
 @[expose] public section
@@ -28,7 +32,7 @@ variable {W : Type*} [AddCommGroup W] [Module F₂ W] [FiniteDimensional F₂ W]
 
 noncomputable instance dualFintype : Fintype (Module.Dual F₂ W) := by
   classical
-  exact Fintype.ofEquiv W (Basis.toDualEquiv (Basis.ofVectorSpace F₂ W))
+  exact Fintype.ofEquiv W (Module.Basis.toDualEquiv (Module.Basis.ofVectorSpace F₂ W))
 
 /-- Points satisfying a prescribed linear functional assignment on `L`. -/
 def Cylinder (L : Submodule F₂ W) (a : Module.Dual F₂ L) :
@@ -138,7 +142,7 @@ theorem cylinder_probability (L : Submodule F₂ W) (a : Module.Dual F₂ L) :
     rw [← pow_add, hker]
   have hden : (2 : ℝ) ^ Module.finrank F₂ W ≠ 0 := by positivity
   have hsub : (2 : ℝ) ^ Module.finrank F₂ L ≠ 0 := by positivity
-  field_simp
-  nlinarith
+  push_cast
+  exact (div_eq_div_iff hden hsub).2 (by rw [one_mul]; exact hpow)
 
 end Erdos1016.Proof.AffineCylinders

@@ -47,9 +47,8 @@ theorem one_length_suffix_mass_le
     congr 1
   have hright : ((3 / 2 : ℝ) * (1 / 2 : ℝ) ^ s) *
       (2 : ℝ) ^ a = 3 * (2 : ℝ) ^ (a - s - 1) := by
-    rw [← hpow, pow_succ]
+    rw [← hpow, pow_succ, div_pow, one_pow]
     field_simp
-    ring
   have hmass : (count : ℝ) / (2 : ℝ) ^ a ≤
       (3 / 2 : ℝ) * (1 / 2 : ℝ) ^ s := by
     apply (div_le_iff₀ hp).2

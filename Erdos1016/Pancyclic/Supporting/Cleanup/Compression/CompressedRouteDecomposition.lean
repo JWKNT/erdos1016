@@ -119,7 +119,7 @@ def compressedCorridorRouteSystem (D : CorridorPartition G P₀ W)
       (hnonempty (corridorAt D e) (corridorAt_mem D e))
     exact ⟨p, by rw [PhysicalCorridor.support]; exact List.mem_toFinset.mpr hp⟩
 
-private theorem corridorAt_internal_degree_two (D : CorridorPartition G P₀ W)
+theorem corridorAt_internal_degree_two (D : CorridorPartition G P₀ W)
     (e : Fin (corridorFamily D).length) :
     InternalVerticesDegreeTwo (corridorAt D e) := by
   intro i

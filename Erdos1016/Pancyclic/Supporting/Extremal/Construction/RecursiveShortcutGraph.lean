@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.RecursiveCycleIntervals
 public import Erdos1016.Pancyclic.Supporting.Extremal.Construction.ShortcutCycleEmbedding
 public import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -68,7 +69,7 @@ theorem recursiveShortcutExtraEdges_card_le (n k : ℕ)
         exact Finset.card_image_le.trans (List.toFinset_card_le _)
     _ = k + (recursiveClosureLevels k).length + 1 := by simp [Nat.add_assoc]
 
-private theorem recursiveSegmentChord_mem (n k i : ℕ) (hn : shortcutSize k + 1 ≤ n)
+theorem recursiveSegmentChord_mem (n k i : ℕ) (hn : shortcutSize k + 1 ≤ n)
     (hi : i < k) :
     s(cyclePosition n (shortcutBoundary i) (by omega),
       cyclePosition n (shortcutBoundary (i + 1)) (by omega)) ∈
@@ -81,7 +82,7 @@ private theorem recursiveSegmentChord_mem (n k i : ℕ) (hn : shortcutSize k + 1
   refine ⟨i, Finset.mem_range.mpr hi, ?_⟩
   rfl
 
-private theorem recursiveCloseChord_mem (n k m : ℕ) (hn : shortcutSize k + 1 ≤ n)
+theorem recursiveCloseChord_mem (n k m : ℕ) (hn : shortcutSize k + 1 ≤ n)
     (hm : m ∈ k :: recursiveClosureLevels k) :
     s(cyclePosition n 0 (by omega),
       cyclePosition n (shortcutBoundary m) (by omega)) ∈
@@ -110,7 +111,7 @@ lemma two_mem_recursiveClosureLevels_cons {k : ℕ} (hk : 2 ≤ k) :
         have hrec := ih m hmLt hmTwo
         have hdef : recursiveClosureLevels k = recursiveClosureLevels m ++ [m] := by
           dsimp [m]
-          rw [recursiveClosureLevels.eq_1, if_neg (by omega)]
+          rw [recursiveClosureLevels.eq_1, ite_eq_right (by omega)]
         apply List.mem_cons.mpr
         right
         rw [hdef]
@@ -209,7 +210,7 @@ def closedShortcutGraphToRecursive (n k m : ℕ)
       apply hne
       exact (shortcutEmbedding_injective n m hnm) (by simpa [f] using heq)⟩)
 
-private theorem cycleGraph_wrap_adj {n : ℕ} (hn : 2 ≤ n) {v w : Fin n}
+theorem cycleGraph_wrap_adj {n : ℕ} (hn : 2 ≤ n) {v w : Fin n}
     (hv : v.val + 1 = n) (hw : w.val = 0) : (SimpleGraph.cycleGraph n).Adj v w := by
   rw [SimpleGraph.cycleGraph_adj']
   right
@@ -221,7 +222,7 @@ private theorem cycleGraph_wrap_adj {n : ℕ} (hn : 2 ≤ n) {v w : Fin n}
       intro hle
       have hle' := Fin.le_iff_val_le_val.mp hle
       omega
-    simp only [hnot, if_false]
+    simp only [hnot, ite_false]
     omega
   exact_mod_cast hInt
 
@@ -246,7 +247,7 @@ def shortcutCycleGraphToRecursive (n k : ℕ) (hn : shortcutSize k + 1 ≤ n)
           exact Or.inr h
         exact Or.inl (SimpleGraph.pathGraph_le_cycleGraph hp)
       · exact Or.inl (cycleGraph_wrap_adj hn2 h.2.1 h.2.2)
-      · exact Or.inl ((SimpleGraph.cycleGraph n).symm
+      · exact Or.inl ((SimpleGraph.cycleGraph n).adj_symm
           (cycleGraph_wrap_adj hn2 h.2.1 h.2.2))
     · have hmapped := chainHom.map_rel hxy
       change (recursiveShortcutGraph n k hn).Adj
@@ -314,7 +315,7 @@ theorem recursiveShortcutGraph_gap_cycle (n k : ℕ)
   have hstart : chainHom (shortcutVertex k 2 (by omega)) = b2 := by
     change shortcutEmbedding n k hnk (shortcutVertex k 2 (by omega)) = b2
     apply Fin.ext
-    simp [shortcutEmbedding, b2, shortcutVertex]
+    simp [shortcutEmbedding, b2]
   have hend : chainHom (shortcutVertex k (2 + (k - 2)) (by omega)) =
       ⟨B, by omega⟩ := by
     change shortcutEmbedding n k hnk (shortcutVertex k (2 + (k - 2)) (by omega)) = _
@@ -322,12 +323,11 @@ theorem recursiveShortcutGraph_gap_cycle (n k : ℕ)
     have hidx : 2 + (k - 2) = k := by omega
     change shortcutBoundary (2 + (k - 2)) = shortcutSize k
     rw [hidx]
-    rfl
   let pMap := pSrc.map chainHom
   let p0 := pMap.copy hstart hend
   have hp0 : p0.IsPath := by
     exact (Walk.isPath_copy pMap hstart hend).2
-      (Walk.map_isPath_of_injective (shortcutEmbedding_injective n k hnk) hpSrc)
+      (Walk.IsPath.map (shortcutEmbedding_injective n k hnk) hpSrc)
   have hp0len : p0.length = k - 2 := by
     simp [p0, pMap, hlenSrc]
   have hzeroNot : z ∉ p0.support := by
@@ -349,7 +349,7 @@ theorem recursiveShortcutGraph_gap_cycle (n k : ℕ)
   let hom := shortcutCycleGraphToRecursive n k hnk hn2
   let q := qSrc.map hom
   have hq : q.IsPath := by
-    exact Walk.map_isPath_of_injective Function.injective_id
+    exact Walk.IsPath.map Function.injective_id
       (longReturnArc_isPath n k hnk hn2 B (by omega) hBpos)
   have hfun : (hom : Fin n → Fin n) = id := rfl
   have hqLen : q.length = n - B := by simp [q, qSrc, Walk.length_map, longReturnArc_length]
@@ -407,7 +407,8 @@ theorem recursiveShortcutGraph_gap_cycle (n k : ℕ)
     omega
   let c := n - 2 ^ k
   have hlen : (p.append q).length = c := by
-    rw [Walk.length_append, hplen, hqLen]
+    refine (Walk.length_append p q).trans ?_
+    refine (congrArg₂ Nat.add hplen hqLen).trans ?_
     dsimp [c, B]
     rw [shortcutSize_eq]
     omega
@@ -461,7 +462,7 @@ theorem recursiveShortcutGraph_edgeSet_ncard_le (n k : ℕ)
       (recursiveShortcutExtraEdges n k hn : Set (Sym2 (Fin n)))).edgeSet ⊆ _
     rw [SimpleGraph.edgeSet_sup, SimpleGraph.edgeSet_fromEdgeSet]
     exact Set.union_subset_union_right (SimpleGraph.cycleGraph n).edgeSet
-      Set.diff_subset
+      Set.sdiff_subset
   calc
     _ ≤ ((SimpleGraph.cycleGraph n).edgeSet ∪
         (recursiveShortcutExtraEdges n k hn : Set (Sym2 (Fin n)))).ncard :=
@@ -481,7 +482,7 @@ theorem recursiveShortcutGraph_excess_le (n k : ℕ)
   classical
   let G := recursiveShortcutGraph n k hn
   have hcard := recursiveShortcutGraph_edgeSet_ncard_le n k hn hn3
-  letI : Fintype G.edgeSet := Fintype.ofFinite _
+  let : Fintype G.edgeSet := Fintype.ofFinite _
   unfold Erdos1016.Problem1016.excess
   have hcardEq : Fintype.card G.edgeSet = G.edgeSet.ncard := by
     rw [← SimpleGraph.edgeFinset_card, SimpleGraph.edgeFinset]

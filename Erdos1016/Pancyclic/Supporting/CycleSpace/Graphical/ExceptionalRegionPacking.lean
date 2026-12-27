@@ -66,6 +66,7 @@ theorem exceptional_region_packing_card_le {ι : Type*} (G : FiniteMultiGraph)
   rw [Finset.filter_congr_decidable] at h
   have h' : T.card ≤ (G.cutEdges (R none)).card :=
     (Finset.card_le_card (fun q hq => Finset.mem_filter.mpr ⟨hq, hall q hq⟩)).trans h
+  change T.card ≤ (G.cutEdges U₀).card at h'
   simpa only [T, Finset.card_map, Finset.card_univ, Fintype.card_coe] using h'
 
 /-- For a two-regular anchor in a subcubic multigraph, the packing number of

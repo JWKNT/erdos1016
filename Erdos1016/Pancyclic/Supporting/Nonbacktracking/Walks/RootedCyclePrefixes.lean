@@ -18,7 +18,7 @@ open Erdos1016.Proof.CollisionSliceInstantiation
 
 variable (G : PhysicalGraph)
 
-private theorem run_one_head_eq_tail {d e : Dart G} (r : Run G 1 d e) :
+theorem run_one_head_eq_tail {d e : Dart G} (r : Run G 1 d e) :
     head G d = tail G e := by
   rcases r with ⟨u, hu, rest⟩
   have he : u = e := rest.2
@@ -101,9 +101,7 @@ theorem rootedCycleEndpointPrefix_darts {ell : ℕ} {v : G.Vertex}
     calc
       runDarts G ell r =
           runDarts G c.1.2.length (rootedCycleRun c.1.2 c.2.1 x orientation).2.2 := by
-            simpa [rr, r] using
-              (runDarts_cast c.2.2
-                (rootedCycleRun c.1.2 c.2.1 x orientation).2.2)
+            exact runDarts_cast c.2.2 rr.2.2
       _ = walkDarts G (rootedOrientedWalk c.1.2 x orientation) ++ [rr.1] := by
         rw [h0, hd]
   have hprefix : runDarts G (ell - 1) z0.2.1 =

@@ -46,7 +46,10 @@ def physicalReindex (N : Network V E) (hs : SimpleNetwork N) :
     Network.Reindex N (physicalize N hs).traceNetwork where
   vertices := Fintype.equivFin V
   edges := Fintype.equivFin E
-  endpoints := by intro e; left; simp [physicalize, PhysicalGraph.traceNetwork]
+  endpoints e := by
+    have he := ((Fintype.equivFin E).symm_apply_apply e).symm
+    exact Or.inl ⟨congrArg (Fintype.equivFin V ∘ N.src) he,
+      congrArg (Fintype.equivFin V ∘ N.dst) he⟩
 
 def physicalCycleEquiv (N : Network V E) (hs : SimpleNetwork N) :
     N.CycleSpace ≃ (physicalize N hs).CycleSpace :=
@@ -62,7 +65,7 @@ theorem selected_reindex_adj {V' E' : Type*} [Fintype V'] [Fintype E']
   · rintro ⟨f, hxf, hends⟩
     let e := r.edges.symm f
     have hef : r.edges e = f := r.edges.apply_symm_apply f
-    have hxe : x e ≠ 0 := by simpa only [Network.Reindex.wordEquiv] using hxf
+    have hxe : x e ≠ 0 := hxf
     have he := r.endpoints e
     rw [hef] at he
     refine ⟨e, hxe, ?_⟩
@@ -92,10 +95,10 @@ theorem acyclic_iff_of_iso {V' : Type*} {J : SimpleGraph V} {J' : SimpleGraph V'
   constructor
   · intro h v p hp
     exact h (p.map e.symm.toHom)
-      ((SimpleGraph.Walk.map_isCycle_iff_of_injective e.symm.injective).2 hp)
+      ((SimpleGraph.Walk.isCycle_map_iff_of_injective e.symm.injective).2 hp)
   · intro h v p hp
     exact h (p.map e.toHom)
-      ((SimpleGraph.Walk.map_isCycle_iff_of_injective e.injective).2 hp)
+      ((SimpleGraph.Walk.isCycle_map_iff_of_injective e.injective).2 hp)
 
 /-- Image of an original shore under physical relabelling. -/
 def physicalShore (N : Network V E) (hs : SimpleNetwork N) (S : Finset V) :
@@ -197,11 +200,11 @@ theorem networkDegree_eq_graph_degree (N : Network V E) (hs : SimpleNetwork N)
 
 theorem physical_degree_eq (N : Network V E) (hs : SimpleNetwork N) (v : V) :
     (physicalize N hs).degree (Fintype.equivFin V v) = networkDegree N v := by
-  simp only [PhysicalGraph.degree, PhysicalGraph.selectedDegree, one_ne_zero,
-    true_and, PhysicalGraph.incident, physicalize, networkDegree,
-    Finset.card_eq_sum_ones, Finset.sum_filter]
-  apply Fintype.sum_equiv (Fintype.equivFin E).symm
+  unfold PhysicalGraph.degree PhysicalGraph.selectedDegree networkDegree
+  refine Finset.card_equiv (Fintype.equivFin E).symm ?_
   intro e
-  simp [(Fintype.equivFin V).injective.eq_iff]
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  exact and_iff_right one_ne_zero |>.trans (or_congr
+    (Fintype.equivFin V).injective.eq_iff (Fintype.equivFin V).injective.eq_iff)
 
 end Erdos1016.BoundaryDecay

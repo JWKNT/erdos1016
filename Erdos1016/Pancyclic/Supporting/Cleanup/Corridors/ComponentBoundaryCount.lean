@@ -32,7 +32,7 @@ theorem component_boundaryCount_eq_two
     (hdeg : ∀ v, v ∉ P → G.degree v = 2)
     (c : (G.toSimpleGraph.induce {v | v ∉ P}).ConnectedComponent) :
     DegreeTwoComponentCut.boundaryCount G.toSimpleGraph
-      ((c.supp.toFinset).map (Function.Embedding.subtype {v | v ∉ P})) = 2 := by
+      ((c.supp.toFinset).map (Function.Embedding.subtype (fun v => v ∉ P))) = 2 := by
   classical
   let U : Set G.Vertex := {v | v ∉ P}
   let H := G.toSimpleGraph
@@ -41,7 +41,7 @@ theorem component_boundaryCount_eq_two
   have hSset : (↑S : Set U) = c.supp := by
     ext x
     simp [S]
-  let emb : U ↪ G.Vertex := Function.Embedding.subtype U
+  let emb : U ↪ G.Vertex := Function.Embedding.subtype (· ∈ U)
   let C : Finset G.Vertex := S.map emb
   have hacycU : D.IsAcyclic := by
     exact Erdos1016.Proof.UnprotectedDegreeTwoAcyclicity.induced_unprotected_isAcyclic
@@ -50,7 +50,7 @@ theorem component_boundaryCount_eq_two
     intro x p hp
     let f : D.induce c.supp ↪g D := @SimpleGraph.Embedding.induce U D c.supp
     have hc : (p.map f.toHom).IsCycle :=
-      (SimpleGraph.Walk.map_isCycle_iff_of_injective f.injective).2 hp
+      (SimpleGraph.Walk.isCycle_map_iff_of_injective f.injective).2 hp
     exact hacycU (p.map f.toHom) hc
   have hconnC : (D.induce (↑S : Set U)).Connected := by
     rw [hSset]

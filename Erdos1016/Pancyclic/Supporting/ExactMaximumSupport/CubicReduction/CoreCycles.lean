@@ -97,12 +97,12 @@ theorem core_isCycleWord (C : G.CycleWord) :
       (by simpa only [map_zero] using hy')
     exact C.2.1 (congrArg Subtype.val hx)
   · intro v
-    rw [asMultigraph_selectedDegree, core_selectedDegree]
+    erw [asMultigraph_selectedDegree, core_selectedDegree]
     by_cases hv : vertexBack G v ∈ G.usedVertices C.1
     · exact Or.inr (C.2.2.2.2 _ hv)
     · exact Or.inl (selectedDegree_zero_of_not_used C.1 _ hv)
   · intro u v hu hv
-    rw [asMultigraph_selectedDegree, core_selectedDegree] at hu hv
+    erw [asMultigraph_selectedDegree, core_selectedDegree] at hu hv
     have hu' := (usedVertices_iff_selectedDegree_pos G C.1 _).2 hu
     have hv' := (usedVertices_iff_selectedDegree_pos G C.1 _).2 hv
     have hsupport : G.usedVertices C.1 ⊆ core G :=
@@ -113,7 +113,7 @@ theorem core_isCycleWord (C : G.CycleWord) :
       map_rel' := by
         intro a b hab
         apply (core_selectedGraph_adj G x _ _).2
-        simpa only [vertexBack, Equiv.symm_apply_apply] using hab }
+        simpa only [vertexBack, Equiv.symm_apply_apply] using! hab }
     have hp := (C.2.2.2.1.preconnected ⟨vertexBack G u, hu'⟩
       ⟨vertexBack G v, hv'⟩).map f
     have hf (w : (corePhysical G).Vertex)
@@ -124,7 +124,8 @@ theorem core_isCycleWord (C : G.CycleWord) :
       apply Subtype.ext
       simp only [Equiv.symm_apply_apply, vertexBack]
     rw [asMultigraph_selectedGraph]
-    simpa only [hf] using hp
+    erw [hf u hu', hf v hv'] at hp
+    exact hp
 
 def coreCycleEmbedding : G.CycleWord ↪ (corePhysical G).CycleWord where
   toFun C := ⟨_, core_isCycleWord G C⟩

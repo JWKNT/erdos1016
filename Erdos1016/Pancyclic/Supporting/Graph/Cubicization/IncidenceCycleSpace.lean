@@ -43,7 +43,7 @@ theorem boundary_parts (x : (network G W).Word) :
   funext v
   simp only [Network.boundary_apply, network, pathNetwork, externalNetwork,
     Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Pi.add_apply]
-  abel
+  exact add_add_add_comm _ _ _ _
 
 lemma original_boundary_push (x : G.Word) :
     G.boundary x = push G.src x + push G.dst x := by

@@ -44,6 +44,9 @@ def witnessGraph (G : PhysicalGraph) (V : Finset G.Vertex)
     intro v h
     exact h.2.2.1 rfl
 
+local instance componentFintype {V : Type} [Finite V] (G : SimpleGraph V) :
+    Fintype G.ConnectedComponent := Fintype.ofFinite _
+
 /-- The number of connected components of the witness subgraph. -/
 noncomputable def witnessComponentCount (G : PhysicalGraph)
     (V : Finset G.Vertex) (W : Finset G.Edge) : ℕ := by

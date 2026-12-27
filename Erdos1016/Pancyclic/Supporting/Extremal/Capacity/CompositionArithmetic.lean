@@ -113,7 +113,6 @@ theorem normalized_finite_composition
     rw [hdenM, hdenA]
     simp only [S]
     field_simp [ne_of_gt hpApos, ne_of_gt hpMpos, ne_of_gt hpDpos]
-    ring
   calc
     _ ≤ (pA * a * S + pA + pM) / (2 : ℝ) ^ r :=
       div_le_div_of_nonneg_right hnum (by positivity)

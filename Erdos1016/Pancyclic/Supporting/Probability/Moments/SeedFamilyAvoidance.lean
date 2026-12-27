@@ -149,7 +149,6 @@ theorem second_moment_le (s : Finset ι) (L : ℕ) (M b : ℝ)
         exact ⟨v.1, v.2⟩)
       (fun j hj => hlen j (hT j hj).1) hpack hloadT
       (fun j hj => by
-        dsimp only
         rw [hpair i hi j (hT j hj).1 (hT j hj).2.2.1]
         have h := mul_le_mul_of_nonneg_right
           (mul_le_mul_of_nonneg_right (hlinks i hi j (hT j hj).1

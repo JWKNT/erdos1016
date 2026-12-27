@@ -34,6 +34,7 @@ theorem hub (G : PhysicalGraph) (E : Finset G.Edge) :
     (H.liftHubCycleSpaceLinear x).val (H.hubOldEdgeEmbedding f)
   simp [PhysicalGraph.extendWord, he, PhysicalGraph.liftHubCycleSpaceLinear,
     PhysicalGraph.restrictPhysicalWordEquiv, f]
+  exact (H.liftHubWord_edge x.val f).symm
 
 end Hub
 
@@ -210,7 +211,9 @@ lemma marks_card (W : Finset G.Edge) : (M.marks W).card ≤ W.card :=
   card_image_le.trans card_image_le
 
 private lemma one_of_bit (v : F₂) (h : v ≠ 0) : v = 1 := by
-  fin_cases v <;> simp_all
+  fin_cases v
+  · exact (h rfl).elim
+  · rfl
 
 /-- The projection of an unmarked circuit would be a proper even subset of the cycle. -/
 lemma obstruct {W : Finset G.Edge} {P : Finset J.Vertex} {L : ℕ} {A : Finset (Finset J.Edge)}

@@ -14,13 +14,6 @@ open SimpleGraph Erdos1016.Extremal Erdos1016.Problem1016
 
 section Paths
 
-private theorem cycle_wrap_adj {n : ℕ} (hn : 2 ≤ n) {v w : Fin n}
-    (hv : v.val + 1 = n) (hw : w.val = 0) : (cycleGraph n).Adj v w := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  rw [show v = Fin.last (m+1) from Fin.ext (by simp; omega),
-      show w = 0 from Fin.ext hw]
-  exact (show (cycleGraph (m+2)).Adj 0 (Fin.last (m+1)) by simp [cycleGraph_adj]).symm
-
 /-- Extend a path through the next d unused vertices of the ambient cycle. -/
 private theorem extendPath {n : ℕ} {G : SimpleGraph (Fin n)} (hc : cycleGraph n ≤ G)
     {u v : Fin n} (p : G.Walk v u) (hp : p.IsPath) (hb : ∀ x ∈ p.support, x.val ≤ v.val)
@@ -68,12 +61,12 @@ private lemma chord_bound {n : ℕ} (hn : 3 ≤ n) (S : Finset (Sym2 (Fin n))) :
   have hsub : G.edgeSet ⊆ (cycleGraph n).edgeSet ∪ (S : Set (Sym2 (Fin n))) := by
     change (cycleGraph n ⊔ fromEdgeSet (S : Set (Sym2 (Fin n)))).edgeSet ⊆ _
     rw [edgeSet_sup, edgeSet_fromEdgeSet]
-    exact Set.union_subset_union_right _ Set.diff_subset
+    exact Set.union_subset_union_right _ Set.sdiff_subset
   have hcard : G.edgeSet.ncard ≤ n + S.card := by
     refine (Set.ncard_le_ncard hsub).trans ((Set.ncard_union_le _ _).trans ?_)
     rw [cycleGraph_edgeSet_ncard n hn]
     simp
-  letI : Fintype G.edgeSet := Fintype.ofFinite _
+  let : Fintype G.edgeSet := Fintype.ofFinite _
   have hEq : Fintype.card G.edgeSet = G.edgeSet.ncard := by
     rw [← edgeFinset_card, edgeFinset]
     exact (Set.ncard_eq_toFinset_card' _).symm
@@ -97,7 +90,7 @@ private theorem fan_bound (n : ℕ) (hn : 3 ≤ n) : h n + 3 ≤ n := by
     obtain ⟨d, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show ℓ ≠ 0 by omega)
     have hadj : G.Adj a ⟨d, by omega⟩ := by
       by_cases h : d+1 = n
-      · exact hc (cycle_wrap_adj (by omega) h rfl).symm
+      · exact hc (cycleGraph_wrap_adj (by omega) h rfl).symm
       apply Or.inr
       refine (fromEdgeSet_adj _).mpr ⟨Finset.mem_coe.mpr ?_, ?_⟩
       · refine Finset.mem_image.mpr ⟨⟨d - 2, by omega⟩, Finset.mem_univ _, ?_⟩
@@ -150,7 +143,7 @@ theorem chainPath (n k d : ℕ) (G : SimpleGraph (Fin n)) (hn : shortcutSize k +
   have hb : chain (shortcutVertex k k (by omega)) = (⟨shortcutSize k, by omega⟩ : Fin n) :=
     Fin.ext (hchain _)
   refine ⟨(p.map chain).copy hz hb, (Walk.isPath_copy _ hz hb).2
-    (Walk.map_isPath_of_injective hinj hp), by simp [hlen], ?_⟩
+    (Walk.IsPath.map hinj hp), by simp [hlen], ?_⟩
   intro x hx
   simp only [Walk.support_copy, Walk.support_map, List.mem_map] at hx
   obtain ⟨y, _, rfl⟩ := hx
@@ -176,7 +169,7 @@ theorem longInterval (n k ℓ : ℕ) (G : SimpleGraph (Fin n))
     dsimp [d] at hqLen
     omega
   rw [← he]
-  exact closePath q hq (by omega) (hcyc (cycle_wrap_adj (by omega) (by simp; omega) rfl).symm)
+  exact closePath q hq (by omega) (hcyc (cycleGraph_wrap_adj (by omega) (by simp; omega) rfl).symm)
 
 /-- The last shortcut and the closing edge give the lower interval of long cycles. -/
 theorem shortInterval (n k ℓ : ℕ) (G : SimpleGraph (Fin n))
@@ -188,7 +181,7 @@ theorem shortInterval (n k ℓ : ℕ) (G : SimpleGraph (Fin n))
   obtain ⟨p, hp, hlen, hbound⟩ :=
     chainPath n k (ℓ - 2) G (by omega) hk chain hchain (by omega) (by omega)
   have hwrap : G.Adj ⟨n - 1, by omega⟩ ⟨0, by omega⟩ :=
-    hcyc (cycle_wrap_adj (by omega) (by simp; omega) rfl)
+    hcyc (cycleGraph_wrap_adj (by omega) (by simp; omega) rfl)
   have havoid : (⟨n - 1, by omega⟩ : Fin n) ∉ p.support := by
     intro hm
     have hb : n - 1 ≤ shortcutSize k := hbound _ hm
@@ -214,7 +207,7 @@ theorem tinyInterval (n k ℓ : ℕ) (G : SimpleGraph (Fin n)) (hk : 2 ≤ k)
     exact Fin.ext ((hchain x).symm.trans ((congrArg Fin.val hxy).trans (hchain y)))
   let p := (shortcutSegmentWalk k i hi true).map chain
   have hp : p.IsPath :=
-    Walk.map_isPath_of_injective hinj (shortcutSegmentWalk_isPath k i hi true)
+    Walk.IsPath.map hinj (shortcutSegmentWalk_isPath k i hi true)
   have hlen : p.length + 1 = ℓ := by
     simpa [p, shortcutSegmentWalk_length] using hiℓ
   rw [← hlen]

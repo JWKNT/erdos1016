@@ -33,7 +33,7 @@ variable (G : PhysicalGraph) (P : Finset G.Vertex)
     (hconn : G.IsConnected) (hP : P.Nonempty)
     (hdegree : ∀ v, v ∉ P → G.degree v = 2 ∨ G.degree v = 3)
 
-private def emptyWitnessEndpoints :
+def emptyWitnessEndpoints :
     ∀ e ∈ (∅ : Finset G.Edge), G.src e ∈ P ∧ G.dst e ∈ P := by simp
 
 def partition : CorridorPartition G P ∅ :=
@@ -70,14 +70,13 @@ def marks : Finset (graph G P hconn hP hdegree).Vertex :=
 def markedVertexEquiv : {v // v ∈ P} ≃ {v // v ∈ marks G P hconn hP hdegree} where
   toFun v := ⟨Finset.equivFin (protectedOrBranch G P)
     ⟨v.1, Finset.mem_union.mpr (Or.inl v.2)⟩, by
-      simp [marks, vertexMap, compressedCorridorVertexMap, retainedVertexEquiv, v.2]⟩
+      apply (mem_marks G P hconn hP hdegree _).mpr
+      simp [vertexMap, compressedCorridorVertexMap, retainedVertexEquiv, v.2]⟩
   invFun v := ⟨vertexMap G P hconn hP hdegree v.1, (mem_marks G P hconn hP hdegree v.1).mp v.2⟩
   left_inv v := by
     apply Subtype.ext
     simp [vertexMap, compressedCorridorVertexMap, retainedVertexEquiv]
-  right_inv v := by
-    apply Subtype.ext
-    simp [vertexMap, compressedCorridorVertexMap, retainedVertexEquiv]
+  right_inv v := Subtype.ext ((Finset.equivFin (protectedOrBranch G P)).apply_symm_apply v.1)
 
 theorem marks_card : (marks G P hconn hP hdegree).card = P.card := by
   simpa only [Fintype.card_coe] using (Fintype.card_congr (markedVertexEquiv G P hconn hP hdegree)).symm
@@ -108,10 +107,10 @@ lemma singleton_compressed_edge (e : G.Edge) (hs : G.src e ∈ P) (ht : G.dst e 
   have hf' : corridorAt (partition G P hconn hP hdegree) f = singletonCorridor G e := hf
   refine ⟨f, ?_, ?_⟩
   · change compressedCorridorVertexMap _ _ ((compressedCorridorGraph _ _).src f) = _
-    rw [compressedCorridor_src_image, hf']
+    erw [compressedCorridor_src_image, hf']
     rfl
   · change compressedCorridorVertexMap _ _ ((compressedCorridorGraph _ _).dst f) = _
-    rw [compressedCorridor_dst_image, hf']
+    erw [compressedCorridor_dst_image, hf']
     rfl
 
 def markedGraphHom : G.toSimpleGraph.induce (↑P : Set G.Vertex) →g

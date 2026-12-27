@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Erdos1016.Pancyclic.Supporting.Probability.Moments.SecondMoments
 
 @[expose] public section
@@ -141,7 +142,6 @@ theorem normalizedIndicator_joint_of_ratio (P Q : Ω → Prop) (a b k : ℝ)
     ring
   rw [he, average_mul_left, average_indicator, hpair]
   field_simp
-  ring
 
 /-- Incompatible events give zero mixed moment after normalization. -/
 theorem normalizedIndicator_joint_eq_zero (P Q : Ω → Prop) (a b : ℝ)
@@ -206,10 +206,10 @@ theorem weighted_sum_second_moment_le
           (if i = j then a i else 0) := by
     by_cases hij : i = j
     · subst j
-      simp only [ne_eq, not_true_eq_false, false_and, if_false, if_true, add_zero]
+      simp only [ne_eq, not_true_eq_false, false_and, ite_false, ite_true, add_zero]
       nlinarith [hdiag i hi, sq_nonneg (a i)]
     · by_cases he : exceptional i j
-      · simp only [ne_eq, hij, not_false_eq_true, he, and_self, if_true, if_false,
+      · simp only [ne_eq, hij, not_false_eq_true, he, and_self, ite_true, ite_false,
           add_zero]
         nlinarith [mul_nonneg (ha i hi) (ha j hj)]
       · simpa [hij, he] using hordinary i hi j hj hij he

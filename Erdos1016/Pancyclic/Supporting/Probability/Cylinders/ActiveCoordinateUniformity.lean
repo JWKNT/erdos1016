@@ -47,7 +47,9 @@ theorem selectedDensity_eq_half_of_active (G : PhysicalGraph) (e : G.Edge)
     · exact ⟨0, by simp [f, hb]⟩
     · obtain ⟨x, hx⟩ := hactive
       have hb1 : b = 1 := by
-        fin_cases b <;> simp_all
+        fin_cases b
+        · exact (hb rfl).elim
+        · rfl
       refine ⟨x, ?_⟩
       rw [hb1]
       simpa [f, edgeCoordinate] using hx

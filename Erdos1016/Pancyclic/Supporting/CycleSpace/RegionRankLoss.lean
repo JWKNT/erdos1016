@@ -89,7 +89,7 @@ theorem original_rank_loss (hG : G.IsConnected) (S : Finset G.Vertex)
       (S.card : ℤ) - (internalEdges G S).card - cutSize G S +
         G.originalExteriorComponents S - 1 := by
   have hc : G.traceNetwork.graph.Connected := by
-    simpa only [G.traceNetwork_graph] using hG
+    simpa only [G.traceNetwork_graph] using! hG
   have hin := connected_network_rank_int G.traceNetwork hc
   have hout := network_rank_int (Shore.outside G.traceNetwork S)
   rw [rank_traceNetwork, Fintype.card_fin, Fintype.card_fin] at hin

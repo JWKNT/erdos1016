@@ -110,7 +110,7 @@ theorem cycleLengths_card_le_partition
     calc
       (A ∪ M ∪ X).card ≤ (A ∪ M).card + X.card := Finset.card_union_le _ _
       _ ≤ A.card + M.card + X.card := by
-        exact add_le_add_right (Finset.card_union_le A M) _
+        exact add_le_add_left (Finset.card_union_le A M) _
   have hbiUnion := Capacity.card_biUnion_naturalSumsets_le
     (G.activeCommonBoundaryDemands E)
     (fun t => G.restrictedLinearForestLengths E t)

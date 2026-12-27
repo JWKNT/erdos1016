@@ -96,7 +96,7 @@ private theorem selectedPhysicalEdge_adjacency (G : PhysicalGraph) (e : G.Edge) 
   exact ⟨e, by simp [PhysicalGraph.toSimpleGraph, PhysicalGraph.selectedGraph],
     Or.inl ⟨rfl, rfl⟩⟩
 
-private theorem endpoint_in_component_of_owned_edge
+theorem endpoint_in_component_of_owned_edge
     (G : PhysicalGraph) (P : Finset G.Vertex)
     (S : CoreCorridorChoices G P) (c : CoreComponent G P)
     (f : G.Edge) (hf : f ∈ (S.corridor c).support)
@@ -484,7 +484,7 @@ theorem protectedProtectedEdges_mem
 
 
 
-private theorem singletonCore_disjoint
+theorem singletonCore_disjoint
     (G : PhysicalGraph) (P₀ : Finset G.Vertex)
     (S : CoreCorridorSystem G P₀)
     (e : G.Edge) (he : e ∈ protectedProtectedEdges G P₀)

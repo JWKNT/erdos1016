@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.CharP.Two
 public import Erdos1016.Pancyclic.Supporting.Graph.PathExpansion.Basic
 
 @[expose] public section
@@ -71,14 +72,7 @@ theorem link_eq_of_cycle (s t : PathStep P)
     y s.edge = y t.edge := by
   have hzero : P.boundary y s.endVertex = 0 := congrFun hy s.endVertex
   rw [hst.2 y] at hzero
-  have hneg : -(y t.edge) = y t.edge := by
-    have hz : ∀ z : F₂, -z = z := by
-      intro z
-      fin_cases z <;> decide
-    exact hz _
-  have hab := eq_neg_of_add_eq_zero_left hzero
-  rw [hneg] at hab
-  exact hab
+  exact (eq_neg_of_add_eq_zero_left hzero).trans (CharTwo.neg_eq _)
 
 /-- Along a linked step list, a cycle word takes the same value on every
 step edge. -/

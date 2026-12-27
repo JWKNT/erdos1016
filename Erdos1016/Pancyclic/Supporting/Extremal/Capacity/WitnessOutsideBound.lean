@@ -301,7 +301,6 @@ theorem normalized_cycleLengths_card_le_outside (G : PhysicalGraph) (E : Finset 
             (2 : ℝ) ^ G.restrictedCycleRank E) +
           (2 : ℝ) ^ G.cycleRank / (2 : ℝ) ^ G.restrictedCycleRank E + E.card := by
         field_simp
-        ring
       _ = _ := by rw [hf, hd]
   exact (div_le_iff₀ hpowG).2 (by rw [hid]; exact hcount)
 

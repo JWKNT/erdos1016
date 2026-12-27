@@ -78,8 +78,10 @@ theorem incidentSeed_density (G : FiniteMultiGraph) (U : Finset G.Vertex)
       fun x => G.restrictInternal U x = seed := by
     funext x
     exact propext (G.restrictInternal_eq_iff U seed x).symm
-  rw [hrestr, density_surjective_linear (G.restrictInternal U)
-    (G.restrictInternal_surjective U) (fun y => y = seed)]
+  have hpush := density_surjective_linear (K := F₂)
+    (M := G.zeroCutSpace U) (N := G.internalCycleSpace U) (G.restrictInternal U)
+    (G.restrictInternal_surjective U) (fun y => y = seed)
+  rw [hrestr, hpush]
   have hpoint : Finite.density (fun y : G.internalCycleSpace U => y = seed) =
       1 / (Fintype.card (G.internalCycleSpace U) : ℝ) := by
     unfold Finite.density Finite.count
@@ -116,8 +118,11 @@ theorem incidentSeed_pair_density (G : FiniteMultiGraph) (U V : Finset G.Vertex)
     funext x
     exact propext (and_congr (G.restrictInternal_eq_iff U seed ⟨x.1, x.2.1⟩).symm
       (G.restrictInternal_eq_iff V seed' ⟨x.1, x.2.2⟩).symm)
-  rw [hrestr, density_surjective_linear (G.restrictInternalPair U V)
-    (G.restrictInternalPair_surjective U V hUV) (fun y => y.1 = seed ∧ y.2 = seed'),
+  have hpush := density_surjective_linear (K := F₂)
+    (M := ↥(G.zeroCutSpace U ⊓ G.zeroCutSpace V))
+    (N := G.internalCycleSpace U × G.internalCycleSpace V) (G.restrictInternalPair U V)
+    (G.restrictInternalPair_surjective U V hUV) (fun y => y.1 = seed ∧ y.2 = seed')
+  rw [hrestr, hpush,
     Finite.density_prod_and (fun a : G.internalCycleSpace U => a = seed)
       (fun b : G.internalCycleSpace V => b = seed')]
   have hpointU : Finite.density (fun z : G.internalCycleSpace U => z = seed) =

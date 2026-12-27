@@ -62,7 +62,7 @@ theorem path_support_subset_twoCore
           p.toSubgraph.adj_sub hw⟩
       have hcard := Set.ncard_le_ncard hsub
       rw [htwo] at hcard
-      simpa only [Set.ncard_coe_finset] using hcard
+      simpa only [Set.ncard_coe_finset, degreeWithin] using! hcard
   have hAC := maximal J region A hAreg hmin
   intro z hz
   exact hAC (Finset.mem_union_right _ (List.mem_toFinset.mpr hz))

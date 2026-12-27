@@ -58,20 +58,21 @@ private theorem corridorEdgeAt_endpointDemand_eq_pairDemand (C : PhysicalCorrido
   have hi := C.step i
   dsimp [corridorEdgeAt, corridorVertexAt] at hi ⊢
   rcases hi with hi | hi
-  · simpa [routeGraph, endpointDemand, PathBoundaryTelescoping.pairDemand,
-      hi.1, hi.2, Fin.succ, Nat.add_comm]
-  · simp [routeGraph, endpointDemand, PathBoundaryTelescoping.pairDemand,
-      hi.1, hi.2, Fin.succ, Nat.add_comm]
-    ring
+  · simp [routeGraph, endpointDemand, PathBoundaryTelescoping.pairDemand, hi.1, hi.2]
+    congr 2
+  · simp [routeGraph, endpointDemand, PathBoundaryTelescoping.pairDemand, hi.1, hi.2]
+    rw [add_comm]
+    congr 2
 
 private theorem corridorEndpoints_are_start_finish (C : PhysicalCorridor G) :
     corridorVertexAt C 0 = corridorStart C ∧
     corridorVertexAt C (Fin.last C.edges.length) = corridorFinish C := by
   constructor
-  · simp [corridorVertexAt, corridorStart, List.head_eq_getElem_zero,
-      C.vertices_length]
+  · simp [corridorVertexAt, corridorStart, List.head_eq_getElem_zero]
+    rfl
   · simp [corridorVertexAt, corridorFinish, List.getLast_eq_getElem,
       C.vertices_length]
+    rfl
 
 /-- The boundary of the indicator word of any recorded corridor is exactly
 the two endpoint demands. The proof needs only the ordered corridor steps,
@@ -100,7 +101,7 @@ theorem corridorEndpointBoundary
     (routeGraph G) pathVertex]
   obtain ⟨hstart, hfinish⟩ := corridorEndpoints_are_start_finish C
   ext v
-  simp [CorridorEndpointBoundary, endpointDemand,
+  simp [endpointDemand,
     PathBoundaryTelescoping.pairDemand, oneEdgeGraph,
     corridorStart, corridorFinish, pathVertex, hstart, hfinish]
 

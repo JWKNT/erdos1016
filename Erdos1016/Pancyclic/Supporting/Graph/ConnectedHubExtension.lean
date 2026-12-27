@@ -148,7 +148,7 @@ theorem cycleRank_connectByHub (G : PhysicalGraph) :
   have hH := cycleRank_euler_components (connectByHub G)
   have hconn := connectByHub_connected G
   have hconnTrace : (connectByHub G).traceNetwork.graph.Connected := by
-    simpa only [PhysicalGraph.traceNetwork_graph] using hconn
+    simpa only [PhysicalGraph.traceNetwork_graph, PhysicalGraph.IsConnected] using hconn
   have hcomp : Fintype.card (connectByHub G).traceNetwork.Component = 1 :=
     Erdos1016.BoundaryDecay.connected_component_card (connectByHub G).traceNetwork hconnTrace
   have hH' : (connectByHub G).cycleRank + (G.vertexCount + 1) =
@@ -164,7 +164,7 @@ theorem cycleRank_connectByHub (G : PhysicalGraph) :
   omega
 
 
-private def hubVertexMap (G : PhysicalGraph) :
+def hubVertexMap (G : PhysicalGraph) :
     G.Vertex → (connectByHub G).Vertex := fun v =>
   Fintype.equivFin (G.Vertex ⊕ Unit) (Sum.inl v)
 
@@ -172,7 +172,7 @@ def hubOldEdgeEmbedding (G : PhysicalGraph) :
     G.Edge → (connectByHub G).Edge := fun e =>
   Fintype.equivFin (G.Edge ⊕ HubComponent G) (Sum.inl e)
 
-private def liftHubWord (G : PhysicalGraph) (x : G.Word) :
+def liftHubWord (G : PhysicalGraph) (x : G.Word) :
     (connectByHub G).Word := by
   classical
   intro e
@@ -195,13 +195,13 @@ def hubSpokeEmbedding (G : PhysicalGraph) :
   simp [connectByHub, hubOldEdgeEmbedding, hubVertexMap,
     Erdos1016.BoundaryDecay.physicalize, hubNetwork]
 
-@[simp] private theorem liftHubWord_edge (G : PhysicalGraph) (x : G.Word)
+@[simp] theorem liftHubWord_edge (G : PhysicalGraph) (x : G.Word)
     (e : G.Edge) : liftHubWord G x (hubOldEdgeEmbedding G e) = x e := by
   simp [liftHubWord, hubOldEdgeEmbedding]
 
 
 
-private theorem hubVertexMap_injective (G : PhysicalGraph) :
+theorem hubVertexMap_injective (G : PhysicalGraph) :
     Function.Injective (hubVertexMap G) := by
   intro u v h
   apply Sum.inl.inj
@@ -332,7 +332,7 @@ private theorem liftHubNetwork_cycle (G : PhysicalGraph) (x : G.CycleSpace) :
     exact congrFun (LinearMap.mem_ker.mp x.2) v
   | inr u => cases u; exact liftHubNetwork_boundary_hub G x.1
 
-private theorem liftHubWord_cycleSpace (G : PhysicalGraph) (x : G.CycleSpace) :
+theorem liftHubWord_cycleSpace (G : PhysicalGraph) (x : G.CycleSpace) :
     liftHubWord G x.1 ∈ (connectByHub G).CycleSpace := by
   let y : (hubNetwork G).CycleSpace :=
     ⟨liftHubNetworkWord G x.1, liftHubNetwork_cycle G x⟩

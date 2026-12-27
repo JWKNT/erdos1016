@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Spectrum.Operator
 
 @[expose] public section
@@ -72,9 +74,9 @@ private theorem degreeTwo_indicator_sum (G : PhysicalGraph) :
 
 theorem physical_degree_sum (G : PhysicalGraph) :
     (∑ v : G.Vertex, G.degree v) = 2 * G.edgeCount := by
-  have h := SafeCore.degree_sum_region G Finset.univ
-  simpa [SafeCore.internalEdges, SafeCore.cutSize, SafeCore.ownerCut,
-    SafeCore.crossing] using h
+  have h := (sum_heads G (fun _ => (1 : ℤ))).symm
+  simp only [mul_one, Finset.sum_const, Finset.card_univ, card_dart, nsmul_eq_mul] at h
+  exact_mod_cast h
 
 theorem min_two_max_three_degree_sum (G : PhysicalGraph)
     (hmin : ∀ u, 2 ≤ G.degree u) (hmax : ∀ u, G.degree u ≤ 3) :
@@ -140,7 +142,7 @@ theorem meanLogBranching_lower (G : PhysicalGraph)
       (degreeTwoCount G : ℝ) / G.vertexCount :=
     div_le_div_of_nonneg_left (Nat.cast_nonneg _) hn' hmn
   have heq : 2 * (degreeTwoCount G : ℝ) / (2 * (G.edgeCount : ℝ)) =
-      (degreeTwoCount G : ℝ) / G.edgeCount := by field_simp; ring
+      (degreeTwoCount G : ℝ) / G.edgeCount := by field_simp
   rw [heq]
   linarith
 

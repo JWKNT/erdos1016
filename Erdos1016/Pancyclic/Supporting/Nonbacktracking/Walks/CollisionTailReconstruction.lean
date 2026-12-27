@@ -34,7 +34,7 @@ theorem reduced_closed_walk_has_rooted_endpoint_run {base : G.Vertex}
   change tail G d = head G e
   exact htail.trans hhead.symm
 
-private theorem dropFirstRun_terminal {n : ℕ} (hn : 0 < n)
+theorem dropFirstRun_terminal {n : ℕ} (hn : 0 < n)
     {d e : Dart G} (r : Run G n d e) :
     (dropFirstRun G hn r).2.1 = e := by
   cases n with

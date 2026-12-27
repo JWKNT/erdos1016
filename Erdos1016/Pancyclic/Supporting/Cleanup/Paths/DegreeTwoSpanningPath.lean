@@ -41,11 +41,11 @@ theorem exists_component_spanning_path
     intro v
     have hKcard : (K.neighborFinset v).card =
         (H.neighborFinset v.1 ∩ c.supp.toFinset).card := by
-      rw [← Finset.card_map (Function.Embedding.subtype c.supp)]
+      rw [← Finset.card_map (Function.Embedding.subtype (· ∈ c.supp))]
       rw [SimpleGraph.map_neighborFinset_induce]
     have hHcard : (H.neighborFinset v.1).card =
         (G.toSimpleGraph.neighborFinset v.1.1 ∩ U.toFinset).card := by
-      rw [← Finset.card_map (Function.Embedding.subtype U)]
+      rw [← Finset.card_map (Function.Embedding.subtype (· ∈ U))]
       rw [SimpleGraph.map_neighborFinset_induce]
     calc
       (K.neighborFinset v).card =
@@ -59,6 +59,6 @@ theorem exists_component_spanning_path
           (PhysicalSimpleGraphDegreeBridge.degree_eq_neighborFinset_card G v.1.1).symm
       _ = 2 := hdegree v.1.1 v.1.2
   exact FiniteTreeDegreeTwoPath.exists_spanning_path K htree.connected
-    htree.IsAcyclic hdegreeK
+    htree.isAcyclic hdegreeK
 
 end Erdos1016.Proof.DegreeTwoSpanningPath

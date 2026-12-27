@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Erdos1016.Pancyclic.Supporting.CycleSpace.Parity
 
 @[expose] public section

@@ -269,11 +269,11 @@ private theorem endpoint_total (G : PhysicalGraph) (k : ℕ) :
     rw [Finset.sum_comm]
     simp [T, mul_ite]
   simp_rw [row]
-  rw [Finset.sum_comm]
-  conv_rhs => rw [N, Finset.sum_comm]
+  erw [Finset.sum_comm]
+  conv_rhs => erw [N, Finset.sum_comm]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [Matrix.mul_apply]
-  rw [Finset.sum_comm]
+  erw [Finset.sum_comm]
   simp [T, ite_mul]
 
 /-- Cauchy--Schwarz for the entries of the symmetric endpoint matrix. -/

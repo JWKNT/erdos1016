@@ -121,7 +121,7 @@ theorem inducedPhysical_degreeTwoCount_eq (G : PhysicalGraph) (S : Finset G.Vert
       have hdeg := inducedPhysical_degree_eq G S v
       have hval : H.degree (e v) = degreeWithin G.toSimpleGraph S v.1 := by
         simpa [H, e] using hdeg
-      have heq : e v = w.1 := by simp [v]
+      have heq : e v = w.1 := e.apply_symm_apply w.1
       exact ⟨v, hval.symm.trans (heq ▸ w.2)⟩
     invFun := fun v => by
       let w := e v.1
@@ -129,13 +129,8 @@ theorem inducedPhysical_degreeTwoCount_eq (G : PhysicalGraph) (S : Finset G.Vert
       have hval : H.degree (e v.1) = degreeWithin G.toSimpleGraph S v.1 := by
         simpa [H, e] using hdeg
       exact ⟨w, hval.trans v.2⟩
-    left_inv := fun w => by
-      apply Subtype.ext
-      simp [e]
-    right_inv := fun v => by
-      apply Subtype.ext
-      apply Subtype.ext
-      simp [e] }
+    left_inv w := Subtype.ext (e.apply_symm_apply w.1)
+    right_inv v := Subtype.ext (e.symm_apply_apply v.1) }
   calc
     Nonbacktracking.degreeTwoCount H = Fintype.card A := hA
     _ = Fintype.card B := Fintype.card_congr ab
@@ -154,7 +149,7 @@ theorem girthGreater_graphIso {A B : Type*} [Fintype A] [Fintype B]
   intro v p hp
   let q := p.map e.symm.toHom
   have hq : q.IsCycle :=
-    (SimpleGraph.Walk.map_isCycle_iff_of_injective e.symm.injective).2 hp
+    (SimpleGraph.Walk.isCycle_map_iff_of_injective e.symm.injective).2 hp
   have hlen : q.length = p.length := by simp [q]
   rw [← hlen]
   exact hg _ q hq
@@ -183,7 +178,7 @@ theorem maximalPhysicalCore_girthGreater (G : PhysicalGraph) (D : ℕ)
     { toFun := Subtype.val, map_rel' := fun hab => hab }
   let q := p.map incl
   have hq : q.IsCycle :=
-    (SimpleGraph.Walk.map_isCycle_iff_of_injective Subtype.val_injective).2 hp
+    (SimpleGraph.Walk.isCycle_map_iff_of_injective Subtype.val_injective).2 hp
   have hlen : q.length = p.length := by simp [q]
   rw [← hlen]
   exact hg _ q hq
@@ -198,12 +193,12 @@ theorem maximalPhysicalCore_minDegree (G : PhysicalGraph) :
   intro w
   let e := Fintype.equivFin (Network.Shore.InsideVertex (maximalPhysicalCore G))
   let v := e.symm w
-  have hdeg := inducedPhysical_degree_eq G (maximalPhysicalCore G) v
   have hmin : 2 ≤ degreeWithin G.toSimpleGraph (maximalPhysicalCore G) v.1 := by
     simpa [maximalPhysicalCore] using
       vertices_minTwo G.toSimpleGraph Finset.univ v.1 v.2
-  rw [← hdeg] at hmin
-  simpa [e, v] using hmin
+  have hw : e v = w := e.apply_symm_apply w
+  rw [← hw, inducedPhysical_degree_eq]
+  exact hmin
 
 theorem maximalPhysicalCore_degree_le_three (G : PhysicalGraph)
     (hmax : ∀ v, G.degree v ≤ 3) :
@@ -211,7 +206,6 @@ theorem maximalPhysicalCore_degree_le_three (G : PhysicalGraph)
   intro w
   let e := Fintype.equivFin (Network.Shore.InsideVertex (maximalPhysicalCore G))
   let v := e.symm w
-  have hdeg := inducedPhysical_degree_eq G (maximalPhysicalCore G) v
   have hcore := degreeWithin_le_degree G.toSimpleGraph (maximalPhysicalCore G) v.1
   have hbound : degreeWithin G.toSimpleGraph (maximalPhysicalCore G) v.1 ≤ 3 := by
     calc
@@ -219,8 +213,9 @@ theorem maximalPhysicalCore_degree_le_three (G : PhysicalGraph)
           G.toSimpleGraph.degree v.1 := hcore
       _ = G.degree v.1 := (original_degree_eq_graph_degree G v.1).symm
       _ ≤ 3 := hmax v.1
-  rw [← hdeg] at hbound
-  simpa [e, v] using hbound
+  have hw : e v = w := e.apply_symm_apply w
+  rw [← hw, inducedPhysical_degree_eq]
+  exact hbound
 
 theorem maximalPhysicalCore_peeling (G : PhysicalGraph) :
     Peeling G.toSimpleGraph (maximalPhysicalCore G) Finset.univ := by

@@ -19,6 +19,9 @@ open Erdos1016.Proof.PhysicalPartition
 
 local instance {V : Type*} (H : SimpleGraph V) : DecidableRel H.Adj := Classical.decRel _
 
+local instance {V : Type*} [Finite V] (H : SimpleGraph V)
+    (c : H.ConnectedComponent) : Fintype c.supp := Fintype.ofFinite _
+
 private theorem incidentEdges_card_eq_degree (G : PhysicalGraph) (v : G.Vertex) :
     (incidentEdges G v).card = G.degree v := by
   classical
@@ -139,18 +142,18 @@ theorem component_incident_edge_mem_support
     (a b u w : G.Vertex) (p : G.toSimpleGraph.Walk a b)
     (Ccorr : PhysicalCorridor G)
     (hsupport : p.support.toFinset = (c.supp.toFinset).map
-      (Function.Embedding.subtype {v | v ∉ P}))
+      (Function.Embedding.subtype (fun v => v ∉ P)))
     (hverts : Ccorr.vertices = u :: p.support ++ [w]) :
     ∀ e : G.Edge,
       (G.src e ∈ (c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P}) ∨
+          (Function.Embedding.subtype (fun v => v ∉ P)) ∨
        G.dst e ∈ (c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P})) →
+          (Function.Embedding.subtype (fun v => v ∉ P))) →
       e ∈ Ccorr.support := by
   classical
   let U : Set G.Vertex := {v | v ∉ P}
   let X : Finset G.Vertex := (c.supp.toFinset).map
-    (Function.Embedding.subtype U)
+    (Function.Embedding.subtype (· ∈ U))
   have hX_unprotected : ∀ v ∈ X, v ∉ P := by
     intro v hv
     obtain ⟨z, hz, rfl⟩ := Finset.mem_map.mp hv

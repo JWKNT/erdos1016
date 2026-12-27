@@ -54,7 +54,7 @@ theorem shortCircuit (J : FiniteMultiGraph) (x : J.EdgeWord)
       funext e
       have hb : x e = 0 ∨ x e = 1 := by
         generalize x e = a
-        fin_cases a <;> simp
+        fin_cases a <;> first | left; rfl | right; rfl
       rcases hb with h | h <;> simp [f, S, h]
     obtain ⟨e, h⟩ := Function.ne_iff.mp hn
     exact ⟨⟨e, mem_filter.mpr ⟨mem_univ _, h⟩⟩, he.symm ▸ hx⟩
@@ -143,7 +143,8 @@ theorem many (J : FiniteMultiGraph) (U : Submodule F₂ J.EdgeWord)
     · rw [Finset.forall_mem_insert]
       exact ⟨⟨hc, hl, hdj.mono_right hP⟩, ha⟩
     · rw [Finset.coe_insert]
-      exact hp.insert_of_symmetric (fun _ _ h => h.symm) fun B hB _ => hdj.mono_right (hD B hB)
+      exact Set.pairwise_insert.mpr ⟨hp, fun B hB _ =>
+        ⟨hdj.mono_right (hD B hB), (hdj.mono_right (hD B hB)).symm⟩⟩
     · rw [Finset.forall_mem_insert]
       exact ⟨hu', ho⟩
 

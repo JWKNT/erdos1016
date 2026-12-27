@@ -25,7 +25,8 @@ private def communityGraphToPhysicalGraphHom {n : ℕ}
   toFun := id
   map_rel' := by
     intro u v huv
-    simpa only [physicalOfSimpleGraph_toSimpleGraph] using huv
+    rw [physicalOfSimpleGraph_toSimpleGraph]
+    exact huv
 
 private theorem communityGraphToPhysicalGraphHom_injective {n : ℕ}
     (G : SimpleGraph (Fin n)) :
@@ -48,10 +49,8 @@ private theorem physicalGraph_connected_of_community_pancyclic
     rw [SimpleGraph.Walk.length_map]
     exact hlen
   let C : H.CycleWord := Nonbacktracking.cycleWordOfWalk H pH hpH
-  have hlenC : BoundaryDecay.Cycle.length C = n := by
-    dsimp [C]
-    rw [Nonbacktracking.cycleWordOfWalk_length]
-    exact hlenH
+  have hlenC : BoundaryDecay.Cycle.length C = n :=
+    (Nonbacktracking.cycleWordOfWalk_length H pH hpH).trans hlenH
   have hcard : (H.usedVertices C.1).card = Fintype.card H.Vertex := by
     calc
       (H.usedVertices C.1).card = BoundaryDecay.Cycle.length C := by
@@ -97,10 +96,8 @@ theorem final_isPancyclic_of_isPancyclic
       rw [SimpleGraph.Walk.length_map]
       exact hlen
     let C : H.CycleWord := Nonbacktracking.cycleWordOfWalk H pH hpH
-    have hlenC : BoundaryDecay.Cycle.length C = ℓ := by
-      dsimp [C]
-      rw [Nonbacktracking.cycleWordOfWalk_length]
-      exact hlenH
+    have hlenC : BoundaryDecay.Cycle.length C = ℓ :=
+      (Nonbacktracking.cycleWordOfWalk_length H pH hpH).trans hlenH
     change ℓ ∈ H.cycleLengths
     unfold PhysicalGraph.cycleLengths
     apply Finset.mem_image.mpr

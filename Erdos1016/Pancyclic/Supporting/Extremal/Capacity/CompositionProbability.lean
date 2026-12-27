@@ -53,7 +53,7 @@ theorem restrictedMultiplicity_le_linearForestWordCard
     G.restrictedLinearForestMultiplicity E t ≤
       Fintype.card (G.RestrictedLinearForestWord E t) := by
   unfold restrictedLinearForestMultiplicity restrictedLinearForestLengths
-  simpa only [Fintype.card_coe] using
+  simpa only [Finset.card_univ] using
     (Finset.card_image_le :
     (Finset.univ.image
         (fun x : G.RestrictedLinearForestWord E t =>
@@ -148,17 +148,9 @@ def commonBoundaryForestFiberEquiv (G : PhysicalGraph) (E : Finset G.Edge)
     have hout := congrArg Subtype.val hz
     have hreindex := G.outsideWordEquivRestrictedComplement_apply E z.1.1
     have hout' : G.restrictOutsideWord E z.1.1 = p.2.1.1 := by
-      simpa [z, commonBoundaryFiberEquiv] using hout
-    have htransport :
-        G.outsideWordEquivRestrictedComplement E p.2.1.1 =
-          G.restrictWord Eᶜ z.1.1 := by
-      rw [← hout']
-      exact hreindex
-    have hp : G.IsRestrictedLinearForest Eᶜ
-        (G.outsideWordEquivRestrictedComplement E
-          (G.restrictOutsideWord E z.1.1)) := by
-      simpa [hout'] using p.2.2
-    exact hreindex ▸ hp
+      exact hout
+    rw [← hreindex, hout']
+    exact p.2.2
   left_inv := by
     intro x
     apply Subtype.ext
@@ -259,7 +251,8 @@ theorem outsideLinearForestStates_card_lower_bound (G : PhysicalGraph)
     refine ⟨⟨⟨0, ?_⟩, ?_⟩⟩
     · simp [outsideBoundary]
     · have hlf := G.restrictWord_linearForest Eᶜ 0 G.zero_isLinearForest
-      simpa using hlf
+      rw [map_zero]
+      exact hlf
   have houtzero_card : 1 ≤ Fintype.card (G.OutsideLinearForestFiber E 0) := by
     have hpos := Fintype.card_pos_iff.mpr houtzero
     omega
@@ -348,7 +341,6 @@ theorem complementMultiplicity_sum_normalized_le_probability_sub_baseline
       (1 + ∑ t ∈ U, (μ t : ℝ)) / D =
           (N * (1 + ∑ t ∈ U, (μ t : ℝ))) / (N * D) := by
         field_simp [ne_of_gt hN, ne_of_gt hD]
-        ring
       _ ≤ (G.outsideLinearForestStates E).card / (N * D) :=
         div_le_div_of_nonneg_right hcountReal (by positivity)
   have hsplit :

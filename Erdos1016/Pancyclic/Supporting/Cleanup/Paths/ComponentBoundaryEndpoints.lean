@@ -87,13 +87,13 @@ theorem exists_spanning_path_with_boundary_at_endpoints
     ∃ a b, ∃ p : ((G.toSimpleGraph.induce {v | v ∉ P}).induce c.supp).Walk a b,
       p.IsPath ∧ (∀ v, v ∈ p.support) ∧
       (∀ x y, x ∈ ((c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P})) →
+          (Function.Embedding.subtype (fun v => v ∉ P))) →
         y ∉ ((c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P})) →
+          (Function.Embedding.subtype (fun v => v ∉ P))) →
         G.toSimpleGraph.Adj x y → x = a.1.1 ∨ x = b.1.1) ∧
       DegreeTwoComponentCut.boundaryCount G.toSimpleGraph
         ((c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P})) = 2 := by
+          (Function.Embedding.subtype (fun v => v ∉ P))) = 2 := by
   classical
   let U : Set G.Vertex := {v | v ∉ P}
   let H : SimpleGraph U := G.toSimpleGraph.induce U
@@ -140,14 +140,14 @@ theorem exists_spanning_path_with_boundary_at_endpoints
       intro h
       apply hyout
       have huC : u.1.1 ∈ ((c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P})) := by
+          (Function.Embedding.subtype (fun v => v ∉ P))) := by
         exact Finset.mem_map.mpr ⟨u.1, Set.mem_toFinset.mpr u.2, rfl⟩
       simpa [h] using huC
     have hwNeY : w.1.1 ≠ y := by
       intro h
       apply hyout
       have hwC : w.1.1 ∈ ((c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P})) := by
+          (Function.Embedding.subtype (fun v => v ∉ P))) := by
         exact Finset.mem_map.mpr ⟨w.1, Set.mem_toFinset.mpr w.2, rfl⟩
       simpa [h] using hwC
     have huxNeW : u.1.1 ≠ w.1.1 := by
@@ -173,7 +173,7 @@ theorem exists_spanning_path_with_boundary_at_endpoints
     have hdeg := hdegree x (by
       intro hxP
       have hxCinU : x ∈ ((c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P})) := hxC
+          (Function.Embedding.subtype (fun v => v ∉ P))) := hxC
       obtain ⟨z, hz, heq⟩ := Finset.mem_map.mp hxCinU
       have hzx : z.1 = x := congrArg (fun w : G.Vertex => w) heq
       subst x
@@ -198,9 +198,9 @@ theorem component_ambient_spanning_path
     ∃ a b : G.Vertex, ∃ p : G.toSimpleGraph.Walk a b, p.IsPath ∧
       (∀ v, v ∈ p.support → v ∈
         ((c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P}))) ∧
+          (Function.Embedding.subtype (fun v => v ∉ P)))) ∧
       (∀ v, v ∈ ((c.supp.toFinset).map
-          (Function.Embedding.subtype {v | v ∉ P})) → v ∈ p.support) := by
+          (Function.Embedding.subtype (fun v => v ∉ P))) → v ∈ p.support) := by
   classical
   let U : Set G.Vertex := {v | v ∉ P}
   let H : SimpleGraph U := G.toSimpleGraph.induce U
@@ -223,7 +223,7 @@ theorem component_ambient_spanning_path
       exact hv
     obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hv'
     have hzC : z.1.1 ∈ ((c.supp.toFinset).map
-        (Function.Embedding.subtype U)) :=
+        (Function.Embedding.subtype (· ∈ U))) :=
       Finset.mem_map.mpr ⟨z.1, Set.mem_toFinset.mpr z.2, rfl⟩
     exact hzC
   · intro v hv

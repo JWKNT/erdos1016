@@ -36,7 +36,7 @@ def owner (L : Ported I O P) : Network (U ⊕ V) ((EI ⊕ P) ⊕ EO) where
     intro e
     rcases e with (e | p) | e
     · exact fun h => I.noLoops e (Sum.inl.inj h)
-    · exact fun h => Sum.noConfusion h
+    · simp
     · exact fun h => O.noLoops e (Sum.inr.inj h)
 
 /-- Replace the entire exterior by ONE apex, without discarding cut labels. -/
@@ -47,7 +47,7 @@ def apex (L : Ported I O P) : Network (U ⊕ Unit) (EI ⊕ P) where
     intro e
     rcases e with e | p
     · exact fun h => I.noLoops e (Sum.inl.inj h)
-    · exact fun h => Sum.noConfusion h
+    · simp
 
 def ownerWordEquiv (L : Ported I O P) : L.owner.Word ≃ L.FullWord where
   toFun w := ((fun e => w (Sum.inl (Sum.inl e)),
@@ -98,25 +98,25 @@ theorem owner_boundary_zero_iff (L : Ported I O P) (w : L.owner.Word) :
   · intro h
     apply Prod.ext
     · funext u
-      simpa only [owner_boundary_inside] using congrFun h (Sum.inl u)
+      simpa only [owner_boundary_inside] using! congrFun h (Sum.inl u)
     · funext v
-      simpa only [owner_boundary_outside] using congrFun h (Sum.inr v)
+      simpa only [owner_boundary_outside] using! congrFun h (Sum.inr v)
   · intro h
     funext v
     rcases v with u | v
-    · simpa only [owner_boundary_inside] using congrFun (congrArg Prod.fst h) u
-    · simpa only [owner_boundary_outside] using congrFun (congrArg Prod.snd h) v
+    · simpa only [owner_boundary_inside] using! congrFun (congrArg Prod.fst h) u
+    · simpa only [owner_boundary_outside] using! congrFun (congrArg Prod.snd h) v
 
 theorem apex_boundary_zero_iff (L : Ported I O P) (w : L.apex.Word) :
     L.apex.boundary w = 0 ↔ L.localBoundary (L.apexWordEquiv w) = 0 := by
   constructor
   · intro h
     funext u
-    simpa only [apex_boundary_inside] using congrFun h (Sum.inl u)
+    simpa only [apex_boundary_inside] using! congrFun h (Sum.inl u)
   · intro h
     funext v
     rcases v with u | v
-    · simpa only [apex_boundary_inside] using congrFun h u
+    · simpa only [apex_boundary_inside] using! congrFun h u
     · cases v
       rw [apex_boundary_apex]
       exact L.local_cut_even ⟨L.apexWordEquiv w, h⟩

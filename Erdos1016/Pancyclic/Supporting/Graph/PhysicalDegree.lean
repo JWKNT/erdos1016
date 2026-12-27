@@ -28,10 +28,10 @@ def incidentEdges (G : PhysicalGraph) (v : G.Vertex) : Finset G.Edge := by
   classical
   exact Finset.univ.filter fun e => G.incident e v
 
-private def other (G : PhysicalGraph) (v : G.Vertex) (e : G.Edge) : G.Vertex :=
+def other (G : PhysicalGraph) (v : G.Vertex) (e : G.Edge) : G.Vertex :=
   if G.src e = v then G.dst e else G.src e
 
-private theorem other_adj (G : PhysicalGraph) (v : G.Vertex) (e : G.Edge)
+theorem other_adj (G : PhysicalGraph) (v : G.Vertex) (e : G.Edge)
     (he : G.incident e v) : G.toSimpleGraph.Adj v (other G v e) := by
   rcases he with hs | hd
   · refine ⟨e, by simp, Or.inl ⟨hs, ?_⟩⟩
@@ -42,7 +42,7 @@ private theorem other_adj (G : PhysicalGraph) (v : G.Vertex) (e : G.Edge)
     refine ⟨e, by simp, Or.inr ⟨?_, hd⟩⟩
     simp [other, hne]
 
-private theorem edge_eq_of_other_eq (G : PhysicalGraph) (v : G.Vertex)
+theorem edge_eq_of_other_eq (G : PhysicalGraph) (v : G.Vertex)
     (e f : G.Edge) (he : G.incident e v) (hf : G.incident f v)
     (hout : other G v e = other G v f) : e = f := by
   rcases he with hs | hd
@@ -120,8 +120,10 @@ theorem degree_eq_neighborFinset_card (G : PhysicalGraph) (v : G.Vertex)
     G.degree v = (incidentEdges G v).card := by
       unfold PhysicalGraph.degree PhysicalGraph.selectedDegree
       apply congrArg Finset.card
-      ext e
-      simp [incidentEdges, PhysicalGraph.incident]
+      unfold incidentEdges
+      apply Finset.filter_congr
+      intro e _
+      simp
     _ = Fintype.card {e : G.Edge // e ∈ incidentEdges G v} :=
       (Fintype.card_coe (incidentEdges G v)).symm
     _ = Fintype.card {w : G.Vertex // w ∈ G.toSimpleGraph.neighborFinset v} := hcard

@@ -78,8 +78,8 @@ theorem fiberProbability_eq (f : U →ₗ[F₂] V) (b : V)
   rw [hden]
   have hsub : (2 : ℝ) ^ Module.finrank F₂ (LinearMap.range f) ≠ 0 := by
     positivity
-  field_simp
-  nlinarith
+  push_cast
+  exact (div_eq_div_iff (by positivity) hsub).2 (by rw [one_mul]; exact hpow)
 
 /-- A feasible affine event imposed by a constraint space of dimension at
 most three has probability at least `1/8`. -/

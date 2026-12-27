@@ -79,8 +79,8 @@ theorem first_component_eq_terminal (G F : SimpleGraph V) (hFG : F ≤ G)
         exact hparts.2 (heq ▸ hz')
       let q := restrictWalk G {z | z ≠ w}
         (p.map (SimpleGraph.Hom.ofLE hFG)) hu ht hsupport
-      simpa only [SimpleGraph.Walk.snd_cons] using
-        (SimpleGraph.ConnectedComponent.sound q.reachable)
+      simp only [SimpleGraph.Walk.snd_cons]
+      exact SimpleGraph.ConnectedComponent.sound q.reachable
 
 omit [Fintype V] in
 /-- Reachability from the deleted vertex is equivalent to an actual edge
@@ -383,7 +383,7 @@ def cutSizeAt (M : FiniteMultiGraph) (v : M.Vertex) : ℕ :=
 
 theorem cutIncidence_card (M : FiniteMultiGraph) (v : M.Vertex) :
     Fintype.card (CutIncidence M v) = cutSizeAt M v := by
-  simp only [CutIncidence, cutSizeAt, Fintype.card_subtype]
+  exact Fintype.card_subtype _
 
 /-- The links of the manuscript: physical direct edges to `w`, and
 components after deleting `v,w` incident to both sides. The component

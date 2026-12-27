@@ -211,7 +211,7 @@ def Marked (a : Vertex G W) : Prop := a.2.val < witnessCount G W a.1
 
 abbrev MarkedVertex := {a : Vertex G W // Marked G W a}
 
-def markedGraph : SimpleGraph (MarkedVertex G W) := (graph G W).induce (Marked G W)
+def markedGraph : SimpleGraph (MarkedVertex G W) := (graph G W).induce {a | Marked G W a}
 
 lemma incidenceVertex_marked_iff (v : G.Vertex) (e : Incidence G v) :
     Marked G W (incidenceVertex G W v e) ↔ e.1 ∈ W :=

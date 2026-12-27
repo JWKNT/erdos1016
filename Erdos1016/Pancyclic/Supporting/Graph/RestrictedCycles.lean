@@ -202,7 +202,7 @@ private theorem restrictCycle_selectedDegree_eq (G : PhysicalGraph)
       constructor
       · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
           restrictedEdgeEquiv, restrictWord] using i.2.1
-      · simpa [restrictPhysical, restrictedEdgeEquiv] using i.2.2⟩
+      · exact i.2.2⟩
     invFun := fun e => ⟨(G.restrictedEdgeEquiv E).symm e.1, by
       constructor
       · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
@@ -210,11 +210,11 @@ private theorem restrictCycle_selectedDegree_eq (G : PhysicalGraph)
       · rcases e.2.2 with h | h
         · exact Or.inl ((restrictPhysical_src_symm G E e.1).trans h)
         · exact Or.inr ((restrictPhysical_dst_symm G E e.1).trans h)⟩
-    left_inv := by intro i; apply Subtype.ext; simp
+    left_inv := by intro i; exact Subtype.ext ((G.restrictedEdgeEquiv E).symm_apply_apply i.1)
     right_inv := by intro e; apply Subtype.ext; simp }
   have hcard := Fintype.card_congr f
   simpa [A, B, H, x, restrictCycleWord, PhysicalGraph.selectedDegree,
-    restrictedSelectedDegree, Fintype.card_coe, Fintype.card_subtype] using hcard
+    restrictedSelectedDegree, Fintype.card_coe, Fintype.card_subtype] using! hcard
 
 /-- A host cycle whose support is contained in E remains a cycle in the
 physical restriction to E, with exactly the same length. -/
@@ -243,6 +243,16 @@ theorem restrictCycleWord_isCycle
       funext e
       simp [extendWord]
     exact C.2.1 hCzero
+  have hdeg (v : G.Vertex) : H.selectedDegree x v = G.selectedDegree C.1 v :=
+    (restrictCycle_selectedDegree_eq G E C v).trans
+      (restrictedSelectedDegree_eq_of_cycle_support G E C hE v)
+  have hused : H.usedVertices x = G.usedVertices C.1 := by
+    have mem (K : PhysicalGraph) (y : K.Word) (v : K.Vertex) :
+        v ∈ K.usedVertices y ↔ 0 < K.selectedDegree y v := by
+      simp [PhysicalGraph.usedVertices, PhysicalGraph.selectedDegree,
+        Finset.card_pos, Finset.Nonempty]
+    ext v
+    exact (mem H x v).trans ((hdeg v) ▸ (mem G C.1 v).symm)
   refine ⟨⟨x, ?_⟩, rfl⟩
   refine ⟨hxne, ?_, ?_, ?_⟩
   · change H.boundary x = 0
@@ -256,65 +266,13 @@ theorem restrictCycleWord_isCycle
     exact C.2.2.1
   · rw [restrictCycle_selectedGraph_eq]
     rw [restrictedSelectedGraph_eq_of_cycle_support G E C hE]
-    have hused : H.usedVertices x = G.usedVertices C.1 := by
-      ext v
-      simp only [PhysicalGraph.usedVertices, Finset.mem_filter,
-        Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨e, he, h | h⟩
-        · refine ⟨(G.restrictedEdgeEquiv E e).1, ?_, Or.inl ?_⟩
-          · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
-              restrictedEdgeEquiv, restrictWord] using he
-          · simpa [restrictPhysical] using h
-        · refine ⟨(G.restrictedEdgeEquiv E e).1, ?_, Or.inr ?_⟩
-          · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
-              restrictedEdgeEquiv, restrictWord] using he
-          · simpa [restrictPhysical] using h
-      · rintro ⟨e, he, h | h⟩
-        · have heE : e ∈ E := hE (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
-          refine ⟨(G.restrictedEdgeEquiv E).symm ⟨e, heE⟩, ?_, Or.inl ?_⟩
-          · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
-              restrictedEdgeEquiv, restrictWord]
-          · exact (restrictPhysical_src_symm G E ⟨e, heE⟩).trans h
-        · have heE : e ∈ E := hE (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
-          refine ⟨(G.restrictedEdgeEquiv E).symm ⟨e, heE⟩, ?_, Or.inr ?_⟩
-          · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
-              restrictedEdgeEquiv, restrictWord]
-          · exact (restrictPhysical_dst_symm G E ⟨e, heE⟩).trans h
     rw [hused]
     exact C.2.2.2.1
   · intro v hv
-    have hused : H.usedVertices x = G.usedVertices C.1 := by
-      ext u
-      simp only [PhysicalGraph.usedVertices, Finset.mem_filter,
-        Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨e, he, h | h⟩
-        · refine ⟨(G.restrictedEdgeEquiv E e).1, ?_, Or.inl ?_⟩
-          · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
-              restrictedEdgeEquiv, restrictWord] using he
-          · simpa [restrictPhysical] using h
-        · refine ⟨(G.restrictedEdgeEquiv E e).1, ?_, Or.inr ?_⟩
-          · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
-              restrictedEdgeEquiv, restrictWord] using he
-          · simpa [restrictPhysical] using h
-      · rintro ⟨e, he, h | h⟩
-        · have heE : e ∈ E := hE (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
-          refine ⟨(G.restrictedEdgeEquiv E).symm ⟨e, heE⟩, ?_, Or.inl ?_⟩
-          · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
-              restrictedEdgeEquiv, restrictWord]
-          · exact (restrictPhysical_src_symm G E ⟨e, heE⟩).trans h
-        · have heE : e ∈ E := hE (Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩)
-          refine ⟨(G.restrictedEdgeEquiv E).symm ⟨e, heE⟩, ?_, Or.inr ?_⟩
-          · simpa [x, restrictCycleWord, restrictPhysicalWordEquiv,
-              restrictedEdgeEquiv, restrictWord]
-          · exact (restrictPhysical_dst_symm G E ⟨e, heE⟩).trans h
     have hv' : v ∈ G.usedVertices C.1 := by
       rw [← hused]
       exact hv
-    rw [restrictCycle_selectedDegree_eq]
-    rw [restrictedSelectedDegree_eq_of_cycle_support G E C hE v]
-    exact C.2.2.2.2 v hv'
+    exact (hdeg v).trans (C.2.2.2.2 v hv')
 
 theorem restrictCycleWord_length
     (G : PhysicalGraph) (E : Finset G.Edge) (C : G.CycleWord)

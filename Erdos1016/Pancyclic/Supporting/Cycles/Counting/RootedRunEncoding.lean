@@ -209,7 +209,7 @@ def rootedOrientedWalk {a : G.Vertex} (p : G.toSimpleGraph.Walk a a)
     (x : RootChoices p) (orientation : Bool) :
     G.toSimpleGraph.Walk x.1 x.1 :=
   let hroot : x.1 ∈ p.support := List.mem_of_mem_tail x.2
-  let q := p.rotate hroot
+  let q := p.rotate x.1 hroot
   if orientation then q.reverse else q
 
 theorem rootedOrientedWalk_cycle {a : G.Vertex} (p : G.toSimpleGraph.Walk a a)
@@ -254,24 +254,21 @@ theorem rootedCycleStartDart_injective {a : G.Vertex} (p : G.toSimpleGraph.Walk 
   · rfl
   · have hh := congrArg (head G) h
     rw [rootedCycleStartDart_head, rootedCycleStartDart_head] at hh
-    change (p.rotate (List.mem_of_mem_tail x.2)).snd =
-      ((p.rotate (List.mem_of_mem_tail x.2)).reverse).snd at hh
+    change (p.rotate x.1 (List.mem_of_mem_tail x.2)).snd =
+      ((p.rotate x.1 (List.mem_of_mem_tail x.2)).reverse).snd at hh
     rw [SimpleGraph.Walk.snd_reverse] at hh
     exact False.elim ((hp.rotate (List.mem_of_mem_tail x.2)).snd_ne_penultimate hh)
   · have hh := congrArg (head G) h
     rw [rootedCycleStartDart_head, rootedCycleStartDart_head] at hh
-    change ((p.rotate (List.mem_of_mem_tail x.2)).reverse).snd =
-      (p.rotate (List.mem_of_mem_tail x.2)).snd at hh
+    change ((p.rotate x.1 (List.mem_of_mem_tail x.2)).reverse).snd =
+      (p.rotate x.1 (List.mem_of_mem_tail x.2)).snd at hh
     rw [SimpleGraph.Walk.snd_reverse] at hh
     exact False.elim ((hp.rotate (List.mem_of_mem_tail x.2)).snd_ne_penultimate hh.symm)
   · rfl
 
 theorem length_rotate_walk {a : G.Vertex} (p : G.toSimpleGraph.Walk a a)
-    (x : G.Vertex) (hx : x ∈ p.support) : (p.rotate hx).length = p.length := by
-  simp only [SimpleGraph.Walk.rotate, SimpleGraph.Walk.length_append]
-  have hs := congrArg SimpleGraph.Walk.length (p.take_spec hx)
-  rw [SimpleGraph.Walk.length_append] at hs
-  omega
+    (x : G.Vertex) (hx : x ∈ p.support) : (p.rotate x hx).length = p.length :=
+  p.length_rotate x hx
 
 theorem rootedOrientedWalk_length {a : G.Vertex} (p : G.toSimpleGraph.Walk a a)
     (x : RootChoices p) (orientation : Bool) :
@@ -314,10 +311,10 @@ theorem rootedCycleRun_darts {a : G.Vertex} (p : G.toSimpleGraph.Walk a a)
 
 
 theorem rotate_walkWord_eq (p : G.toSimpleGraph.Walk v v)
-    (h : u ∈ p.support) : walkWord G (p.rotate h) = walkWord G p := by
+    (h : u ∈ p.support) : walkWord G (p.rotate u h) = walkWord G p := by
   funext e
   simp only [walkWord]
-  have hp := (p.rotate_edges h).perm
+  have hp := (p.rotate_edges u h).perm
   simp [hp.mem_iff]
 
 theorem physicalPair_dart (d : Dart G) :
@@ -363,7 +360,7 @@ theorem rootedOrientedWalk_word_eq {a : G.Vertex} (p : G.toSimpleGraph.Walk a a)
     walkWord G (rootedOrientedWalk p x orientation) = walkWord G p := by
   cases orientation
   · exact rotate_walkWord_eq p (List.mem_of_mem_tail x.2)
-  · change walkWord G ((p.rotate (List.mem_of_mem_tail x.2)).reverse) = walkWord G p
+  · change walkWord G ((p.rotate x.1 (List.mem_of_mem_tail x.2)).reverse) = walkWord G p
     rw [reverse_walkWord_eq]
     exact rotate_walkWord_eq p (List.mem_of_mem_tail x.2)
 

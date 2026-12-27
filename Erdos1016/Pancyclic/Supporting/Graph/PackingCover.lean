@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Basic.Real.Basic
 public import Erdos1016.Pancyclic.Supporting.Graph.Basic
 
 @[expose] public section
@@ -88,8 +89,8 @@ theorem mass_le_vertex_load (s : Finset ι) (U : ι → Finset V) (H : Finset V)
     have hvH := (Finset.mem_inter.mp hv).1
     have hvU := (Finset.mem_inter.mp hv).2
     have ht := Finset.single_le_sum (f := fun w => if w ∈ U i then a i else 0)
-      (fun w _ => by dsimp only; split_ifs <;> simp [ha i hi]) hvH
-    simpa only [if_pos hvU] using ht
+      (fun w _ => by split_ifs <;> simp [ha i hi]) hvH
+    simpa only [ite_eq_left hvU] using ht
   calc
     _ ≤ ∑ i ∈ s, ∑ v ∈ H, if v ∈ U i then a i else 0 := Finset.sum_le_sum hterm
     _ = ∑ v ∈ H, ∑ i ∈ s, if v ∈ U i then a i else 0 := Finset.sum_comm

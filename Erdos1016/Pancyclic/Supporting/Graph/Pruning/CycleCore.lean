@@ -135,12 +135,7 @@ theorem core_connected (hG : G.IsConnected) (hne : (core G).Nonempty) :
   obtain ⟨p, hp, _⟩ := hG.exists_path_of_dist u.1 v.1
   have hs := Proof.TwoCorePathGeometry.path_support_subset_twoCore
     G.toSimpleGraph Finset.univ p hp u.2 v.2 (fun _ _ => Finset.mem_univ _)
-  let f : G.toSimpleGraph.induce {z | z ∈ p.support} →g
-      G.toSimpleGraph.induce (↑(core G) : Set G.Vertex) := {
-    toFun := fun z => ⟨z.1, hs z.1 z.2⟩
-    map_rel' := fun h => h }
-  exact (p.connected_toSimpleGraphort.preconnected
-    ⟨u.1, p.start_mem_support⟩ ⟨v.1, p.end_mem_support⟩).map f
+  exact ⟨p.induce (↑(core G) : Set G.Vertex) hs⟩
 
 theorem physical_connected (hG : G.IsConnected) (hne : (core G).Nonempty) :
     (corePhysical G).IsConnected := by

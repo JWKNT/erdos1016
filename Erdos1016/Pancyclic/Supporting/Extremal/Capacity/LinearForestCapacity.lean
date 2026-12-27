@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Basic.Real.Basic
 public import Erdos1016.Pancyclic.Supporting.Graph.Basic
 
 @[expose] public section

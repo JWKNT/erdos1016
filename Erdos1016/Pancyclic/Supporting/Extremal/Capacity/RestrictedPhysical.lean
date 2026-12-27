@@ -63,7 +63,7 @@ def restrictPhysicalWordEquiv (G : PhysicalGraph) (E : Finset G.Edge) :
   invFun x i := x (G.restrictedEdgeEquiv E i)
   left_inv x := by
     funext i
-    simp [restrictedEdgeEquiv]
+    exact congrArg x ((G.restrictedEdgeEquiv E).symm_apply_apply i)
   right_inv x := by
     funext e
     simp [restrictedEdgeEquiv]
@@ -78,11 +78,11 @@ def restrictPhysicalWordEquiv (G : PhysicalGraph) (E : Finset G.Edge) :
 vanish outside `E`. -/
 private theorem sum_restrictPhysical_edges (G : PhysicalGraph) (E : Finset G.Edge)
     (f : G.RestrictedEdge E → F₂) :
-    (∑ i : Fin E.card, f (G.restrictedEdgeEquiv E i)) =
+    (∑ i : (G.restrictPhysical E).Edge, f (G.restrictedEdgeEquiv E i)) =
       ∑ e : G.Edge, if h : e ∈ E then f ⟨e, h⟩ else 0 := by
   classical
   calc
-    (∑ i : Fin E.card, f (G.restrictedEdgeEquiv E i)) =
+    (∑ i : (G.restrictPhysical E).Edge, f (G.restrictedEdgeEquiv E i)) =
         ∑ e : G.RestrictedEdge E, f e := by
       apply Fintype.sum_equiv (G.restrictedEdgeEquiv E)
       intro i
@@ -102,8 +102,8 @@ theorem restrictPhysical_boundary (G : PhysicalGraph) (E : Finset G.Edge)
       G.restrictedBoundary E (G.restrictPhysicalWordEquiv E x) := by
   classical
   let y := G.restrictPhysicalWordEquiv E x
-  funext v
-  change (∑ i : Fin E.card,
+  funext (v : G.Vertex)
+  change (∑ i : (G.restrictPhysical E).Edge,
       ((if G.src (G.restrictedEdgeEquiv E i).1 = v then x i else 0) +
        (if G.dst (G.restrictedEdgeEquiv E i).1 = v then x i else 0))) =
     (∑ e : G.Edge,
@@ -111,18 +111,18 @@ theorem restrictPhysical_boundary (G : PhysicalGraph) (E : Finset G.Edge)
        (if G.dst e = v then G.extendWord E y e else 0)))
   rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
   have hsrc :
-      (∑ i : Fin E.card,
+      (∑ i : (G.restrictPhysical E).Edge,
         if G.src (G.restrictedEdgeEquiv E i).1 = v then x i else 0) =
       ∑ e : G.Edge, if G.src e = v then G.extendWord E y e else 0 := by
     calc
-      (∑ i : Fin E.card,
+      (∑ i : (G.restrictPhysical E).Edge,
           if G.src (G.restrictedEdgeEquiv E i).1 = v then x i else 0) =
-          ∑ i : Fin E.card,
+          ∑ i : (G.restrictPhysical E).Edge,
             if G.src (G.restrictedEdgeEquiv E i).1 = v then
               x ((G.restrictedEdgeEquiv E).symm (G.restrictedEdgeEquiv E i)) else 0 := by
         apply Finset.sum_congr rfl
         intro i _
-        simp
+        erw [(G.restrictedEdgeEquiv E).symm_apply_apply i]
       _ = ∑ e : G.Edge, if h : e ∈ E then
             (if G.src e = v then x ((G.restrictedEdgeEquiv E).symm ⟨e, h⟩) else 0)
           else 0 := G.sum_restrictPhysical_edges E
@@ -133,18 +133,18 @@ theorem restrictPhysical_boundary (G : PhysicalGraph) (E : Finset G.Edge)
         by_cases he : e ∈ E <;> by_cases hs : G.src e = v <;>
           simp [extendWord, y, restrictPhysicalWordEquiv, restrictedEdgeEquiv, he, hs]
   have hdst :
-      (∑ i : Fin E.card,
+      (∑ i : (G.restrictPhysical E).Edge,
         if G.dst (G.restrictedEdgeEquiv E i).1 = v then x i else 0) =
       ∑ e : G.Edge, if G.dst e = v then G.extendWord E y e else 0 := by
     calc
-      (∑ i : Fin E.card,
+      (∑ i : (G.restrictPhysical E).Edge,
           if G.dst (G.restrictedEdgeEquiv E i).1 = v then x i else 0) =
-          ∑ i : Fin E.card,
+          ∑ i : (G.restrictPhysical E).Edge,
             if G.dst (G.restrictedEdgeEquiv E i).1 = v then
               x ((G.restrictedEdgeEquiv E).symm (G.restrictedEdgeEquiv E i)) else 0 := by
         apply Finset.sum_congr rfl
         intro i _
-        simp
+        erw [(G.restrictedEdgeEquiv E).symm_apply_apply i]
       _ = ∑ e : G.Edge, if h : e ∈ E then
             (if G.dst e = v then x ((G.restrictedEdgeEquiv E).symm ⟨e, h⟩) else 0)
           else 0 := G.sum_restrictPhysical_edges E
@@ -163,23 +163,25 @@ theorem restrictPhysical_wordLength (G : PhysicalGraph) (E : Finset G.Edge)
       G.restrictedWordLength E (G.restrictPhysicalWordEquiv E x) := by
   classical
   unfold PhysicalGraph.wordLength PhysicalGraph.edgeSupport restrictedWordLength
-  let e := G.restrictedEdgeEquiv E
+  let e : (G.restrictPhysical E).Edge ≃ G.RestrictedEdge E := G.restrictedEdgeEquiv E
   have himage :
-      (Finset.univ.filter fun i : Fin E.card => x i ≠ 0).image e =
+      (Finset.univ.filter fun i : (G.restrictPhysical E).Edge => x i ≠ 0).image e =
         Finset.univ.filter fun a : G.RestrictedEdge E =>
           (G.restrictPhysicalWordEquiv E x) a ≠ 0 := by
-    ext a
+    apply Finset.ext
+    intro a
     simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
     · rintro ⟨i, hi, rfl⟩
-      simpa [e, restrictPhysicalWordEquiv, restrictedEdgeEquiv] using hi
+      change x (e.symm (e i)) ≠ 0
+      rwa [e.symm_apply_apply]
     · intro ha
       refine ⟨e.symm a, ?_, e.apply_symm_apply a⟩
-      simpa [e, restrictPhysicalWordEquiv, restrictedEdgeEquiv] using ha
+      exact ha
   calc
-    _ = ((Finset.univ.filter fun i : Fin E.card => x i ≠ 0).image e).card := by
+    _ = ((Finset.univ.filter fun i : (G.restrictPhysical E).Edge => x i ≠ 0).image e).card := by
       exact (Finset.card_image_of_injective
-        (Finset.univ.filter fun i : Fin E.card => x i ≠ 0) e.injective).symm
+        (Finset.univ.filter fun i : (G.restrictPhysical E).Edge => x i ≠ 0) e.injective).symm
     _ = (Finset.univ.filter fun a : G.RestrictedEdge E =>
           (G.restrictPhysicalWordEquiv E x) a ≠ 0).card := congrArg Finset.card himage
 
@@ -195,13 +197,10 @@ def restrictPhysicalCycleEquiv (G : PhysicalGraph) (E : Finset G.Edge) :
     change (G.restrictPhysical E).boundary
       ((G.restrictPhysicalWordEquiv E).symm x.1) = 0
     rw [G.restrictPhysical_boundary E ((G.restrictPhysicalWordEquiv E).symm x.1)]
-    simpa using x.2⟩
-  left_inv x := by
-    apply Subtype.ext
-    simp
-  right_inv x := by
-    apply Subtype.ext
-    simp
+    rw [LinearEquiv.apply_symm_apply]
+    exact x.2⟩
+  left_inv x := Subtype.ext ((G.restrictPhysicalWordEquiv E).symm_apply_apply x.1)
+  right_inv x := Subtype.ext ((G.restrictPhysicalWordEquiv E).apply_symm_apply x.1)
   map_add' x y := by
     apply Subtype.ext
     exact (G.restrictPhysicalWordEquiv E).map_add x.1 y.1

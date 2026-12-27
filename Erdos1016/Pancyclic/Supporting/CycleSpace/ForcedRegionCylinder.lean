@@ -139,14 +139,6 @@ def forcedEquivExterior (z : N.CycleSpace) :
 end Exterior
 
 /-- Complete, exact cylinder probability, including empty exteriors. -/
-local instance forcedOutsideVertexFintype (N : Network V E) (S : Finset V) :
-    Fintype (Network.Shore.OutsideVertex S) :=
-  Network.Shore.outsideVertexFintype N S
-
-local instance forcedOutsideEdgeFintype (N : Network V E) (S : Finset V) :
-    Fintype (Network.Shore.OutsideEdge N S) :=
-  Network.Shore.outsideEdgeFintype N S
-
 theorem forced_region_probability (N : Network V E) (S : Finset V)
     (z : N.CycleSpace) :
     Finite.density (fun x : N.CycleSpace => ForcedRegion N S z.1 x.1) =
@@ -155,7 +147,7 @@ theorem forced_region_probability (N : Network V E) (S : Finset V)
   rw [Finite.density, count_eq_subtype_card]
   rw [Nat.card_congr (Exterior.forcedEquivExterior N S z)]
   rw [Nat.card_eq_fintype_card, cycleSpace_card_network, cycleSpace_card_network]
-  simp only [Nat.cast_pow, Nat.cast_ofNat]
+  simp only [Nat.cast_pow, Nat.cast_ofNat] <;> rfl
 
 theorem forced_region_probability_dyadic (N : Network V E) (S : Finset V)
     (z : N.CycleSpace) :

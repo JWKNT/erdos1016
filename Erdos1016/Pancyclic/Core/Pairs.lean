@@ -77,7 +77,7 @@ theorem strip (G : PhysicalGraph) (_hmax : ∀ v, G.degree v ≤ 3) (k : ℕ)
   · rw [P, P, ← hjoin, htot, U, push]
     exact bound (U G k) (fun i => ∑ j, B G k i j) hU hdiag
   · rw [Q, Q, ← hclose, V, push]
-    simpa only [mul_zero, Finset.sum_const_zero, sub_zero] using
+    simpa only [mul_zero, Finset.sum_const_zero, sub_zero] using!
       bound (V G k) (fun _ => 0) hv (fun i => hv i i)
 
 end Walk
@@ -196,7 +196,6 @@ private theorem half_block (a b : ℕ) (ha : 0 < a) (hab : a < b) (c : ℝ)
   have mean : 2 * (∑ k ∈ Ico a b, (k:ℝ)) = ((b:ℝ) - a) * (a + b - 1) := by
     have hf := sum_Ico_reflect (fun k : ℕ => (k:ℝ)) a (m := b) (n := a+b-1) (by omega)
     rw [show a+b-1+1-b = a by omega, show a+b-1+1-a = b by omega] at hf
-    dsimp only at hf
     rw [two_mul]
     nth_rw 2 [← hf]
     rw [← sum_add_distrib]

@@ -200,7 +200,7 @@ theorem support_edge_card (C : G.CycleWord) :
         apply Subtype.ext
         exact Sym2.eq_iff.2 (Or.inr ⟨Subtype.ext h.1, Subtype.ext h.2⟩)
   have h := Nat.card_congr (Equiv.ofBijective f hf)
-  simpa only [Nat.card_eq_fintype_card, Fintype.card_coe] using h.symm
+  simpa only [Nat.card_eq_fintype_card, Fintype.card_coe] using! h.symm
 
 /-- A cycle word is proved non-acyclic; it is not merely called a cycle. -/
 theorem support_not_acyclic (C : G.CycleWord) :

@@ -611,7 +611,7 @@ theorem incident_edge_has_endpoint_slot
         calc
           compressedCorridorVertexMap D hendpoints
               ((compressedCorridorGraph D hendpoints).src a) =
-              corridorStart (corridorAt D a) := by simp
+              corridorStart (corridorAt D a) := compressedCorridor_src_image D hendpoints a
           _ = corridorStart C := by rw [hCa]
           _ = compressedCorridorVertexMap D hendpoints q := by
             rw [hstart]
@@ -620,7 +620,7 @@ theorem incident_edge_has_endpoint_slot
     have hfirstAt : corridorFirstEdge (corridorAt D a)
         (hnonempty (corridorAt D a) (corridorAt_mem D a)) =
           corridorFirstEdge C hCne := by
-      simpa [hCa]
+      simp [hCa]
     exact hfirstAt.trans hfirst.symm
   · let i : endpointIncidences (compressedCorridorGraph D hendpoints) q :=
       Sum.inr ⟨a, by
@@ -628,7 +628,7 @@ theorem incident_edge_has_endpoint_slot
         calc
           compressedCorridorVertexMap D hendpoints
               ((compressedCorridorGraph D hendpoints).dst a) =
-              corridorFinish (corridorAt D a) := by simp
+              corridorFinish (corridorAt D a) := compressedCorridor_dst_image D hendpoints a
           _ = corridorFinish C := by rw [hCa]
           _ = compressedCorridorVertexMap D hendpoints q := by
             rw [hfinish]
@@ -637,7 +637,7 @@ theorem incident_edge_has_endpoint_slot
     have hlastAt : corridorLastEdge (corridorAt D a)
         (hnonempty (corridorAt D a) (corridorAt_mem D a)) =
           corridorLastEdge C hCne := by
-      simpa [hCa]
+      simp [hCa]
     exact hlastAt.trans hlast.symm
 
 def corridorEndpointIncidenceMap

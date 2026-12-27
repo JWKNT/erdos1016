@@ -125,7 +125,7 @@ theorem exists_cycle_walk_of_cycleWord (C : G.CycleWord) :
   have hword_eq : walkWord G q = C.1 := by
     funext e
     have hbin (x : F₂) : x = 0 ∨ x = 1 := by
-      fin_cases x <;> simp
+      fin_cases x <;> first | exact Or.inl rfl | exact Or.inr rfl
     by_cases he : C.1 e ≠ 0
     · have hqedge := (hword e).2 he
       have hv : C.1 e = 1 := by

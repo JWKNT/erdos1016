@@ -129,7 +129,8 @@ theorem selectedDegree_eq_neighbor_ncard (x : G.Word) (v : G.Vertex) :
 /-- The boundary bit is the selected degree reduced modulo two. -/
 theorem boundary_eq_selectedDegree_cast (x : G.Word) (v : G.Vertex) :
     G.boundary x v = (G.selectedDegree x v : F₂) := by
-  have binary (a : F₂) : a = 0 ∨ a = 1 := by fin_cases a <;> simp
+  have binary (a : F₂) : a = 0 ∨ a = 1 := by
+    fin_cases a <;> first | exact Or.inl rfl | exact Or.inr rfl
   change (∑ e, ((if G.src e = v then x e else 0) +
     (if G.dst e = v then x e else 0))) = _
   unfold PhysicalGraph.selectedDegree
@@ -267,16 +268,15 @@ theorem girthGreater_induce_of_noShortCycles (U : Finset G.Vertex) (D : ℕ)
     { toFun := Subtype.val, map_rel' := by intro a b hab; exact hab }
   let q : G.toSimpleGraph.Walk u.1 u.1 := p.map incl
   have hq : q.IsCycle :=
-    (SimpleGraph.Walk.map_isCycle_iff_of_injective Subtype.val_injective).2 hp
+    (SimpleGraph.Walk.isCycle_map_iff_of_injective Subtype.val_injective).2 hp
   let C := cycleWordOfWalk G q hq
   have hCU : Cycle.vertices C ⊆ U := by
     intro v hv
     have hv' : v ∈ G.usedVertices (walkWord G q) := by
       simpa [C, cycleWordOfWalk, BoundaryDecay.Cycle.vertices] using hv
     have hvs : v ∈ q.support := (used_walkWord_iff G q hq v).1 hv'
-    have hvs' : ∃ a : U, a ∈ p.support ∧ incl a = v := by
-      simpa only [q, SimpleGraph.Walk.support_map, List.mem_map] using hvs
-    obtain ⟨a, _, hav⟩ := hvs'
+    simp only [q, SimpleGraph.Walk.support_map, List.mem_map] at hvs
+    obtain ⟨a, _, hav⟩ := hvs
     have hv' : a.1 = v := hav
     simpa [← hv'] using a.2
   have h := hg C hCU

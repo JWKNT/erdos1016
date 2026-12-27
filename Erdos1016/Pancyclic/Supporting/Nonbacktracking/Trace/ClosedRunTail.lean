@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.BigOperators.Field
 public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.TailAttachmentCounts
 public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Trace.TailMassArithmetic
 

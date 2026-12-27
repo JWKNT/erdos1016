@@ -61,6 +61,7 @@ def shortcutCycleGraph (n j : ℕ) (hn : shortcutSize j + 1 ≤ n) (hn2 : 2 ≤ 
       shortcutEmbedding n j hn x = v ∧ shortcutEmbedding n j hn y = w ∧
         (closedShortcutGraph j).Adj x y)
   loopless := by
+    constructor
     intro v h
     rcases h with h | h
     · exact (cycleGraph n).irrefl h
@@ -74,23 +75,24 @@ def shortcutCycleGraph (n j : ℕ) (hn : shortcutSize j + 1 ≤ n) (hn2 : 2 ≤ 
         subst y
         exact (closedShortcutGraph j).irrefl hxy
   symm := by
+    constructor
     intro v w h
     rcases h with h | h
-    · exact Or.inl ((cycleGraph n).symm h)
+    · exact Or.inl ((cycleGraph n).adj_symm h)
     · rcases h with h | ⟨x, y, hv, hw, hxy⟩
       · rcases h with h | h | h | h
         · exact Or.inr (Or.inl (Or.inr (Or.inl h)))
         · exact Or.inr (Or.inl (Or.inl h))
         · exact Or.inr (Or.inl (Or.inr (Or.inr (Or.inr ⟨h.1, h.2.1, h.2.2⟩))))
         · exact Or.inr (Or.inl (Or.inr (Or.inr (Or.inl ⟨h.1, h.2.1, h.2.2⟩))))
-      · exact Or.inr (Or.inr ⟨y, x, hw, hv, (closedShortcutGraph j).symm hxy⟩)
+      · exact Or.inr (Or.inr ⟨y, x, hw, hv, (closedShortcutGraph j).adj_symm hxy⟩)
 
-private theorem shortcutCycleGraph_step_adj (n j : ℕ) (hn : shortcutSize j + 1 ≤ n)
+theorem shortcutCycleGraph_step_adj (n j : ℕ) (hn : shortcutSize j + 1 ≤ n)
     (hn2 : 2 ≤ n) (b : ℕ) (hb : b + 1 < n) :
     (shortcutCycleGraph n j hn hn2).Adj ⟨b, by omega⟩ ⟨b + 1, hb⟩ :=
   Or.inr (Or.inl (Or.inl rfl))
 
-private theorem shortcutCycleGraph_wrap_adj (n j : ℕ) (hn : shortcutSize j + 1 ≤ n)
+theorem shortcutCycleGraph_wrap_adj (n j : ℕ) (hn : shortcutSize j + 1 ≤ n)
     (hn2 : 2 ≤ n) (b : ℕ) (hb : b < n) (heq : b + 1 = n) :
     (shortcutCycleGraph n j hn hn2).Adj ⟨b, hb⟩ ⟨0, by omega⟩ := by
   apply Or.inr
@@ -99,13 +101,13 @@ private theorem shortcutCycleGraph_wrap_adj (n j : ℕ) (hn : shortcutSize j + 1
   apply Or.inr
   exact Or.inl ⟨hn2, heq, rfl⟩
 
-private def longReturnAux (n j : ℕ) (hn : shortcutSize j + 1 ≤ n) (hn2 : 2 ≤ n) :
+def longReturnAux (n j : ℕ) (hn : shortcutSize j + 1 ≤ n) (hn2 : 2 ≤ n) :
     (b t : ℕ) → (h : b + t + 1 = n) →
       (shortcutCycleGraph n j hn hn2).Walk ⟨b, by omega⟩ ⟨0, by omega⟩
   | b, 0, h => Walk.cons (shortcutCycleGraph_wrap_adj n j hn hn2 b (by omega) (by omega)) Walk.nil
   | b, t + 1, h => Walk.cons (shortcutCycleGraph_step_adj n j hn hn2 b (by omega))
       (longReturnAux n j hn hn2 (b + 1) t (by omega))
-termination_by b t h => t
+termination_by b t _ => t
 decreasing_by exact Nat.lt_succ_self _
 
 /-- The long arc of the n-cycle from a chain boundary `b` forward to zero. -/
@@ -115,7 +117,7 @@ def longReturnArc (n j : ℕ) (hn : shortcutSize j + 1 ≤ n) (hn2 : 2 ≤ n)
   let t := n - b - 1
   have heq : b + t + 1 = n := by dsimp [t]; omega
   exact (longReturnAux n j hn hn2 b t heq).copy
-    (Fin.ext (by simp [t, Nat.sub_sub])) rfl
+    (Fin.ext (by simp)) rfl
 
 private theorem longReturnAux_length (n j : ℕ) (hn : shortcutSize j + 1 ≤ n) (hn2 : 2 ≤ n) :
     ∀ b t h, (longReturnAux n j hn hn2 b t h).length = t + 1 := by
@@ -187,8 +189,7 @@ private theorem longReturnAux_isPath (n j : ℕ) (hn : shortcutSize j + 1 ≤ n)
         rcases hlow with hzero | hge
         · have : b = 0 := by simpa using hzero
           omega
-        · have : b + 1 ≤ b := by simpa using hge
-          omega
+        · simp at hge
 
 theorem longReturnArc_isPath (n j : ℕ) (hn : shortcutSize j + 1 ≤ n)
     (hn2 : 2 ≤ n) (b : ℕ) (hb : b < n) (hb0 : 0 < b) :
@@ -291,7 +292,7 @@ theorem longShortcut_cycle_interval_on_fin (n j c : ℕ)
   let q := longReturnArc n j (by omega) (by omega) B (by omega)
   have hp : p.IsPath := by
     exact (Walk.isPath_copy pMap hzero hboundary).2
-      (Walk.map_isPath_of_injective
+      (Walk.IsPath.map
         (shortcutEmbedding_injective n j (by omega)) hpSrc)
   have hq : q.IsPath := by
     exact longReturnArc_isPath n j (by omega) (by omega) B (by omega) hBpos

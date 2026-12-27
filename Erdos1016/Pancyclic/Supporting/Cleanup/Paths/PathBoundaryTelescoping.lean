@@ -44,7 +44,7 @@ theorem path_pairDemand_sum (P : FiniteMultiGraph) : ∀ {n : ℕ}
             (v (i.succ.castSucc)) (v (i.succ.succ))) =
             pairDemand P (v (Fin.succ (0 : Fin (n + 1))))
               (v (Fin.last (n + 1))) := by
-        simpa [tail, Fin.succ_castSucc] using htail
+        exact htail
       rw [htail']
       ext w
       by_cases h0 : v 0 = w <;>

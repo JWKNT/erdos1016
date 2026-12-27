@@ -126,8 +126,10 @@ private lemma old_turn (hU : U ≤ J.CycleSpace) {d e : Dart J}
   let v := headV J d
   let S := univ.filter fun a : Dart J => a.1 ∈ active J U ∧ tail J a = v
   have hcard : S.card = ends J U v := by
-    simp only [S, ends, FiniteMultiGraph.selectedDegree, card_eq_sum_ones, sum_filter,
-      Fintype.sum_prod_type, Fintype.sum_bool, tail, sum_add_distrib]
+    dsimp [S]
+    erw [card_eq_sum_ones, sum_filter, Fintype.sum_prod_type]
+    simp only [ends, FiniteMultiGraph.selectedDegree, card_eq_sum_ones, sum_filter,
+      Fintype.sum_bool, tail, sum_add_distrib]
     congr 1 <;> apply sum_congr rfl <;> intro i _ <;>
       by_cases h : i ∈ active J U <;> simp [h]
   have hs : S = {e, flipD J d} := by

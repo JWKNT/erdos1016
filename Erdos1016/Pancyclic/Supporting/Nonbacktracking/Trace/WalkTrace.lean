@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Erdos1016.Pancyclic.Supporting.Nonbacktracking.Spectrum.Operator
 
 @[expose] public section

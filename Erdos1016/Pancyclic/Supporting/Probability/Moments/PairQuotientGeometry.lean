@@ -44,10 +44,10 @@ def exteriorVertex (v : ExteriorVertex G U V) : DoubleDeletedVertex G U V :=
   ⟨⟨vertexEquiv (Sum.inr (outsideLabel G U V v) : PairLabel G U V), by
     intro h
     have h' := vertexEquiv.injective h
-    exact Sum.noConfusion h'⟩, by
+    cases h'⟩, by
       intro h
       have h' := vertexEquiv.injective (congrArg Subtype.val h)
-      exact Sum.noConfusion h'⟩
+      cases h'⟩
 
 lemma exteriorVertex_injective : Function.Injective (exteriorVertex G U V) := by
   intro a b h
@@ -96,7 +96,7 @@ lemma quotient_adj_iff (a b : PairLabel G U V) :
       · exact h.1 ▸ h.2 ▸ hab
       · exact h.1 ▸ h.2 ▸ hab.symm
     refine ⟨fun h => hab (vertexEquiv.injective h), edgeEquiv G (pairLabel G U V) ⟨e, hc⟩, ?_⟩
-    simpa only [quotient, Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq] using he
+    simpa only [pairQuotient, quotient, Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq] using he
 
 def exteriorGraphIso : ExteriorComponents.graph G (U ∪ V)ᶜ ≃g doubleDeletedGraph G U V where
   toEquiv := exteriorVertexEquiv G U V

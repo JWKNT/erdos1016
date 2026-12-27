@@ -92,7 +92,7 @@ def project (L : Ported I O P) : L.FullSpace →ₗ[Bit] L.LocalSpace where
 theorem local_cut_even (L : Ported I O P) (x : L.LocalSpace) :
     total x.1.2 = 0 := by
   have h : total (I.boundary x.1.1 + push L.inside x.1.2) = 0 := by
-    simpa only [map_zero] using congrArg total x.2
+    simpa only [map_zero] using! congrArg total x.2
   simpa only [map_add, Network.total_boundary, total_push, zero_add] using h
 
 def exteriorDemand (L : Ported I O P) : L.LocalSpace →ₗ[Bit] (V → Bit) where
@@ -139,7 +139,7 @@ theorem project_satisfies_constraints (L : Ported I O P) (c₀ : O.Component)
   have hout : O.boundary w.1.2 + push L.outside w.1.1.2 = 0 :=
     congrArg Prod.snd w.2
   have h := congrArg O.componentBoundary hout
-  simpa only [map_add, Network.componentBoundary_boundary, zero_add, map_zero] using h
+  simpa only [map_add, Network.componentBoundary_boundary, zero_add, map_zero] using! h
 
 /-- The range is a concrete kernel of exterior component equations. -/
 def projectToKernel (L : Ported I O P) (c₀ : O.Component) :
@@ -173,7 +173,8 @@ theorem full_density_eq_kernel_density (L : Ported I O P) (c₀ : O.Component)
     (Good : L.LocalSpace → Prop) :
     Finite.density (fun w : L.FullSpace => Good (L.project w)) =
       Finite.density (fun x : LinearMap.ker (L.constraints c₀) => Good x.1) := by
-  exact density_surjective_linear (L.projectToKernel c₀)
+  exact density_surjective_linear (K := Bit) (M := L.FullSpace)
+    (N := LinearMap.ker (L.constraints c₀)) (L.projectToKernel c₀)
     (L.projectToKernel_surjective c₀) (fun x => Good x.1)
 
 /-- The complete original-exterior comparison, valid for every local event. -/

@@ -44,7 +44,7 @@ noncomputable def componentVertices (G : PhysicalGraph) (P : Finset G.Vertex)
       {v | v ∉ protectedOrBranch G P}).ConnectedComponent) : Finset G.Vertex := by
   classical
   exact c.supp.toFinset.map
-    (Function.Embedding.subtype {v | v ∉ protectedOrBranch G P})
+    (Function.Embedding.subtype (fun v => v ∉ protectedOrBranch G P))
 
 
 

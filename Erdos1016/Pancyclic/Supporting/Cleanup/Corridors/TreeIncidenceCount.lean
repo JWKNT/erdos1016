@@ -33,10 +33,10 @@ theorem internal_incidence_sum_eq_tree_value
       K.degree v = (K.neighborFinset v).card :=
         (K.card_neighborFinset_eq_degree v).symm
       _ = ((K.neighborFinset v).map
-          (Function.Embedding.subtype (↑C : Set V))).card := by
+          (Function.Embedding.subtype (· ∈ (↑C : Set V)))).card := by
         rw [Finset.card_map]
       _ = (H.neighborFinset v.1 ∩ C).card := by
-        have hm' : Finset.map (Function.Embedding.subtype (↑C : Set V))
+        have hm' : Finset.map (Function.Embedding.subtype (· ∈ (↑C : Set V)))
             (K.neighborFinset v) = H.neighborFinset v.1 ∩ C := by
           ext w
           simp only [Finset.mem_map, Finset.mem_inter,

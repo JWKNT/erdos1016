@@ -384,7 +384,7 @@ private theorem cover (R : Finset J.Vertex) (hB : verts J B ⊆ R)
           exact hc v (disjoint_left.mp hd
             (mem_cloud.mpr ((mem_cloud.mp hv).mono (by omega))))
         · exact fun x hx hw h => hs x hx hw (hd.mono_left h)
-    have hdisj : F.toSet.PairwiseDisjoint (cloud J B 16) :=
+    have hdisj : (F : Set J.Vertex).PairwiseDisjoint (cloud J B 16) :=
       fun {_} h {_} h' => hd _ h _ h'
     calc
       _ = ∑ _u ∈ F, 2 ^ (16 : ℕ) := by simp [mul_comm]

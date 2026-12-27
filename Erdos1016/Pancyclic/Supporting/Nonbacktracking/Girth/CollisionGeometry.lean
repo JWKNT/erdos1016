@@ -64,7 +64,7 @@ theorem walkSteps_take {u v : V} (p : G.Walk u v) (i : ℕ) :
   | nil => cases i <;> simp [SimpleGraph.Walk.take, walkSteps]
   | cons h q ih =>
       cases i with
-      | zero => simp [SimpleGraph.Walk.take, walkSteps]
+      | zero => simp [SimpleGraph.Walk.take, walkSteps_copy, walkSteps]
       | succ i => simp [SimpleGraph.Walk.take, walkSteps, SimpleGraph.Walk.support_cons,
           ih]
 
@@ -74,7 +74,7 @@ theorem walkSteps_drop {u v : V} (p : G.Walk u v) (i : ℕ) :
   | nil => cases i <;> simp [SimpleGraph.Walk.drop, walkSteps]
   | cons h q ih =>
       cases i with
-      | zero => simp [SimpleGraph.Walk.drop, walkSteps]
+      | zero => simp [SimpleGraph.Walk.drop, walkSteps_copy, walkSteps]
       | succ i => simp [SimpleGraph.Walk.drop, walkSteps, SimpleGraph.Walk.support_cons,
           ih]
 
@@ -467,7 +467,7 @@ theorem endpoint_edge_mem_path_length_one {a b : V}
           have hrpath : r.IsPath := by
             exact SimpleGraph.Walk.IsPath.mk' hq.2
           have hrnil : r = SimpleGraph.Walk.nil :=
-            (SimpleGraph.Walk.isPath_iff_eq_nil r).mp hrpath
+            (SimpleGraph.Walk.isPath_iff_nil.mp hrpath).eq_nil
           simp [hrnil]
       · have hb : b ∈ r.support := r.snd_mem_support_of_mem_edges heTail
         exact (hq.1 hb).elim
@@ -523,9 +523,7 @@ theorem reduced_closed_nonempty_length_gt (D : ℕ)
   by_contra h
   have hlen : p.length ≤ D := by omega
   have hpath := ShortWalks.reduced_isPath_of_girth D hg p hp hlen
-  have hpEq : p = SimpleGraph.Walk.nil :=
-    (SimpleGraph.Walk.isPath_iff_eq_nil p).1 hpath
-  exact hnil (by rw [hpEq]; simp)
+  exact hnil (SimpleGraph.Walk.isPath_iff_nil.mp hpath)
 
 /-- A cyclic run's ordinary walk remains linearly reduced; the cyclic seam
 condition is an additional property carried separately by `CyclicRuns`. -/

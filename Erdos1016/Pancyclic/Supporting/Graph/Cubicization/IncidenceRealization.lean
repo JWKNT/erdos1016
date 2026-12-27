@@ -64,7 +64,7 @@ theorem multigraph_cycleRank : (multigraph G W).cycleRank = G.cycleRank :=
 theorem physical_degree_le_three (v : (physical G W).Vertex) : (physical G W).degree v ≤ 3 := by
   obtain ⟨a, rfl⟩ := (vertexLabels G W).surjective v
   change (physicalize (network G W) (network_simple G W)).degree (Fintype.equivFin _ a) ≤ 3
-  rw [physical_degree_eq, networkDegree_eq_graph_degree _ (network_simple G W), network_graph]
+  erw [physical_degree_eq, networkDegree_eq_graph_degree _ (network_simple G W), network_graph]
   exact degree_le_three G W a
 
 theorem physical_connected (h : G.IsConnected) : (physical G W).IsConnected := by
@@ -118,8 +118,7 @@ theorem multigraph_degree_eq_physical (v : (physical G W).Vertex) :
 
 theorem multigraph_degree_le_three (v : (multigraph G W).Vertex) :
     (multigraph G W).degree v ≤ 3 := by
-  rw [multigraph_degree_eq_physical]
-  exact physical_degree_le_three G W v
+  exact (multigraph_degree_eq_physical G W v).le.trans (physical_degree_le_three G W v)
 
 theorem multigraph_connected (h : G.IsConnected) : (multigraph G W).toSimpleGraph.Connected := by
   rw [multigraph_graph]
@@ -131,7 +130,8 @@ def markedVertices : Finset (physical G W).Vertex :=
 
 @[simp] theorem vertexLabels_mem_marked (a : Vertex G W) :
     vertexLabels G W a ∈ markedVertices G W ↔ Marked G W a := by
-  simp [markedVertices]
+  unfold markedVertices
+  erw [Finset.mem_filter, and_iff_right (Finset.mem_univ _), Equiv.symm_apply_apply]
 
 def markedVertexLabels : MarkedVertex G W ≃ {v // v ∈ markedVertices G W} := {
     toFun a := ⟨vertexLabels G W a.1, (vertexLabels_mem_marked G W a.1).mpr a.2⟩

@@ -61,7 +61,7 @@ theorem next_no_return {d e : Dart G} (h : Next G d e) : head G e ≠ tail G d :
   · simpa using h.1.symm
   · simpa using he
 
-private theorem exists_dart_of_adj {u v : G.Vertex} (h : G.toSimpleGraph.Adj u v) :
+theorem exists_dart_of_adj {u v : G.Vertex} (h : G.toSimpleGraph.Adj u v) :
     ∃ d : Dart G, tail G d = u ∧ head G d = v := by
   rcases h with ⟨e, _, h | h⟩
   · exact ⟨(e, true), h⟩

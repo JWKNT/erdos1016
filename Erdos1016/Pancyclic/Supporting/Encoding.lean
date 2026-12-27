@@ -35,7 +35,7 @@ theorem space_card (G : PhysicalGraph) (E : Finset G.Edge) :
 
 theorem rank_le_card (G : PhysicalGraph) (E : Finset G.Edge) :
     G.restrictedCycleRank E ≤ E.card := by
-  simpa [PhysicalGraph.RestrictedWord, PhysicalGraph.RestrictedEdge] using
+  simpa [PhysicalGraph.restrictedCycleRank, PhysicalGraph.RestrictedWord, PhysicalGraph.RestrictedEdge] using
     (G.RestrictedCycleSpace E).finrank_le
 
 theorem space_mono (G : PhysicalGraph) {E F : Finset G.Edge} (h : E ⊆ F) :
@@ -111,9 +111,15 @@ private def bias (G : PhysicalGraph) (P : Finset G.Edge) (x : G.Word) : ℝ :=
 
 private def signBit (a : F₂) : ℝ := if a = 0 then 1 else -1
 
+private lemma bit_cases (a : F₂) : a = 0 ∨ a = 1 := by
+  fin_cases a <;> first | exact Or.inl rfl | exact Or.inr rfl
+
 private lemma flip (a b c d : F₂) (h : a ≠ b) :
     signBit (a + c) * signBit (b + d) = -(signBit c * signBit d) := by
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;> norm_num [signBit, F₂] at *
+  have htwo : (1 : F₂) + 1 = 0 := by decide
+  rcases bit_cases a with rfl | rfl <;> rcases bit_cases b with rfl | rfl <;>
+    rcases bit_cases c with rfl | rfl <;> rcases bit_cases d with rfl | rfl <;>
+    simp [signBit, htwo] at *
 
 private lemma pairSum (G : PhysicalGraph) (U : Submodule F₂ G.Word) [Fintype U]
     (e f : G.Edge) :
@@ -123,7 +129,7 @@ private lemma pairSum (G : PhysicalGraph) (U : Submodule F₂ G.Word) [Fintype U
   · have he (x : U) : signBit (x.val e) * signBit (x.val f) = 1 := by
       rw [h x]; unfold signBit; split <;> norm_num
     simp [he, Nat.card_eq_fintype_card]
-  · push_neg at h
+  · push Not at h
     obtain ⟨y, hy⟩ := h
     have ht := Equiv.sum_comp (Equiv.addLeft y) (fun x : U => signBit (x.val e) * signBit (x.val f))
     change ∑ x : U, signBit (y.val e + x.val e) * signBit (y.val f + x.val f) = _ at ht
@@ -211,8 +217,9 @@ private theorem sizes_mem (G : PhysicalGraph) (E P : Finset G.Edge) (h : Disjoin
       by_cases h' : e ∈ P
       · have hne := ht e h'
         simp [PhysicalGraph.edgeSupport, h']
-        generalize x e = a, c e = b at *
-        fin_cases a <;> fin_cases b <;> simp_all
+        generalize x e = a, c e = b at hne ⊢
+        rcases bit_cases a with rfl | rfl <;> rcases bit_cases b with rfl | rfl <;>
+          simp_all
       · simp [h']
     rw [hP]
     omega
@@ -222,7 +229,7 @@ variable {G : PhysicalGraph} {n j i k t : ℕ} {T : Trace G n}
 private theorem Window.p_nonempty (w : Window T j i k) (hi : i ≤ t) (ht : t < k) :
     (T.P t).Nonempty := by
   have ha := w.ha.trans hi
-  apply nonempty_iff_ne_empty.mpr
+  apply ne_empty_iff_nonempty.mp
   intro h
   have he := Subset.antisymm (sdiff_eq_empty_iff_subset.mp h) (T.mono (Nat.le_succ t))
   have hr := w.rank (t+1) (by omega) ht
@@ -278,7 +285,7 @@ private theorem Window.pairs (w : Window T j i k) (hi : i ≤ t) (ht : t < k)
       exact he (hs (mem_filter.mpr ⟨mem_univ _, h⟩))⟩
   let f (z : T.Z (t+1)) : T.Z k :=
     ⟨C.val + z.val, add_mem hz (space_mono G (T.mono ht) z.property)⟩
-  letI := Fintype.ofFinite (T.Z (t+1))
+  let := Fintype.ofFinite (T.Z (t+1))
   rw [← w.card ((w.ha.trans hi).trans (Nat.le_succ t)) ht, Nat.card_eq_fintype_card,
       ← card_univ]
   refine card_le_card_of_injOn f ?_ (fun _ _ _ _ h =>
@@ -324,13 +331,13 @@ theorem Window.blocks (w : Window T j i k) : ∃ b, Blocks T j i k b := by
   classical
   have hip : 0 < i := lt_of_lt_of_le (by positivity) w.hi
   obtain ⟨e, _⟩ := w.p_nonempty (t := i) le_rfl (by rw [w.hk]; omega)
-  letI : Nonempty G.Edge := ⟨e⟩
+  let : Nonempty G.Edge := ⟨e⟩
   have aux (t : ℕ) (hi : i ≤ t) (ht : t < k) :
       ∃ b ∈ T.P t, ∃ A : Finset G.Edge, A ⊆ T.P t ∧ (1 - zeta j) * T.M t ≤ (A.card : ℝ) ∧
       ∀ x ∈ T.Z k, ∀ e ∈ A, x e = x b := by
     have hm : (T.P t).card ≤ T.M t := by
       have hd := T.double (hip.trans_le hi) (ht.trans w.hf)
-      rw [Trace.P, card_sdiff (T.mono (show t ≤ t + 1 by omega))]
+      rw [Trace.P, card_sdiff_of_subset (T.mono (show t ≤ t + 1 by omega))]
       unfold Trace.M at hd ⊢
       omega
     have h := moment G (T.P t) (T.Z k) (w.p_nonempty hi ht)
@@ -351,7 +358,7 @@ theorem Window.highest (w : Window T j i k) (hb : Blocks T j i k b)
     ∃ t, i ≤ t ∧ t < k ∧ x (b t) ≠ y (b t) ∧ y - x ∈ T.Z (t+1) := by
   by_contra h
   apply hxy
-  refine Nat.decreasingInduction' (P := fun t => y - x ∈ T.Z t) ?_
+  refine Nat.decreasingInduction' (motive := fun t => y - x ∈ T.Z t) ?_
     (show i ≤ k by rw [w.hk]; omega) ((T.Z k).sub_mem hy hx)
   intro t ht hi hsucc
   refine w.descend hi ht hsucc (hb t hi ht).1 (sub_eq_zero.mpr ?_)
@@ -360,7 +367,7 @@ theorem Window.highest (w : Window T j i k) (hb : Blocks T j i k b)
 /-- Set the digits in descending order. Each toggle preserves all higher digits. -/
 theorem Window.realize (w : Window T j i k) (hb : Blocks T j i k b) (v : ℕ → F₂) :
     ∃ x ∈ T.Z k, ∀ t, i ≤ t → t < k → x (b t) = v t := by
-  refine Nat.decreasingInduction' (P := fun s => ∃ x ∈ T.Z k, ∀ t, s ≤ t → t < k → x (b t) = v t)
+  refine Nat.decreasingInduction' (motive := fun s => ∃ x ∈ T.Z k, ∀ t, s ≤ t → t < k → x (b t) = v t)
     ?_ (show i ≤ k by rw [w.hk]; omega) ⟨0, (T.Z k).zero_mem, fun _ h h' => (not_lt_of_ge h h').elim⟩
   rintro s hs hi ⟨x, hx, hv⟩
   obtain ⟨c, hc, hce⟩ := w.toggle hi hs
@@ -405,10 +412,9 @@ theorem Window.prescribe (w : Window T j i k) (hb : Blocks T j i k b) :
     omega
   · intro y hy t ht hk a
     have ha : ∃ g, t - 16384 ≤ g ∧ g < t ∧ g % 8192 = 0 ∧ v g = a := by
-      have bin : a = 0 ∨ a = 1 := by fin_cases a <;> simp
-      rcases bin with rfl | rfl
-      · refine ⟨16384 * ((t - 1) / 16384), by omega, by omega, by omega, if_pos (by omega)⟩
-      · refine ⟨16384 * ((t - 8193) / 16384) + 8192, by omega, by omega, by omega, if_neg (by omega)⟩
+      rcases bit_cases a with rfl | rfl
+      · refine ⟨16384 * ((t - 1) / 16384), by omega, by omega, by omega, ite_eq_left (by omega)⟩
+      · refine ⟨16384 * ((t - 8193) / 16384) + 8192, by omega, by omega, by omega, ite_eq_right (by omega)⟩
     obtain ⟨g, hlo, hlt, hg, rfl⟩ := ha
     have hi : i ≤ g := by omega
     have hgt := hlt.trans_le hk

@@ -41,13 +41,13 @@ lemma vertexBack_injective : Function.Injective (vertexBack G) := by
 
 @[simp] lemma vertexBack_src (e : (corePhysical G).Edge) :
     vertexBack G ((corePhysical G).src e) = G.src (edgeBack G e) := by
-  simp [vertexBack, vertexLabels, edgeBack, edgeLabels, corePhysical,
-    inducedPhysical, inducedNetwork, physicalize, Network.Shore.inside, PhysicalGraph.traceNetwork]
+  exact congrArg Subtype.val ((vertexLabels G).symm_apply_apply
+    ((coreNetwork G).src ((edgeLabels G).symm e)))
 
 @[simp] lemma vertexBack_dst (e : (corePhysical G).Edge) :
     vertexBack G ((corePhysical G).dst e) = G.dst (edgeBack G e) := by
-  simp [vertexBack, vertexLabels, edgeBack, edgeLabels, corePhysical,
-    inducedPhysical, inducedNetwork, physicalize, Network.Shore.inside, PhysicalGraph.traceNetwork]
+  exact congrArg Subtype.val ((vertexLabels G).symm_apply_apply
+    ((coreNetwork G).dst ((edgeLabels G).symm e)))
 
 @[simp] lemma physicalCycleEquiv_edge (x : G.CycleSpace) (e : (corePhysical G).Edge) :
     (physicalCycleEquiv G x).1 e = x.1 (edgeBack G e) := rfl
@@ -59,7 +59,7 @@ def graphIso : G.toSimpleGraph.induce (↑(core G) : Set G.Vertex) ≃g
     intro a b
     have h := (inducedPhysicalGraphIso G (core G)).map_rel_iff (a := a) (b := b)
     simpa only [inducedNetwork, Network.Shore.inside_graph_eq_induce,
-      PhysicalGraph.traceNetwork_graph] using h
+      PhysicalGraph.traceNetwork_graph] using! h
 
 lemma core_adj_iff (u v : (corePhysical G).Vertex) :
     (corePhysical G).toSimpleGraph.Adj u v ↔ G.toSimpleGraph.Adj (vertexBack G u) (vertexBack G v) := by
@@ -136,16 +136,12 @@ def regionWord (H : PhysicalGraph) (P : Finset H.Vertex) (x : (asMultigraph H).C
 lemma regionWord_nonzero_iff (H : PhysicalGraph) (P : Finset H.Vertex)
     (x : (asMultigraph H).CycleSpace) (e : H.Edge) :
     regionWord H P x e ≠ 0 ↔ x.1 e ≠ 0 ∧ H.src e ∉ P ∧ H.dst e ∉ P := by
-  by_cases he : e ∈ (asMultigraph H).internalEdges Pᶜ
-  · have hend := (Finset.mem_filter.mp he).2
-    simp only [regionWord, FiniteMultiGraph.restrictEdges, if_pos he]
-    simp only [Finset.mem_compl] at hend
-    exact ⟨fun h => ⟨h, hend⟩, fun h => h.1⟩
-  · have hend : ¬ (H.src e ∉ P ∧ H.dst e ∉ P) := by
-      simpa [FiniteMultiGraph.internalEdges, asMultigraph] using he
-    simp only [regionWord, FiniteMultiGraph.restrictEdges, if_neg he, ne_eq,
-      not_true_eq_false, false_iff, not_and]
-    exact fun _ hs hd => hend ⟨hs, hd⟩
+  have h (M : FiniteMultiGraph) (U : Finset M.Vertex) (y : M.EdgeWord) (f : M.Edge) :
+      M.restrictEdges (M.internalEdges Uᶜ) y f ≠ 0 ↔
+        y f ≠ 0 ∧ M.src f ∉ U ∧ M.dst f ∉ U := by
+    simp [FiniteMultiGraph.restrictEdges, FiniteMultiGraph.internalEdges]
+    tauto
+  exact h (asMultigraph H) P x.1 e
 
 /-- Actual selected edges in the pruned complement embed in the original
 selected complement, with an injective vertex map. -/
@@ -158,16 +154,18 @@ def selectedRegionHom (P : Finset G.Vertex) (x : (asMultigraph G).CycleSpace) :
     rintro a b ⟨hab, e, he, hend⟩
     have he' := (regionWord_nonzero_iff _ _ _ e).mp he
     have hsrc : G.src (edgeBack G e) ∉ P := by
-      simpa only [← vertexBack_src, ← mem_marks] using he'.2.1
+      erw [← vertexBack_src G e]
+      exact mt (mem_marks G P _).mpr he'.2.1
     have hdst : G.dst (edgeBack G e) ∉ P := by
-      simpa only [← vertexBack_dst, ← mem_marks] using he'.2.2
+      erw [← vertexBack_dst G e]
+      exact mt (mem_marks G P _).mpr he'.2.2
     refine ⟨fun h => hab (vertexBack_injective G h), edgeBack G e,
       (regionWord_nonzero_iff G P x _).mpr ⟨he'.1, hsrc, hdst⟩, ?_⟩
     rcases hend with h | h
-    · exact Or.inl ⟨by simpa only [asMultigraph, vertexBack_src] using congrArg (vertexBack G) h.1,
-        by simpa only [asMultigraph, vertexBack_dst] using congrArg (vertexBack G) h.2⟩
-    · exact Or.inr ⟨by simpa only [asMultigraph, vertexBack_src] using congrArg (vertexBack G) h.1,
-        by simpa only [asMultigraph, vertexBack_dst] using congrArg (vertexBack G) h.2⟩
+    · exact Or.inl ⟨(vertexBack_src G e).symm.trans (congrArg (vertexBack G) h.1),
+        (vertexBack_dst G e).symm.trans (congrArg (vertexBack G) h.2)⟩
+    · exact Or.inr ⟨(vertexBack_src G e).symm.trans (congrArg (vertexBack G) h.1),
+        (vertexBack_dst G e).symm.trans (congrArg (vertexBack G) h.2)⟩
 
 theorem outside_forest_survives (P : Finset G.Vertex) (x : (asMultigraph G).CycleSpace)
     (hx : (asMultigraph G).IsForestWord (regionWord G P x)) :
@@ -176,7 +174,7 @@ theorem outside_forest_survives (P : Finset G.Vertex) (x : (asMultigraph G).Cycl
   refine ⟨fun e _ => (corePhysical G).noLoops e, fun e f _ _ h => (corePhysical G).simple e f h, ?_⟩
   intro v p hp
   exact hx.2.2 (p.map (selectedRegionHom G P x))
-    ((SimpleGraph.Walk.map_isCycle_iff_of_injective (vertexBack_injective G)).mpr hp)
+    ((SimpleGraph.Walk.isCycle_map_iff_of_injective (vertexBack_injective G)).mpr hp)
 
 lemma regionForestProbability_eq_density (H : PhysicalGraph) (P : Finset H.Vertex) :
     (asMultigraph H).regionForestProbability Pᶜ =

@@ -48,14 +48,14 @@ theorem logStar_clog_two_succ {k : ℕ} (hk : 2 < k) :
   have hd : 0 < d := by
     by_contra h
     have hd0 : d = 0 := Nat.eq_zero_of_not_pos h
-    have hs : k ≤ expTower d := by simpa [d] using le_expTower_logStar k
+    have hs : k ≤ expTower d := le_expTower_logStar k
     rw [hd0] at hs
     simp [expTower] at hs
     omega
   have hsub : (d - 1) + 1 = d := Nat.sub_add_cancel (by omega)
   have hclogBound : Nat.clog 2 k ≤ expTower (d - 1) := by
     apply (Nat.clog_le_iff_le_pow (by decide : 1 < 2)).mpr
-    have hs : k ≤ expTower d := by simpa [d] using le_expTower_logStar k
+    have hs : k ≤ expTower d := le_expTower_logStar k
     rw [← hsub, expTower] at hs
     exact hs
   have hupper : logStar (Nat.clog 2 k) ≤ d - 1 := by
@@ -84,14 +84,14 @@ theorem recursiveClosureLevels_length (k : ℕ) :
             simp [shortcutTower, expTower]
             omega
           omega
-        rw [recursiveClosureLevels.eq_1, if_pos hk]
+        rw [recursiveClosureLevels.eq_1, ite_eq_left hk]
         simp [hcount]
       · have hk' : 2 < k := by omega
         let m := Nat.clog 2 k
         have hm : m < k := by dsimp [m]; exact clog_two_lt_self hk'
         have hm2 : 2 ≤ m := by dsimp [m]; exact two_le_clog_two hk'
         have him := ih m hm
-        rw [recursiveClosureLevels.eq_1, if_neg (by omega)]
+        rw [recursiveClosureLevels.eq_1, ite_eq_right (by omega)]
         simp only [List.length_append, List.length_singleton]
         rw [him]
         have hcountk := shortcutIterationCount_eq_logStar_sub_one (by omega : 2 ≤ k)
@@ -106,10 +106,10 @@ theorem recursiveClosureLevels_mem_bounds {k m : ℕ}
   induction k using Nat.strongRecOn generalizing m with
   | ind k ih =>
       by_cases hsmall : k ≤ 2
-      · rw [recursiveClosureLevels.eq_1, if_pos hsmall] at hm
+      · rw [recursiveClosureLevels.eq_1, ite_eq_left hsmall] at hm
         simp at hm
       · have hbig : 2 < k := by omega
-        rw [recursiveClosureLevels.eq_1, if_neg hsmall, List.mem_append,
+        rw [recursiveClosureLevels.eq_1, ite_eq_right hsmall, List.mem_append,
           List.mem_singleton] at hm
         rcases hm with hm | hm
         · have hclogBound : Nat.clog 2 k < k := clog_two_lt_self hbig
@@ -137,7 +137,7 @@ theorem recursiveClosureIntervals_cover (k ℓ : ℕ) (hk : 2 ≤ k)
         have hhi' : ℓ ≤ 2 ^ m + m := by omega
         obtain ⟨r, hrmem, hrlo, hrhi⟩ := ih m hmLt ℓ hmTwo hlo hhi'
         refine ⟨r, ?_, hrlo, hrhi⟩
-        rw [recursiveClosureLevels.eq_1, if_neg (by omega)]
+        rw [recursiveClosureLevels.eq_1, ite_eq_right (by omega)]
         rcases List.mem_cons.mp hrmem with hr | hr
         · subst r
           apply List.mem_cons.mpr

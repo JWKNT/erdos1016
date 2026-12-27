@@ -66,7 +66,8 @@ def outsideCycleSpaceEquivRestrictedComplement (G : PhysicalGraph)
     change G.outsideBoundary E
       ((G.outsideWordEquivRestrictedComplement E).symm x.1) = 0
     rw [G.outsideBoundary_eq_restrictedComplement]
-    simpa only [LinearEquiv.apply_symm_apply] using x.2⟩
+    rw [LinearEquiv.apply_symm_apply]
+    exact x.2⟩
   left_inv x := by
     apply Subtype.ext
     exact (G.outsideWordEquivRestrictedComplement E).left_inv x.1

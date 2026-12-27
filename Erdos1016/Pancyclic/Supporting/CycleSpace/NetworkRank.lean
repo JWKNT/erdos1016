@@ -95,7 +95,7 @@ def dyadic (k : ℤ) : ℝ := (2 : ℝ) ^ k
 
 theorem dyadic_pos (k : ℤ) : 0 < dyadic k := by
   unfold dyadic
-  positivity
+  exact zpow_pos (by norm_num) _
 
 theorem dyadic_add (k l : ℤ) : dyadic (k + l) = dyadic k * dyadic l := by
   exact zpow_add₀ (by norm_num : (2 : ℝ) ≠ 0) k l

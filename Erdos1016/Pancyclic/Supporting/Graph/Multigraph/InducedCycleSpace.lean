@@ -33,14 +33,17 @@ def liftWord : (graph G R hloop hsimple).Word →ₗ[F₂] G.EdgeWord where
   map_add' x y := by
     funext e
     by_cases he : e ∈ G.internalEdges R <;> simp [he]
+    rfl
   map_smul' a x := by
     funext e
     by_cases he : e ∈ G.internalEdges R <;> simp [he]
+    rfl
 
 @[simp] theorem liftWord_edge (x : (graph G R hloop hsimple).Word)
     (e : (graph G R hloop hsimple).Edge) :
     liftWord G R hloop hsimple x (edge G R hloop hsimple e) = x e := by
   simp [liftWord, edge, ((edgeEquiv G R).symm e).2]
+  exact congrArg x ((edgeEquiv G R).apply_symm_apply e)
 
 theorem liftWord_zero_outside (x : (graph G R hloop hsimple).Word)
     (e : G.Edge) (he : e ∉ G.internalEdges R) : liftWord G R hloop hsimple x e = 0 := by
@@ -105,7 +108,7 @@ def liftCycleSpace : (graph G R hloop hsimple).CycleSpace →ₗ[F₂] G.CycleSp
     by_cases hv : v ∈ R
     · have h := boundary_liftWord G R hloop hsimple x.1 (vertexEquiv G R ⟨v, hv⟩)
       have hz := congrFun x.2 (vertexEquiv G R ⟨v, hv⟩)
-      simpa [vertex] using h.trans hz
+      simpa [vertex] using! h.trans hz
     · exact boundary_liftWord_outside G R hloop hsimple x.1 v hv⟩
   map_add' _ _ := by apply Subtype.ext; exact map_add _ _ _
   map_smul' _ _ := by apply Subtype.ext; exact map_smul _ _ _

@@ -32,7 +32,7 @@ def deletedGraph (G : PhysicalGraph) (u v : G.Vertex) :
 def DirectLink (G : PhysicalGraph) (u v : G.Vertex) :=
   {e : G.Edge // (G.src e = u ∧ G.dst e = v) ∨ (G.src e = v ∧ G.dst e = u)}
 
-private def attached (G : PhysicalGraph) (u v : G.Vertex)
+def attached (G : PhysicalGraph) (u v : G.Vertex)
     (marked : G.Vertex) (c : (deletedGraph G u v).ConnectedComponent) : Prop :=
   ∃ e : G.Edge, ∃ x : DeletedVertex G u v,
     (G.src e = marked ∧ G.dst e = x.1 ∨ G.dst e = marked ∧ G.src e = x.1) ∧
@@ -79,7 +79,7 @@ def componentVertices (G : PhysicalGraph) (u v : G.Vertex)
     ∃ hz : z ≠ u ∧ z ≠ v,
       (deletedGraph G u v).connectedComponentMk ⟨z, hz⟩ = c
 
-private def componentCutAt (G : PhysicalGraph) (u v : G.Vertex)
+def componentCutAt (G : PhysicalGraph) (u v : G.Vertex)
     (c : (deletedGraph G u v).ConnectedComponent) (a : G.Vertex) (e : G.Edge) : Prop :=
   (G.src e = a ∧ G.dst e ∈ componentVertices G u v c) ∨
   (G.dst e = a ∧ G.src e ∈ componentVertices G u v c)
@@ -312,7 +312,7 @@ theorem linkMap_eq_zero_of_avoiding_first (G : PhysicalGraph) (u v : G.Vertex)
       · exact Or.inl h.1
       · exact Or.inr h.2)
   | inr c =>
-      simp only [linkMap_apply, linkCoordinate]
+      change (∑ e : G.Edge, if componentCutCondition G u v c.1 e then x.1 e else 0) = 0
       apply Finset.sum_eq_zero
       intro e he
       by_cases hc : componentCutCondition G u v c.1 e
@@ -358,7 +358,7 @@ theorem linkMap_eq_zero_of_avoiding_second (G : PhysicalGraph) (u v : G.Vertex)
       have husum :
           (∑ e : G.Edge, if componentCutAt G u v c.1 u e then x.1 e else 0) = 0 := by
         simpa [hvsum] using hboundary
-      simpa [linkCoordinate, componentCutCondition] using husum
+      exact husum
 
 /-- The sum of the two vertex-avoiding cycle spaces lies in the kernel of the
 two-vertex link observation. -/

@@ -95,7 +95,8 @@ def cycleSpaceActiveSubgraphEquiv (G : PhysicalGraph) :
         G.restrictWord E (G.extendWord E z) = z := by
       funext e
       simp [PhysicalGraph.restrictWord, PhysicalGraph.extendWord, e.2]
-    rw [hrestrict, (G.restrictPhysicalWordEquiv E).symm_apply_apply]
+    rw [hrestrict]
+    exact (G.restrictPhysicalWordEquiv E).symm_apply_apply x.1
   map_add' x y := by
     exact (activeCycleSpaceRestriction G).map_add x y
   map_smul' a x := by

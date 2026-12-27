@@ -23,7 +23,7 @@ def shortcutBoundary (i : ℕ) : ℕ :=
   ∑ t ∈ Finset.range i, (2 ^ t + 1)
 
 /-- Total length of the first `j` original segments. -/
-def shortcutSize (j : ℕ) : ℕ := shortcutBoundary j
+abbrev shortcutSize (j : ℕ) : ℕ := shortcutBoundary j
 
 lemma shortcutBoundary_zero : shortcutBoundary 0 = 0 := by simp [shortcutBoundary]
 
@@ -40,7 +40,7 @@ lemma shortcutBoundary_mono {i j : ℕ} (h : i ≤ j) :
 abbrev ShortcutVertex (j : ℕ) := Fin (shortcutSize j + 1)
 
 /-- The boundary vertex after `i` segments, when `i ≤ j`. -/
-def shortcutVertex (j i : ℕ) (h : i ≤ j) : ShortcutVertex j :=
+abbrev shortcutVertex (j i : ℕ) (h : i ≤ j) : ShortcutVertex j :=
   ⟨shortcutBoundary i, by
     unfold shortcutSize
     exact Nat.lt_succ_of_le (shortcutBoundary_mono h)⟩
@@ -54,6 +54,7 @@ def binaryShortcutGraph (j : ℕ) : SimpleGraph (ShortcutVertex j) where
         ((v.val = shortcutBoundary i ∧ w.val = shortcutBoundary (i + 1)) ∨
          (w.val = shortcutBoundary i ∧ v.val = shortcutBoundary (i + 1)))
   loopless := by
+    constructor
     intro v h
     rcases h with h | h | ⟨i, hi, h⟩
     · omega
@@ -66,6 +67,7 @@ def binaryShortcutGraph (j : ℕ) : SimpleGraph (ShortcutVertex j) where
         have hp : 0 < 2 ^ i + 1 := by positivity
         omega
   symm := by
+    constructor
     intro v w h
     rcases h with h | h | ⟨i, hi, h⟩
     · exact Or.inr (Or.inl h)
@@ -88,7 +90,7 @@ theorem segment_shortcut_adj (j i : ℕ) (hi : i < j) :
   apply Or.inr
   apply Or.inr
   refine ⟨i, hi, Or.inl ?_⟩
-  simp [shortcutVertex]
+  simp
 
 /-- Walk along an ordinary segment, one original edge at a time. -/
 def originalSegmentWalk (j : ℕ) : (n a : ℕ) → (h : a + n ≤ shortcutSize j) →
@@ -96,7 +98,7 @@ def originalSegmentWalk (j : ℕ) : (n a : ℕ) → (h : a + n ≤ shortcutSize 
   | 0, a, _ => Walk.nil
   | n + 1, a, h =>
       (Walk.cons (original_consecutive_adj j a (by omega))
-        (originalSegmentWalk j n (a + 1) (by omega))).copy rfl (Fin.ext (by simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]))
+        (originalSegmentWalk j n (a + 1) (by omega))).copy rfl (Fin.ext (by simp [Nat.add_comm, Nat.add_left_comm]))
 
 theorem originalSegmentWalk_length (j a n : ℕ) (h : a + n ≤ shortcutSize j) :
     (originalSegmentWalk j n a h).length = n := by
@@ -127,7 +129,7 @@ theorem originalSegmentWalk_support_le (j a n : ℕ) (h : a + n ≤ shortcutSize
   | zero =>
       simp [originalSegmentWalk] at hx
       subst x
-      simpa using (Nat.le_refl a)
+      simp
   | succ n ih =>
       simp [originalSegmentWalk, Walk.support_cons] at hx
       rcases hx with rfl | hx
@@ -139,7 +141,7 @@ theorem originalSegmentWalk_support_le (j a n : ℕ) (h : a + n ≤ shortcutSize
 theorem originalSegmentWalk_isPath (j a n : ℕ) (h : a + n ≤ shortcutSize j) :
     (originalSegmentWalk j n a h).IsPath := by
   induction n generalizing a with
-  | zero => simp [originalSegmentWalk, Walk.IsPath.nil]
+  | zero => simp [originalSegmentWalk]
   | succ n ih =>
       rw [originalSegmentWalk]
       rw [Walk.isPath_copy]
@@ -151,8 +153,7 @@ theorem originalSegmentWalk_isPath (j a n : ℕ) (h : a + n ≤ shortcutSize j) 
             (originalSegmentWalk j n (a + 1) (by omega)).support := by
           simpa [originalSegmentWalk] using hx
         have hlow := originalSegmentWalk_support_ge j (a + 1) n (by omega) hx'
-        have hbad : a + 1 ≤ a := by simpa using hlow
-        omega
+        simp at hlow
 
 /-- One segment, traversed either along the original arc or by its shortcut. -/
 def shortcutSegmentWalk (j i : ℕ) (hi : i < j) (useArc : Bool) :
@@ -165,7 +166,7 @@ def shortcutSegmentWalk (j i : ℕ) (hi : i < j) (useArc : Bool) :
       calc
         shortcutBoundary i + (2 ^ i + 1) = shortcutBoundary (i + 1) := (shortcutBoundary_succ i).symm
         _ ≤ shortcutBoundary j := shortcutBoundary_mono (Nat.succ_le_of_lt hi))
-    exact p.copy rfl (Fin.ext (by simp [p, shortcutVertex, shortcutBoundary_succ]))
+    exact p.copy rfl (Fin.ext (by simp [shortcutBoundary_succ]))
   · have hadj := segment_shortcut_adj j i hi
     exact hadj.toWalk
 
@@ -178,16 +179,12 @@ theorem shortcutSegmentWalk_isPath (j i : ℕ) (hi : i < j) (useArc : Bool) :
       calc
         shortcutBoundary i + (2 ^ i + 1) = shortcutBoundary (i + 1) := (shortcutBoundary_succ i).symm
         _ ≤ shortcutBoundary j := shortcutBoundary_mono (Nat.succ_le_of_lt hi))
-    exact (Walk.isPath_copy _ rfl (Fin.ext (by simp [shortcutVertex, shortcutBoundary_succ]))).2 hp
+    exact (Walk.isPath_copy _ rfl (Fin.ext (by simp [shortcutBoundary_succ]))).2 hp
   · exact Walk.IsPath.of_adj (segment_shortcut_adj j i hi)
 
 theorem shortcutSegmentWalk_length (j i : ℕ) (hi : i < j) (useArc : Bool) :
     (shortcutSegmentWalk j i hi useArc).length = if useArc then 2 ^ i + 1 else 1 := by
-  unfold shortcutSegmentWalk
-  split_ifs with h
-  · subst useArc
-    simp [originalSegmentWalk_length]
-  · simp
+  cases useArc <;> simp [shortcutSegmentWalk, originalSegmentWalk_length]
 
 theorem shortcutSegmentWalk_support_lower (j i : ℕ) (hi : i < j) (useArc : Bool)
     {x : ShortcutVertex j}
@@ -204,7 +201,7 @@ theorem shortcutSegmentWalk_support_lower (j i : ℕ) (hi : i < j) (useArc : Boo
   · have hx' := hx
     simp [shortcutSegmentWalk, h] at hx'
     rcases hx' with rfl | rfl
-    · simp [shortcutVertex]
+    · simp
     · have hb : shortcutBoundary i ≤ shortcutBoundary (i + 1) := by
         rw [shortcutBoundary_succ]
         have hp : 0 < 2 ^ i + 1 := by positivity
@@ -232,7 +229,7 @@ theorem shortcutSegmentWalk_support_upper (j i : ℕ) (hi : i < j) (useArc : Boo
         have hp : 0 < 2 ^ i + 1 := by positivity
         omega
       simpa [shortcutVertex] using hb
-    · simp [shortcutVertex]
+    · simp
 
 /-- Sum of the powers selected on a consecutive block of segment indices. -/
 def chosenPowerSum (a n : ℕ) (choose : ℕ → Bool) : ℕ :=
@@ -248,7 +245,7 @@ def selectedChainWalk (j : ℕ) : (n a : ℕ) → (h : a + n ≤ j) →
   | n + 1, a, h, choose =>
       let p := selectedChainWalk j n a (by omega) choose
       let q := shortcutSegmentWalk j (a + n) (by omega) (choose (a + n))
-      (p.append q).copy rfl (Fin.ext (by simp [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm]))
+      p.append q
 
 theorem selectedChainWalk_length (j a n : ℕ) (h : a + n ≤ j) (choose : ℕ → Bool) :
     (selectedChainWalk j n a h choose).length = n + chosenPowerSum a n choose := by
@@ -268,7 +265,7 @@ theorem selectedChainWalk_support_lower (j a n : ℕ) (h : a + n ≤ j)
   | zero =>
       simp [selectedChainWalk] at hx
       subst x
-      simp [shortcutVertex]
+      simp
   | succ n ih =>
       simp [selectedChainWalk, Walk.support_append] at hx
       rcases hx with hx | hx
@@ -286,7 +283,7 @@ theorem selectedChainWalk_support_upper (j a n : ℕ) (h : a + n ≤ j)
   | zero =>
       simp [selectedChainWalk] at hx
       subst x
-      simp [shortcutVertex]
+      simp
   | succ n ih =>
       simp [selectedChainWalk, Walk.support_append] at hx
       rcases hx with hx | hx
@@ -298,7 +295,7 @@ theorem selectedChainWalk_support_upper (j a n : ℕ) (h : a + n ≤ j)
 theorem selectedChainWalk_isPath (j a n : ℕ) (h : a + n ≤ j) (choose : ℕ → Bool) :
     (selectedChainWalk j n a h choose).IsPath := by
   induction n generalizing a with
-  | zero => simp [selectedChainWalk, Walk.IsPath.nil]
+  | zero => simp [selectedChainWalk]
   | succ n ih =>
       unfold selectedChainWalk
       apply isPath_append_of_support_disjoint
@@ -312,7 +309,7 @@ theorem selectedChainWalk_isPath (j a n : ℕ) (h : a + n ≤ j) (choose : ℕ �
           intro heq
           have hxs : x = shortcutVertex j (a + n) (by omega) := by
             apply Fin.ext
-            simpa using heq
+            exact heq
           have hstart : shortcutVertex j (a + n) (by omega) ∉
               (shortcutSegmentWalk j (a + n) (by omega) (choose (a + n))).support.tail := by
             have hq := shortcutSegmentWalk_isPath j (a + n) (by omega) (choose (a + n))
@@ -348,10 +345,9 @@ theorem no_adj_extreme_boundaries (j : ℕ) (hj : 2 ≤ j) :
       have h1 : shortcutBoundary 1 = 2 := by simp [shortcutBoundary_succ, h0]
       omega
     omega
-  · have hval : shortcutBoundary j + 1 = 0 := by simpa [shortcutVertex, h0] using hadj
-    omega
+  · simp [h0] at hadj
   · rcases h with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
-    · have hi0 : i = 0 := shortcutBoundary_strictMono.injective (by simpa [h0] using h₁.symm)
+    · have hi0 : i = 0 := shortcutBoundary_strictMono.injective h₁.symm
       have hij : i + 1 = j := shortcutBoundary_strictMono.injective h₂.symm
       omega
     · have hstep := shortcutBoundary_lt_succ i
@@ -374,7 +370,7 @@ theorem selectedChainPath_family (j ℓ : ℕ) (hj : 2 ≤ j)
   let q := selectedChainWalk j j 0 (by omega) choose
   have hend : shortcutVertex j (0 + j) (by omega) = shortcutVertex j j (by omega) := by
     apply Fin.ext
-    simp [Nat.zero_add]
+    simp
   let p := q.copy rfl hend
   have hpow : chosenPowerSum 0 j choose = ∑ i ∈ s, 2 ^ i := by
     calc
@@ -409,6 +405,7 @@ def closedShortcutGraph (j : ℕ) : SimpleGraph (ShortcutVertex j) where
     (2 ≤ j ∧ ((v.val = 0 ∧ w.val = shortcutBoundary j) ∨
               (w.val = 0 ∧ v.val = shortcutBoundary j)))
   loopless := by
+    constructor
     intro v h
     rcases h with h | ⟨hj, h⟩
     · exact (binaryShortcutGraph j).irrefl h
@@ -422,9 +419,10 @@ def closedShortcutGraph (j : ℕ) : SimpleGraph (ShortcutVertex j) where
           simpa [shortcutBoundary_zero] using hlt
         omega
   symm := by
+    constructor
     intro v w h
     rcases h with h | ⟨hj, h⟩
-    · exact Or.inl ((binaryShortcutGraph j).symm h)
+    · exact Or.inl ((binaryShortcutGraph j).adj_symm h)
     · rcases h with ⟨h0, hjv⟩ | ⟨h0, hjv⟩
       · exact Or.inr ⟨hj, Or.inr ⟨h0, hjv⟩⟩
       · exact Or.inr ⟨hj, Or.inl ⟨h0, hjv⟩⟩
@@ -434,7 +432,7 @@ theorem closedShortcutGraph_adj_ends (j : ℕ) (hj : 2 ≤ j) :
       (shortcutVertex j j (by omega)) (shortcutVertex j 0 (by omega)) := by
   apply Or.inr
   refine ⟨hj, Or.inr ?_⟩
-  simp [shortcutVertex, shortcutBoundary_zero]
+  simp [shortcutBoundary_zero]
 
 /-- The chain edges remain edges after adjoining the closing chord. -/
 private theorem chain_le_closed (j : ℕ) :

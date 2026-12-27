@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Erdos1016.Pancyclic.Supporting.Extremal.Capacity.CycleLengths
 
 @[expose] public section

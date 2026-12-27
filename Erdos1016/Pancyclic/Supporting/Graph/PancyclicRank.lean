@@ -30,7 +30,7 @@ def edgeExcess (G : PhysicalGraph) : ℝ := (G.edgeCount : ℝ) - G.vertexCount
 theorem connected_rank_euler (G : PhysicalGraph) (hG : G.IsConnected) :
     G.cycleRank + G.vertexCount = G.edgeCount + 1 := by
   have hc : G.traceNetwork.graph.Connected := by
-    simpa only [G.traceNetwork_graph] using hG
+    simpa only [G.traceNetwork_graph, PhysicalGraph.IsConnected] using hG
   have h := network_rank_euler G.traceNetwork
   rw [rank_traceNetwork, Fintype.card_fin, Fintype.card_fin,
     connected_component_card G.traceNetwork hc] at h

@@ -53,7 +53,9 @@ theorem active_of_cycle_coordinate_ne_zero (G : PhysicalGraph)
   refine ⟨x, ?_⟩
   generalize hval : x.1 e = z
   have hz : z ≠ 0 := by rw [← hval]; exact hx
-  fin_cases z <;> simp_all
+  fin_cases z
+  · exact (hz rfl).elim
+  · rfl
 
 /-- Every global cycle word vanishes on globally inactive coordinates. -/
 theorem cycle_coordinate_eq_zero_of_inactive (G : PhysicalGraph)
@@ -332,7 +334,7 @@ theorem restrictedSelectedGraph_acyclic_iff_components (G : PhysicalGraph)
     have hEdges := restrictedWalk_edges_in_component G F c x p rfl
     have hp' : (p.transfer (componentRestrictedSelectedGraph G F c x) hEdges).IsCycle :=
       SimpleGraph.Walk.IsCycle.transfer
-        (H := componentRestrictedSelectedGraph G F c x) hp hEdges
+        (H := componentRestrictedSelectedGraph G F c x) hEdges hp
     exact hlocal c (p.transfer (componentRestrictedSelectedGraph G F c x) hEdges) hp'
 
 /-- The full restricted-linear-forest predicate factors over the active
@@ -444,9 +446,8 @@ theorem restrictedBoundary_component_formula (G : PhysicalGraph)
           (if H.src e = v then x e else 0) else 0 := by
     by_cases hs : H.src e = v
     · subst v
-      have hcomp : edgeComponent G e = componentOf G (H.src e) := rfl
-      simp [E, H, PhysicalGraph.extendWord, PhysicalGraph.restrictWord,
-        componentEdges, edgeComponent, componentOf, hcomp]
+      simp only [if_true, PhysicalGraph.extendWord, PhysicalGraph.restrictWord, E, dite_eq_ite]
+      exact if_congr (mem_componentEdges_iff G c e) rfl rfl
     · simp [hs]
   have hdst (e : H.Edge) :
       (if H.dst e = v then H.extendWord E (H.restrictWord E x) e else 0) =
@@ -454,11 +455,8 @@ theorem restrictedBoundary_component_formula (G : PhysicalGraph)
           (if H.dst e = v then x e else 0) else 0 := by
     by_cases hd : H.dst e = v
     · subst v
-      have hcomp : edgeComponent G e = componentOf G (H.dst e) :=
-        edgeComponent_eq_dst G e
-      change componentOf G (H.src e) = componentOf G (H.dst e) at hcomp
-      simp [E, H, PhysicalGraph.extendWord, PhysicalGraph.restrictWord,
-        componentEdges, edgeComponent, hcomp]
+      simp only [if_true, PhysicalGraph.extendWord, PhysicalGraph.restrictWord, E, dite_eq_ite]
+      exact if_congr ((mem_componentEdges_iff G c e).trans (by rw [edgeComponent_eq_dst])) rfl rfl
     · simp [hd]
   rw [Finset.sum_congr rfl (fun e he => by rw [hsrc e, hdst e])]
   by_cases hvc : componentOf G v = c <;> simp [hvc, H, PhysicalGraph.boundary]

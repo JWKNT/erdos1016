@@ -108,7 +108,7 @@ theorem encodeCyclePrefixAtVertex_injective (ell : ℕ) (v : G.Vertex) :
       rootedCycleStartDart cC.1.2 cC.2.1 xC orientationC =
         rootedCycleStartDart cD.1.2 cD.2.1 xD orientationD := by
     have h := congrArg (fun p : EndpointRuns G (ell - 1) v v => p.1.1) hprefix
-    simpa [rootedCycleEndpointPrefix, rootedCycleRun, cC, cD] using h
+    exact h
   cases hCD
   have hfirst' :
       rootedCycleStartDart cC.1.2 cC.2.1 xC orientationC =
